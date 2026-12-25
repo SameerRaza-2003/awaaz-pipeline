@@ -73,8 +73,8 @@ export class ApiError extends Error {
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-  // Police calls pass their own token; everything else carries her account token when she is signed in.
-  const token = opts.token ?? (path.startsWith("/api/police") ? null : auth.token());
+  // Authorities and reviewer calls pass their own token; everything else carries her account token when she is signed in.
+  const token = opts.token ?? (path.startsWith("/api/police") || path.startsWith("/api/review") ? null : auth.token());
   if (token) headers["Authorization"] = `Bearer ${token}`;
   if (path === "/api/sessions") headers["X-Awaaz-Device"] = deviceId();
   const res = await fetch(`${API}${path}`, {

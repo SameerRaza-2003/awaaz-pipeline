@@ -64,12 +64,13 @@ export function Nav() {
       .catch(() => setDown(true));
   }, []);
 
-  // The authorities tool has its own, plainer header: no survivor navigation, no Quick exit.
-  if (path.startsWith("/authorities")) {
+  // The staff tools have their own, plainer header: no survivor navigation, no Quick exit.
+  const tool = path.startsWith("/authorities") ? ["Authorities", "Complaint queue"] : path.startsWith("/review") ? ["Reviewer", "Case review"] : null;
+  if (tool) {
     return (
       <header className="sticky top-0 z-(--z-header) border-b border-line bg-surface">
-        <nav aria-label="Authorities" className="flex h-(--header-h) items-center gap-4 px-4 lg:px-6">
-          <Wordmark sub="Complaint queue" />
+        <nav aria-label={tool[0]} className="flex h-(--header-h) items-center gap-4 px-4 lg:px-6">
+          <Wordmark sub={tool[1]} />
           <span className="ml-auto">
             <ModeNote health={health} />
           </span>
