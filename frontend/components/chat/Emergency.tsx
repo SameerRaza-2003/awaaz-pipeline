@@ -40,6 +40,8 @@ function channelState(d: any, finished: boolean): { state: RowState; note: strin
       return { state: "done", note: "Already sent" };
     case "skipped":
       return { state: "off", note: "Not set up on this server" };
+    case "rate_limited":
+      return { state: "off", note: "Called several times already, so not called again yet" };
     case "blocked":
       return { state: "off", note: "Blocked by the test allowlist" };
     default:

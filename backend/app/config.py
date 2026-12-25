@@ -81,6 +81,26 @@ class Settings(BaseSettings):
     purge_transcript: bool = True
     scheduler_poll_s: float = 30
 
+    # Abuse safeguards: rate limits per device and per trusted contact (0 = off).
+    limit_report_starts: int = 10
+    limit_report_submissions: int = 5
+    limit_report_window_s: int = 86400
+    limit_messages: int = 120
+    limit_message_window_s: int = 3600
+    limit_contact_tests: int = 3
+    limit_contact_window_s: int = 3600
+    limit_contact_calls: int = 4  # automated calls to one contact; texts and Discord alerts are never limited
+    limit_contact_calls_window_s: int = 1800
+    # Reports of the same event: same area, submitted within the window, nearly the same story (see evals/misuse_eval.py).
+    duplicate_window_h: int = 168
+    duplicate_threshold: float = 0.84
+    duplicate_threshold_hash: float = 0.45  # used with the offline hashing embedder
+    misuse_model_review: bool = True  # the Misuse Agent decides which cases a person should look at before the press
+    misuse_private_guidance: str = ""  # extra patterns for the Misuse Agent, kept out of the repository
+    reviewer_user: str = "reviewer"  # the person who clears or keeps holding flagged cases; an empty value disables the login
+    reviewer_password: str = "awaaz-review"
+    abuse_retention_days: int = 30  # after this, device links and narrative fingerprints are erased
+
     data_encryption_key: str = ""
     police_service_key: str = "dev-police-service-key"
     police_demo_user: str = "officer"

@@ -273,6 +273,9 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
         const r = await api<{ reply: string; finalized: boolean; danger_suspected: boolean }>(`/api/sessions/${sessionId}/messages`, { body: { text: t } });
         if (r.danger_suspected) setDangerPrompt(true);
         await refresh();
+      } catch (e) {
+        setInput((now) => now || t); // never lose what she wrote
+        throw e;
       } finally {
         setPending(null);
       }
@@ -312,6 +315,15 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
       if (e.node === "escalation_timer" && e.data.status === "skipped") return e.data.message as string;
     }
     return null;
+  }, [events]);
+
+  // The deadline passed, but a person looks at the case before the news outlets do.
+  const newsHeld = useMemo(() => {
+    for (let i = events.length - 1; i >= 0; i--) {
+      const e = events[i];
+      if (e.node === "police_status_agent" && e.kind === "status" && ("held" in e.data || "escalated" in e.data)) return !!e.data.held;
+    }
+    return false;
   }, [events]);
 
   // What the privacy layer actually did, shown on the review screen.
@@ -517,6 +529,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                   receipt={receipt}
                   dueAt={dueAt}
                   outcome={escalationOutcome}
+                  held={newsHeld}
                   cancelled={cancelled}
                   now={now}
                   busy={busy}

@@ -73,9 +73,10 @@ export class ApiError extends Error {
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-  // Police calls pass their own token; everything else carries her account token when she is signed in.
-  const token = opts.token ?? (path.startsWith("/api/police") ? null : auth.token());
+  // Authorities and reviewer calls pass their own token; everything else carries her account token when she is signed in.
+  const token = opts.token ?? (path.startsWith("/api/police") || path.startsWith("/api/review") ? null : auth.token());
   if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (path === "/api/sessions") headers["X-Awaaz-Device"] = deviceId();
   const res = await fetch(`${API}${path}`, {
     method: opts.method || (opts.body !== undefined ? "POST" : "GET"),
     headers,
@@ -90,6 +91,23 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     throw new ApiError(res.status, msg);
   }
   return res.json();
+}
+
+/**
+ * A random number for this browser, used only to stop one device flooding the system. It says nothing about the person,
+ * and the server keeps only a keyed hash of it.
+ */
+function deviceId(): string {
+  const key = "awaaz_device";
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved) return saved;
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(key, id);
+    return id;
+  } catch {
+    return "";
+  }
 }
 
 export const store = {

@@ -1,5 +1,7 @@
 from sqlalchemy import delete
 
+from app.abuse.cases import AbuseCase
+from app.abuse.limits import RateHit
 from app.db import (
     AgentRun,
     DispatchLog,
@@ -17,7 +19,7 @@ from app.seed import seed
 
 async def reset_all() -> dict:
     async with SessionLocal() as db:
-        for model in (EventRow, AgentRun, DispatchLog, EscalationJob, PublicReport, Emergency, TrustedContact, SessionRow):
+        for model in (EventRow, AgentRun, DispatchLog, EscalationJob, PublicReport, Emergency, TrustedContact, SessionRow, AbuseCase, RateHit):
             await db.execute(delete(model))
         await db.commit()
     async with PoliceSession() as db:

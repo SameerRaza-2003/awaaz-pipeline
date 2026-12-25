@@ -1,10 +1,11 @@
 import secrets
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from app import accounts, sessions
+from app.abuse import limits
 from app.api.accounts import optional_user
 from app.api.sse import event_stream, parse_last_id
 from app.config import get_settings, normalize_phone, normalize_recipient
@@ -53,14 +54,18 @@ async def require_session(session_id: str):
 
 
 @router.post("")
-async def create_session(body: CreateSession | None = None, user_id: str | None = Depends(optional_user)):
+async def create_session(
+    body: CreateSession | None = None,
+    user_id: str | None = Depends(optional_user),
+    x_awaaz_device: str | None = Header(default=None),
+):
     body = body or CreateSession()
     locale, country = body.locale, body.country
     if user_id:
         profile = accounts.profile_of(await accounts.get_user(user_id))
         locale = profile.get("locale") or locale
         country = country or profile.get("country")
-    row = await sessions.create_session(locale, country, user_id=user_id)
+    row = await sessions.create_session(locale, country, user_id=user_id, device_key=limits.device_key(x_awaaz_device))
     return {"session_id": row.id, "country": row.country, "locale": row.locale}
 
 
@@ -153,6 +158,9 @@ async def discord_test(session_id: str):
     url = await sessions.get_contact_discord(session_id)
     if not url:
         raise HTTPException(404, "no Discord webhook saved")
+    for key in (limits.contact_key(discord_recipient(url) or url), await limits.session_key(session_id)):
+        if not await limits.allow("contact_test", key):
+            raise HTTPException(429, "This contact was sent several test messages recently. Please try again later. Emergency alerts are not affected.")
     res = await send_discord(
         session_id, f"test:{secrets.token_hex(4)}", url,
         "Awaaz test message: this channel will receive emergency alerts from someone who trusts you. No action needed.",

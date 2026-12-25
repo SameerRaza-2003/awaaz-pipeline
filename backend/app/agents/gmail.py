@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel, Field
 
+from app.abuse.cases import with_note
 from app.agents.runner import AgentSpec, RunContext, make_tool
 from app.agents.schemas import EmailBatchResult
 from app.config import get_settings, normalize_recipient
@@ -94,6 +95,7 @@ async def _send(ctx: RunContext, to: str, subject: str, body: str) -> dict:
     probs = body_problems(ctx, subject, body)
     if probs:
         return {"to": to, "status": "refused", "error": "; ".join(probs)}
+    body = with_note(body, ctx.state.get("note"))  # added in code, so the model cannot leave it out
     kind = EMAIL_KIND[ctx.state["mode"]]
     res = await guard.dispatch(
         kind=kind,  # type: ignore[arg-type]

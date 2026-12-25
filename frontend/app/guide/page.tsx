@@ -141,7 +141,7 @@ export default function Guide() {
         "To see what happens when they do nothing, press “Demo: skip to the deadline” on your receipt instead of waiting.",
       ],
       youSee:
-        "If the authorities take it up in time, the case stays with them and nothing more is sent. If they do not, a status agent escalates it: news outlets receive the anonymised summary by email, so a complaint cannot be quietly ignored.",
+        "If the authorities take it up in time, the case stays with them and nothing more is sent. If they do not, a status agent escalates it: news outlets receive the anonymised summary by email, so a complaint cannot be quietly ignored. If a case shows signs of misuse, a person checks it before it reaches news outlets.",
       cta: { href: "/authorities", label: "See it on the dashboard" },
     },
   ];

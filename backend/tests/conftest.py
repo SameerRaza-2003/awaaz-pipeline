@@ -18,6 +18,7 @@ async def fresh_env(tmp_path, monkeypatch):
     monkeypatch.setenv("SCHEDULER_POLL_S", "0.2")
     monkeypatch.setenv("GEOCODER", "nominatim")
     monkeypatch.setenv("PRIVACY_LLM_REVIEW", "false")
+    monkeypatch.setenv("MISUSE_MODEL_REVIEW", "false")  # tests of the safeguards switch it on
     monkeypatch.setenv("DEFAULT_DISCORD_WEBHOOK", "")
     monkeypatch.setenv("NEWS_AGENCY_EMAIL", "")  # tests use the seeded agencies
     monkeypatch.setenv("COMMUNITY_EMAIL_BASE", "")

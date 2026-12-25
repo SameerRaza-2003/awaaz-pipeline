@@ -15,6 +15,7 @@ const AGENTS: [string, string][] = [
   ["Email Agent", "Sends the public summary, one recipient per email: first to matched groups, later to news outlets if needed."],
   ["Authorities Dispatch Agent", "Submits the full complaint to the authorities dashboard and starts the 24-hour clock."],
   ["Authorities Status Agent", "After 24 hours, checks whether the authorities acted. If they did not, news outlets are told."],
+  ["Misuse Agent", "Looks for signs that the service is being misused, never at whether she is telling the truth. It can only ask a person to check before news outlets are told."],
 ];
 
 /** Headline figures. Every number links to its source below. */
@@ -249,13 +250,15 @@ export default function About() {
                 <th scope="row" className="py-3 pr-4 align-top font-semibold">
                   News outlets
                 </th>
-                <td className="py-3 text-ink-2">The same public summary, only if the authorities record no action within 24 hours, and only if she has not cancelled.</td>
+                <td className="py-3 text-ink-2">The same public summary, only if the authorities record no action within 24 hours, and only if she has not cancelled. Some cases are checked by a
+                  person first.</td>
               </tr>
               <tr>
                 <th scope="row" className="py-3 pr-4 align-top font-semibold">
                   Awaaz itself
                 </th>
-                <td className="py-3 text-ink-2">Keeps the public summary and references. The conversation is deleted once the report is sent.</td>
+                <td className="py-3 text-ink-2">Keeps the public summary and references. The conversation is deleted once the report is sent. A random
+                  id for her browser is stored in scrambled form, to limit misuse.</td>
               </tr>
             </tbody>
           </table>

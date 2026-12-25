@@ -10,6 +10,7 @@ type Props = {
   receipt: R | null;
   dueAt: string | undefined;
   outcome: string | null;
+  held: boolean;
   cancelled: boolean;
   now: number;
   busy: boolean;
@@ -19,7 +20,7 @@ type Props = {
   onNewSession: () => void;
 };
 
-export function Receipt({ receipt, dueAt, outcome, cancelled, now, busy, health, onCancel, onFastForward, onNewSession }: Props) {
+export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, health, onCancel, onFastForward, onNewSession }: Props) {
   const [copied, setCopied] = useState(false);
   if (!receipt)
     return (
@@ -94,14 +95,24 @@ export function Receipt({ receipt, dueAt, outcome, cancelled, now, busy, health,
             </dd>
           </div>
         )}
-        {(dueAt || outcome || cancelled) && (
+        {(dueAt || outcome || held || cancelled) && (
           <div className="py-3">
             <dt className="label">News outlets</dt>
             <dd className="mt-1 text-body">
-              {outcome ? (
-                outcome
-              ) : cancelled ? (
+              {cancelled ? (
                 "You cancelled the news escalation."
+              ) : held ? (
+                <>
+                  The deadline has passed without action. A person checks this case before the public summary goes to news outlets. Your complaint to the
+                  authorities is not affected.
+                  <span className="mt-2 block">
+                    <button className="btn btn-quiet !px-0" disabled={busy} onClick={onCancel}>
+                      Cancel news escalation
+                    </button>
+                  </span>
+                </>
+              ) : outcome ? (
+                outcome
               ) : (
                 <>
                   If the authorities record no action, the public summary goes to news outlets in{" "}

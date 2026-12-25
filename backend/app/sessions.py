@@ -14,13 +14,15 @@ def new_session_id() -> str:
     return "s_" + secrets.token_hex(8)
 
 
-async def create_session(locale: str = "en", country: str | None = None, user_id: str | None = None) -> SessionRow:
+async def create_session(locale: str = "en", country: str | None = None, user_id: str | None = None,
+                         device_key: str | None = None) -> SessionRow:
     row = SessionRow(
         id=new_session_id(),
         locale="en",
         country=(country or get_settings().default_country).upper(),
         phase="gate",
         user_id=user_id,
+        device_key=device_key,
     )
     async with SessionLocal() as db:
         db.add(row)

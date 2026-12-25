@@ -9,6 +9,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from sqlalchemy import select
 
+from app.abuse import cases, limits, review
 from app.agents.drafting import drafting_agent
 from app.agents.gmail import EMAIL_KIND, gmail_agent, template_email
 from app.agents.intake import MAX_TURNS, build_record, fallback_turn, intake_agent
@@ -39,6 +40,13 @@ CLOSING = (
 )
 
 
+TOO_MANY_REPORTS = (
+    "Several reports were started from this device recently, so a new one cannot be started right now. Please try again later. "
+    "If you are in danger, Get help now always works, and you can call the Police on 15 or the Human Rights helpline on 1099."
+)
+TOO_MANY_MESSAGES = "Too many messages were sent in a short time. Please wait a little and send this one again."
+
+
 class FlowError(Exception):
     def __init__(self, status: int, message: str):
         super().__init__(message)
@@ -61,6 +69,10 @@ async def start(session_id: str, wants_report: bool) -> dict[str, Any]:
         state = await load_state(session_id)
         if state.get("transcript"):
             return {"phase": sess.phase, "message": state["transcript"][-1]["text"]}
+        # The only place a report can be refused: before she has written anything, never once it is ready to send.
+        key = await limits.session_key(session_id)
+        if await limits.reached("report_submit", key) or not await limits.allow("report_start", key):
+            raise FlowError(429, TOO_MANY_REPORTS)
         greeting = GREETING
         state = {
             "transcript": [{"role": "assistant", "text": greeting}],
@@ -94,6 +106,8 @@ async def message(session_id: str, text: str) -> dict[str, Any]:
     text = text.strip()
     if not text:
         raise FlowError(422, "empty message")
+    if not await limits.allow("message", await limits.session_key(session_id)):
+        raise FlowError(429, TOO_MANY_MESSAGES)
     async with _locks[session_id]:
         sess = await get_session(session_id)
         if sess is None or sess.phase != "intake":
@@ -235,6 +249,8 @@ async def revise(session_id: str, target: str, instruction: str) -> None:
     sess = await get_session(session_id)
     if sess is None or sess.phase != "review":
         raise FlowError(409, "drafts are not ready for review")
+    if not await limits.allow("message", await limits.session_key(session_id)):
+        raise FlowError(429, TOO_MANY_MESSAGES)
     await set_phase(session_id, "drafting")
     spawn(run_drafting(session_id, instruction=instruction, target=target))
 
@@ -268,6 +284,7 @@ async def confirm(session_id: str, police_text: str | None, public_text: str | N
             db.add(PublicReport(public_ref=public_ref, session_id=session_id, country=country,
                                 public_text=final_public if public_clean else "", public_clean=public_clean))
             await db.commit()
+        await limits.record("report_submit", await limits.session_key(session_id))  # counted, never refused here
         await set_phase(session_id, "sending")
     await bus.publish(session_id, "step", node="user_review", data={"status": "done", "public_ref": public_ref, "public_clean": public_clean})
     work = {
@@ -280,6 +297,8 @@ async def confirm(session_id: str, police_text: str | None, public_text: str | N
         "entities": ents,
     }
     spawn(dispatch_all(session_id, work))
+    # On its own task: filing with the authorities never waits for, or depends on, the abuse safeguards.
+    spawn(review.screen(public_ref, session_id, record, messages=state.get("turns", 0)))
     return {"public_ref": public_ref, "public_clean": public_clean}
 
 
@@ -403,6 +422,7 @@ async def send_emails(session_id: str, mode: str, work: dict[str, Any], recipien
         "public_text": work["public_text"],
         "entities": work.get("entities", []),
         "recipients": recipients,
+        "note": work.get("note"),
         "police_ref": work.get("police_ref"),
         "reply_to": get_settings().email_reply_to or get_settings().smtp_user or "reply@awaaz.example",
     }
@@ -422,6 +442,7 @@ async def send_emails(session_id: str, mode: str, work: dict[str, Any], recipien
         rows = (await db.scalars(select(DispatchLog).where(DispatchLog.public_ref == work["public_ref"], DispatchLog.kind == kind))).all()
     done = {r.recipient for r in rows if r.status in ("sent", "dry_run", "blocked", "skipped", "pending")}
     subject, body = template_email(mode, work["public_ref"], work["public_text"], filed_on)
+    body = cases.with_note(body, work.get("note"))
     for r in recipients:
         to = normalize_recipient(r["email"])
         if to not in done:

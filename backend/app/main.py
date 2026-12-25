@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from app import db, llm
 from app.api import accounts as accounts_api
 from app.api import report as report_api
+from app.api import review as review_api
 from app.api import sessions as sessions_api
 from app.config import get_settings
 from app.police import db as police_db
@@ -61,6 +62,7 @@ def create_app(with_lifespan: bool = True) -> FastAPI:
     app.include_router(report_api.router)
     app.include_router(report_api.demo_router())
     app.include_router(police_router)
+    app.include_router(review_api.router)
 
     @app.get("/healthz")
     async def healthz():
