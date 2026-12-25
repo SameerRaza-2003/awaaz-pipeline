@@ -29,6 +29,13 @@ class AbuseCase(Base):
     group_ref: Mapped[str] = mapped_column(String, index=True)  # reference of the first report in the group (often its own)
     # Encrypted: area, country, narrative embedding, interview length. Cleared after ABUSE_RETENTION_DAYS.
     fingerprint_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # What the misuse model said, and what a person decided about it.
+    assessment: Mapped[str] = mapped_column(String, default="pending")  # pending|clear|flagged|unavailable
+    assessed_at: Mapped[datetime | None] = mapped_column(TZDateTime, nullable=True)
+    signs: Mapped[str] = mapped_column(String, default="")  # comma separated
+    explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    facts_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    review_state: Mapped[str] = mapped_column(String, default="none", index=True)  # none|open|held|cleared
 
 
 def same_area(a: dict[str, Any], b: dict[str, Any]) -> bool:

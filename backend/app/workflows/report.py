@@ -9,7 +9,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from sqlalchemy import select
 
-from app.abuse import cases, limits
+from app.abuse import cases, limits, review
 from app.agents.drafting import drafting_agent
 from app.agents.gmail import EMAIL_KIND, gmail_agent, template_email
 from app.agents.intake import MAX_TURNS, build_record, fallback_turn, intake_agent
@@ -298,7 +298,7 @@ async def confirm(session_id: str, police_text: str | None, public_text: str | N
     }
     spawn(dispatch_all(session_id, work))
     # On its own task: filing with the authorities never waits for, or depends on, the abuse safeguards.
-    spawn(cases.register(public_ref, session_id, record, messages=state.get("turns", 0)))
+    spawn(review.screen(public_ref, session_id, record, messages=state.get("turns", 0)))
     return {"public_ref": public_ref, "public_clean": public_clean}
 
 

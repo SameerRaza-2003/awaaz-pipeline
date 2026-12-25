@@ -95,6 +95,8 @@ class Settings(BaseSettings):
     duplicate_window_h: int = 168
     duplicate_threshold: float = 0.84
     duplicate_threshold_hash: float = 0.45  # used with the offline hashing embedder
+    misuse_model_review: bool = True  # the Misuse Agent decides which cases a person should look at before the press
+    misuse_private_guidance: str = ""  # extra patterns for the Misuse Agent, kept out of the repository
     abuse_retention_days: int = 30  # after this, device links and narrative fingerprints are erased
 
     data_encryption_key: str = ""

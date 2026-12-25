@@ -1,4 +1,4 @@
-.PHONY: install dev dev-http dev-phone backend frontend frontend-https test lint e2e eval eval-quick matching-eval seed demo-reset
+.PHONY: install dev dev-http dev-phone backend frontend frontend-https test lint e2e eval eval-quick matching-eval misuse-eval seed demo-reset
 
 install:
 	cd backend && uv sync
@@ -42,6 +42,9 @@ eval-quick:
 
 matching-eval:
 	cd backend && uv run python ../evals/matching_eval.py
+
+misuse-eval:
+	cd backend && uv run python ../evals/misuse_eval.py
 
 seed:
 	cd backend && uv run python -m app.seed
