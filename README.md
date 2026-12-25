@@ -107,7 +107,7 @@ The entire run is visible live in the interface: a workflow graph with the curre
 
 ## The agents
 
-Awaaz runs **eight agents**. Each one is a language model given a specific goal and a small set of tools that it must call to get anything done. Agents never contact anyone directly; every tool runs through the same deterministic guards.
+Awaaz runs **nine agents**. Each one is a language model given a specific goal and a small set of tools that it must call to get anything done. Agents never contact anyone directly; every tool runs through the same deterministic guards.
 
 <table>
   <tr>
@@ -154,6 +154,11 @@ Awaaz runs **eight agents**. Each one is a language model given a specific goal 
     <td><b>Status Agent</b></td>
     <td>Checks a complaint at its deadline and decides whether it must be escalated.</td>
     <td><code>get_complaint_status</code> <code>evaluate_addressed</code> <code>trigger_news_escalation</code></td>
+  </tr>
+  <tr>
+    <td><b>Misuse Agent</b></td>
+    <td>Judges whether a submission looks like misuse of the service, never whether the allegation is true. It can only ask for a person to look.</td>
+    <td>None. It reads facts counted by code and returns an assessment.</td>
   </tr>
 </table>
 
@@ -252,6 +257,19 @@ Awaaz treats every model output as untrusted. These guarantees hold even if a mo
   </tr>
 </table>
 
+### Safeguards against abuse and false reports
+
+An open, anonymous service can be flooded or misused. These safeguards limit that without getting in the way of someone who needs help.
+
+* **Limits per device and per trusted contact.** A device can start only so many reports, and a trusted contact can receive only so many test messages and automated calls. A device is a random id kept in the browser and stored only as a keyed hash. A report that has been written is never refused.
+* **Repeated reports are linked, not lost.** Reports of the same event, in the same area and close in time, are joined into one group. Each one is still filed, and the group is never presented as several independent accounts.
+* **A model looks for misuse, a person decides.** Code counts facts about a submission and the Misuse Agent weighs them. A flagged case waits for a reviewer before it can reach the press. If the model fails, the case also goes to a person.
+* **A designated reviewer.** At `/review`, the reviewer clears a case or keeps holding it, and must give a reason. The question is whether the service was misused, not whether the survivor is telling the truth.
+* **Help is never held.** A flag cannot block or delay the first emergency alert, location updates or the complaint to the authorities. In an emergency, limits only stop repeated automated calls to the same contact; SMS and Discord still go out.
+* **Every decision is recorded.** Flags, holds and review decisions go into an audit log whose entries the database refuses to change or delete.
+
+The limits are per browser, so clearing the browser's storage resets them. They slow casual flooding; the review step is what protects the press.
+
 <br>
 
 ## Architecture
@@ -289,6 +307,9 @@ make dev
     <td width="33%" valign="top"><b>Without an AI key</b><br>The app still runs end to end on its fallbacks. The public summary is held back, because it cannot be confirmed clean without the privacy review.</td>
     <td width="33%" valign="top"><b>Authorities dashboard</b><br>Open <code>/authorities</code> and sign in with <code>POLICE_DEMO_USER</code> and <code>POLICE_DEMO_PASSWORD</code>.</td>
   </tr>
+  <tr>
+    <td colspan="3" valign="top"><b>Case review</b><br>Open <code>/review</code> and sign in with <code>REVIEWER_USER</code> and <code>REVIEWER_PASSWORD</code>. Change the default password anywhere but a local demo.</td>
+  </tr>
 </table>
 
 <details>
@@ -309,6 +330,7 @@ All settings live in [.env.example](.env.example).
   <tr><td><b>Matching</b></td><td><code>EMBEDDING_PROVIDER</code> <code>EMBEDDING_MODEL</code> <code>MATCH_THRESHOLD</code> <code>MATCH_MARGIN</code> <code>MATCH_TOP_K</code></td><td>Community selection.</td></tr>
   <tr><td><b>Workflow</b></td><td><code>ESCALATION_DELAY_SECONDS</code> <code>ADDRESSED_STATUSES</code> <code>TRACKING_INTERVAL_S</code> <code>TRACKING_MAX_UPDATES</code> <code>PURGE_TRANSCRIPT</code></td><td>Deadline (86400 seconds by default), what counts as addressed, live tracking and retention.</td></tr>
   <tr><td><b>Security</b></td><td><code>DATA_ENCRYPTION_KEY</code> <code>POLICE_SERVICE_KEY</code> <code>POLICE_DEMO_USER</code> <code>POLICE_DEMO_PASSWORD</code> <code>ENABLE_DEMO_ROUTES</code></td><td>Encryption key (always set outside development), service secret, dashboard login and demo routes.</td></tr>
+  <tr><td><b>Abuse safeguards</b></td><td><code>REVIEWER_USER</code> <code>REVIEWER_PASSWORD</code> <code>MISUSE_MODEL_REVIEW</code> <code>MISUSE_PRIVATE_GUIDANCE</code> <code>LIMIT_*</code> <code>DUPLICATE_*</code> <code>ABUSE_RETENTION_DAYS</code></td><td>Reviewer login, the misuse check, limits, linking of repeated reports and how long comparison data is kept.</td></tr>
 </table>
 
 </details>
@@ -338,6 +360,7 @@ All settings live in [.env.example](.env.example).
 make test             # unit and integration tests: scripted LLM, fake providers, injected clock
 make e2e              # drives both scenarios through a running backend; refuses live mode
 make matching-eval    # checks each case ranks the right community first
+make misuse-eval      # checks the Misuse Agent on invented cases (needs OPENROUTER_API_KEY)
 make eval MODELS=a,b  # model selection evaluation (needs OPENROUTER_API_KEY)
 make lint             # TypeScript type check and ESLint
 ```
@@ -382,18 +405,20 @@ The full method and results are in [docs/MODEL_CHOICE.md](docs/MODEL_CHOICE.md).
 
 ```
 backend/app/
-  agents/       the eight agents and the AgentRunner
+  agents/       the nine agents and the AgentRunner
+  abuse/        rate limits, linking of repeated reports, misuse review
   workflows/    emergency, report and escalation workflows
   police/       authorities service: routes, service, client, database
   tools/        PII scanner, privacy review, similarity, maps
   api/          sessions, reports, accounts and event stream routes
   outbound.py   the single Outbound Guard
+  audit.py      append only audit log
   crypto.py     encryption at rest
 frontend/
-  app/          home, how it works, account and authorities pages
+  app/          home, how it works, account, authorities and case review pages
   components/   chat, workflow graph, agent console, event log
   lib/          API client, live event stream, workflow state
-evals/          model and matching evaluations
+evals/          model, matching and misuse evaluations
 docs/           model choice report and README assets
 ```
 
