@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 
-from app import audit, db, llm  # noqa: F401 - audit registers its table before init_db
+from app import db, llm
 from app.api import accounts as accounts_api
 from app.api import report as report_api
 from app.api import sessions as sessions_api

@@ -91,6 +91,11 @@ class Settings(BaseSettings):
     limit_contact_window_s: int = 3600
     limit_contact_calls: int = 4  # automated calls to one contact; texts and Discord alerts are never limited
     limit_contact_calls_window_s: int = 1800
+    # Reports of the same event: same area, submitted within the window, nearly the same story (see evals/misuse_eval.py).
+    duplicate_window_h: int = 168
+    duplicate_threshold: float = 0.84
+    duplicate_threshold_hash: float = 0.45  # used with the offline hashing embedder
+    abuse_retention_days: int = 30  # after this, device links and narrative fingerprints are erased
 
     data_encryption_key: str = ""
     police_service_key: str = "dev-police-service-key"

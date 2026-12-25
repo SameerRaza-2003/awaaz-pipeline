@@ -9,7 +9,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from sqlalchemy import select
 
-from app.abuse import limits
+from app.abuse import cases, limits
 from app.agents.drafting import drafting_agent
 from app.agents.gmail import EMAIL_KIND, gmail_agent, template_email
 from app.agents.intake import MAX_TURNS, build_record, fallback_turn, intake_agent
@@ -297,6 +297,8 @@ async def confirm(session_id: str, police_text: str | None, public_text: str | N
         "entities": ents,
     }
     spawn(dispatch_all(session_id, work))
+    # On its own task: filing with the authorities never waits for, or depends on, the abuse safeguards.
+    spawn(cases.register(public_ref, session_id, record, messages=state.get("turns", 0)))
     return {"public_ref": public_ref, "public_clean": public_clean}
 
 
@@ -420,6 +422,7 @@ async def send_emails(session_id: str, mode: str, work: dict[str, Any], recipien
         "public_text": work["public_text"],
         "entities": work.get("entities", []),
         "recipients": recipients,
+        "note": work.get("note"),
         "police_ref": work.get("police_ref"),
         "reply_to": get_settings().email_reply_to or get_settings().smtp_user or "reply@awaaz.example",
     }
@@ -439,6 +442,7 @@ async def send_emails(session_id: str, mode: str, work: dict[str, Any], recipien
         rows = (await db.scalars(select(DispatchLog).where(DispatchLog.public_ref == work["public_ref"], DispatchLog.kind == kind))).all()
     done = {r.recipient for r in rows if r.status in ("sent", "dry_run", "blocked", "skipped", "pending")}
     subject, body = template_email(mode, work["public_ref"], work["public_text"], filed_on)
+    body = cases.with_note(body, work.get("note"))
     for r in recipients:
         to = normalize_recipient(r["email"])
         if to not in done:

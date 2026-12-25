@@ -7,7 +7,7 @@ from typing import Any
 
 from sqlalchemy import select, update
 
-from app.abuse import limits
+from app.abuse import cases, limits
 from app.agents.police_agents import evaluate_addressed, police_status_agent
 from app.agents.runner import AgentFailed, runner, wrap_data
 from app.config import get_settings
@@ -136,7 +136,8 @@ async def trigger_news(public_ref: str, session_id: str) -> dict[str, Any]:
         return {"triggered": False, "reason": check["reason"]}
     r, recipients = check["report"], check["recipients"]
     await bus.publish(session_id, "step", node="gmail_news", data={"status": "running", "message": f"Escalating {public_ref} to {len(recipients)} news agencies"}, also=STREAMS)
-    work = {"public_ref": public_ref, "public_text": r.public_text, "police_ref": r.police_ref, "entities": []}
+    work = {"public_ref": public_ref, "public_text": r.public_text, "police_ref": r.police_ref, "entities": [],
+            "note": await cases.press_note(public_ref)}
     results = await send_emails(session_id, "news", work, recipients, filed_on=r.created_at.strftime("%d %B %Y"))
     await bus.publish(session_id, "step", node="gmail_news", data={"status": "done", "results": results}, also=STREAMS)
     return {"triggered": True, "results": results}
@@ -242,6 +243,7 @@ async def scheduler_loop(stop: asyncio.Event) -> None:
         try:
             await tick()
             await limits.forget_old()
+            await cases.forget_old()
         except Exception as e:  # noqa: BLE001
             await bus.publish(SYSTEM_STREAM, "error", node="escalation_timer", data={"message": f"Scheduler error: {e}"})
         try:
