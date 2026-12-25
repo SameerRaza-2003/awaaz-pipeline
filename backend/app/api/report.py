@@ -39,7 +39,10 @@ def _flow(e: report.FlowError) -> HTTPException:
 @router.post("/sessions/{session_id}/report/start")
 async def start(session_id: str, body: StartIn):
     await require_session(session_id)
-    return await report.start(session_id, body.wants_report)
+    try:
+        return await report.start(session_id, body.wants_report)
+    except report.FlowError as e:
+        raise _flow(e) from e
 
 
 @router.post("/sessions/{session_id}/messages")

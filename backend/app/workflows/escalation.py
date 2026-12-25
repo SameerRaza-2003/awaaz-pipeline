@@ -7,6 +7,7 @@ from typing import Any
 
 from sqlalchemy import select, update
 
+from app.abuse import limits
 from app.agents.police_agents import evaluate_addressed, police_status_agent
 from app.agents.runner import AgentFailed, runner, wrap_data
 from app.config import get_settings
@@ -240,6 +241,7 @@ async def scheduler_loop(stop: asyncio.Event) -> None:
         _wake.clear()
         try:
             await tick()
+            await limits.forget_old()
         except Exception as e:  # noqa: BLE001
             await bus.publish(SYSTEM_STREAM, "error", node="escalation_timer", data={"message": f"Scheduler error: {e}"})
         try:

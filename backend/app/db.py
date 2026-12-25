@@ -54,6 +54,7 @@ class SessionRow(Base):
     intake_json_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
     purged_at: Mapped[datetime | None] = mapped_column(TZDateTime, nullable=True)
     user_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)  # set when she is signed in
+    device_key: Mapped[str | None] = mapped_column(String, nullable=True)  # keyed hash, only for abuse safeguards
 
 
 class UserRow(Base):
@@ -117,7 +118,7 @@ class DispatchLog(Base):
     public_ref: Mapped[str] = mapped_column(String, index=True)  # or emergency key for sms/call
     kind: Mapped[str] = mapped_column(String)  # community_email|news_email|authority_email|sms|call
     recipient: Mapped[str] = mapped_column(String)
-    status: Mapped[str] = mapped_column(String)  # pending|sent|dry_run|blocked|failed
+    status: Mapped[str] = mapped_column(String)  # pending|sent|dry_run|blocked|failed|skipped|rate_limited
     provider_id: Mapped[str | None] = mapped_column(String, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(TZDateTime, default=utcnow)

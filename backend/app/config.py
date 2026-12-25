@@ -81,6 +81,17 @@ class Settings(BaseSettings):
     purge_transcript: bool = True
     scheduler_poll_s: float = 30
 
+    # Abuse safeguards: rate limits per device and per trusted contact (0 = off).
+    limit_report_starts: int = 10
+    limit_report_submissions: int = 5
+    limit_report_window_s: int = 86400
+    limit_messages: int = 120
+    limit_message_window_s: int = 3600
+    limit_contact_tests: int = 3
+    limit_contact_window_s: int = 3600
+    limit_contact_calls: int = 4  # automated calls to one contact; texts and Discord alerts are never limited
+    limit_contact_calls_window_s: int = 1800
+
     data_encryption_key: str = ""
     police_service_key: str = "dev-police-service-key"
     police_demo_user: str = "officer"

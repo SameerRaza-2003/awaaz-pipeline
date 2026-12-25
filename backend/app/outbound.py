@@ -1,6 +1,6 @@
 """The single gate every SMS, call and email passes through.
 
-Enforces OUTBOUND_MODE, the sandbox allowlist and idempotency via dispatch_log.
+Enforces OUTBOUND_MODE, the sandbox allowlist, idempotency via dispatch_log and the cap on repeated calls to one contact.
 """
 
 import asyncio
@@ -9,6 +9,7 @@ import smtplib
 import ssl
 import uuid
 from dataclasses import dataclass
+from datetime import timedelta
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
 from typing import Any, Literal, Protocol
@@ -16,12 +17,12 @@ from typing import Any, Literal, Protocol
 import httpx
 from xml.sax.saxutils import escape
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app import email_html
 from app.config import get_settings, normalize_recipient
-from app.db import DispatchLog, SessionLocal
+from app.db import DispatchLog, SessionLocal, utcnow
 from app.events import bus
 
 Kind = Literal["sms", "call", "discord", "community_email", "news_email", "authority_email"]
@@ -34,7 +35,7 @@ RETRY_BASE_DELAY_S = 1.5
 class DispatchResult:
     to: str
     kind: str
-    status: str  # sent | dry_run | blocked | failed | duplicate
+    status: str  # sent | dry_run | blocked | failed | skipped | duplicate | rate_limited
     provider_id: str | None = None
     error: str | None = None
     mode: str = "dry_run"
@@ -253,7 +254,10 @@ class OutboundGuard:
             await self._emit(session_id, res, payload, agent, node, run_id)
             return res
 
-        if mode == "dry_run":
+        if kind == "call" and await self._called_too_often(claimed, to):
+            # The alert itself already goes out by text and Discord: only the repeated ringing stops.
+            res = DispatchResult(to, kind, "rate_limited", error="this contact was called several times recently", mode=mode)
+        elif mode == "dry_run":
             res = DispatchResult(to, kind, "dry_run", provider_id=f"dry_{uuid.uuid4().hex[:12]}", mode=mode)
         elif mode == "sandbox" and to not in s.allowlist and not (kind == "discord" and "discord:*" in s.allowlist):
             res = DispatchResult(to, kind, "blocked", error="recipient not in OUTBOUND_ALLOWLIST", mode=mode)
@@ -293,6 +297,22 @@ class OutboundGuard:
                 )
             )
             return row.id if row else None
+
+    async def _called_too_often(self, claimed: int, to: str) -> bool:
+        s = get_settings()
+        if s.limit_contact_calls <= 0:
+            return False
+        async with SessionLocal() as db:
+            n = await db.scalar(
+                select(func.count(DispatchLog.id)).where(
+                    DispatchLog.kind == "call",
+                    DispatchLog.recipient == to,
+                    DispatchLog.id < claimed,
+                    DispatchLog.status.in_(("sent", "dry_run", "pending")),
+                    DispatchLog.created_at > utcnow() - timedelta(seconds=s.limit_contact_calls_window_s),
+                )
+            )
+        return (n or 0) >= s.limit_contact_calls
 
     async def _finish(self, row_id: int, res: DispatchResult) -> None:
         async with SessionLocal() as db:

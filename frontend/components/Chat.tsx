@@ -273,6 +273,9 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
         const r = await api<{ reply: string; finalized: boolean; danger_suspected: boolean }>(`/api/sessions/${sessionId}/messages`, { body: { text: t } });
         if (r.danger_suspected) setDangerPrompt(true);
         await refresh();
+      } catch (e) {
+        setInput((now) => now || t); // never lose what she wrote
+        throw e;
       } finally {
         setPending(null);
       }
