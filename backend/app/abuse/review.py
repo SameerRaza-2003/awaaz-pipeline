@@ -4,7 +4,7 @@ import json
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app import audit
 from app.abuse import cases
@@ -12,7 +12,7 @@ from app.abuse.cases import AbuseCase
 from app.agents.misuse import REVIEW_STREAM, judge
 from app.agents.runner import AgentFailed
 from app.config import get_settings
-from app.db import PublicReport, SessionLocal, utcnow
+from app.db import EscalationJob, PublicReport, SessionLocal, utcnow
 from app.events import bus
 
 NOT_CHECKED = "The automatic misuse check could not run, so a person needs to look before this goes to the press."
@@ -112,3 +112,71 @@ async def screen(public_ref: str, session_id: str, record: dict[str, Any], *, me
         await assess(public_ref)
     except Exception as e:  # noqa: BLE001
         await bus.publish(REVIEW_STREAM, "error", node="misuse_agent", data={"message": f"Screening {public_ref} failed: {type(e).__name__}: {e}"})
+
+
+# ---------------- the reviewer's queue ----------------
+
+
+def _summary(row: AbuseCase, report: PublicReport | None, job: EscalationJob | None) -> dict[str, Any]:
+    return {
+        "public_ref": row.public_ref,
+        "submitted_at": row.created_at.isoformat(),
+        "state": row.review_state,
+        "signs": [s for s in row.signs.split(",") if s],
+        "explanation": row.explanation,
+        "deadline_at": job.due_at.isoformat() if job else None,
+        "press_waiting": bool(job and job.state == "held"),  # only this review stands between the case and the press
+        "cancelled": bool(report and report.escalation_cancelled),
+        "public_on_hold": bool(report and not report.public_clean),
+    }
+
+
+async def _rows(public_ref: str | None = None) -> list[tuple[AbuseCase, PublicReport | None, EscalationJob | None]]:
+    q = (
+        select(AbuseCase, PublicReport, EscalationJob)
+        .outerjoin(PublicReport, PublicReport.public_ref == AbuseCase.public_ref)
+        .outerjoin(EscalationJob, EscalationJob.public_ref == AbuseCase.public_ref)
+        .where(AbuseCase.review_state != "none")  # cases nobody asked about are not shown to reviewers
+        .order_by(AbuseCase.id.desc())
+    )
+    if public_ref:
+        q = q.where(AbuseCase.public_ref == public_ref)
+    async with SessionLocal() as db:
+        return [tuple(r) for r in (await db.execute(q)).all()]
+
+
+async def queue() -> list[dict[str, Any]]:
+    return [_summary(*r) for r in await _rows()]
+
+
+async def detail(public_ref: str) -> dict[str, Any] | None:
+    """Only what is needed to judge the pattern: never the full complaint, the authorities' reference or any identity."""
+    rows = await _rows(public_ref)
+    if not rows:
+        return None
+    row, report, job = rows[0]
+    return {
+        **_summary(row, report, job),
+        "public_text": (report.public_text or None) if report else None,
+        "facts": json.loads(row.facts_json) if row.facts_json else None,
+        "linked": [r for r in await cases.group_of(public_ref) if r != public_ref],
+        "history": await audit.history(public_ref),
+    }
+
+
+async def decide(public_ref: str, decision: str, reason: str, reviewer: str) -> bool:
+    """Record a person's decision. False if the case is not (or no longer) waiting for one."""
+    from app.workflows import escalation
+
+    state = "cleared" if decision == "clear" else "held"
+    async with SessionLocal() as db:
+        res = await db.execute(
+            update(AbuseCase).where(AbuseCase.public_ref == public_ref, AbuseCase.review_state.in_(("open", "held"))).values(review_state=state)
+        )
+        if res.rowcount != 1:
+            return False
+        audit.add(db, f"abuse.review_{decision}", public_ref, actor=reviewer, data={"reason": reason})
+        await db.commit()
+    if decision == "clear":
+        await escalation.release(public_ref)
+    return True

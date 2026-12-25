@@ -97,6 +97,8 @@ class Settings(BaseSettings):
     duplicate_threshold_hash: float = 0.45  # used with the offline hashing embedder
     misuse_model_review: bool = True  # the Misuse Agent decides which cases a person should look at before the press
     misuse_private_guidance: str = ""  # extra patterns for the Misuse Agent, kept out of the repository
+    reviewer_user: str = "reviewer"  # the person who clears or keeps holding flagged cases; an empty value disables the login
+    reviewer_password: str = "awaaz-review"
     abuse_retention_days: int = 30  # after this, device links and narrative fingerprints are erased
 
     data_encryption_key: str = ""
