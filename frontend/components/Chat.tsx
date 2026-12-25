@@ -317,6 +317,15 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
     return null;
   }, [events]);
 
+  // The deadline passed, but a person looks at the case before the news outlets do.
+  const newsHeld = useMemo(() => {
+    for (let i = events.length - 1; i >= 0; i--) {
+      const e = events[i];
+      if (e.node === "police_status_agent" && e.kind === "status" && ("held" in e.data || "escalated" in e.data)) return !!e.data.held;
+    }
+    return false;
+  }, [events]);
+
   // What the privacy layer actually did, shown on the review screen.
   const privacy: PrivacyEvidence = useMemo(() => {
     const out: PrivacyEvidence = { identifiers: null, reviewed: null, scans: 0 };
@@ -520,6 +529,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                   receipt={receipt}
                   dueAt={dueAt}
                   outcome={escalationOutcome}
+                  held={newsHeld}
                   cancelled={cancelled}
                   now={now}
                   busy={busy}

@@ -87,6 +87,24 @@ async def assess(public_ref: str, *, at_deadline: bool = False) -> None:
     await bus.publish(REVIEW_STREAM, "status", node="misuse_agent", data={"public_ref": public_ref})
 
 
+async def recheck(public_ref: str) -> None:
+    """At the deadline: look again with everything that happened since. Reports from before the safeguards existed get a row."""
+    row, report = await _load(public_ref)
+    if row is None and report is not None:
+        async with SessionLocal() as db:
+            db.add(AbuseCase(public_ref=public_ref, group_ref=public_ref, created_at=report.created_at))
+            await db.commit()
+    await assess(public_ref, at_deadline=True)
+
+
+async def press_hold(public_ref: str) -> bool:
+    """True while the press must not be told: a person has the case, or nothing has checked it yet."""
+    row, _ = await _load(public_ref)
+    if row is not None and row.review_state != "none":
+        return row.review_state != "cleared"
+    return get_settings().misuse_model_review and (row is None or row.assessment != "clear")
+
+
 async def screen(public_ref: str, session_id: str, record: dict[str, Any], *, messages: int = 0) -> None:
     """Runs beside the dispatch of a new report. A failure here is noted privately and never reaches the survivor's flow."""
     try:

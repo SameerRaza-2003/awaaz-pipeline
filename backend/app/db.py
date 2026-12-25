@@ -129,7 +129,7 @@ class EscalationJob(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     public_ref: Mapped[str] = mapped_column(String, unique=True)
     due_at: Mapped[datetime] = mapped_column(TZDateTime, index=True)
-    state: Mapped[str] = mapped_column(String, default="pending")  # pending|running|done|cancelled
+    state: Mapped[str] = mapped_column(String, default="pending")  # pending|running|held|done|cancelled
     result_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
