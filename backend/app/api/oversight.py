@@ -7,7 +7,7 @@ import json
 import time
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from app import audit
@@ -35,6 +35,17 @@ class OutcomeIn(BaseModel):
     def _findings(cls, v: str) -> str:
         if len(v.strip()) < 5:
             raise ValueError("write your findings")
+        return v.strip()
+
+
+class ContactRequest(BaseModel):
+    reason: str = Field(max_length=1000)
+
+    @field_validator("reason")
+    @classmethod
+    def _reason(cls, v: str) -> str:
+        if len(v.strip()) < 10:
+            raise ValueError("write why you need to contact them")
         return v.strip()
 
 
@@ -112,3 +123,13 @@ async def resend(report_id: int, user: str = Depends(overseer)):
     if not done:
         raise HTTPException(409, "There is no failed copy to send again.")
     return await queries.detail(report_id)
+
+
+@router.post("/reports/{report_id}/contact")
+async def contact(report_id: int, body: ContactRequest, response: Response, user: str = Depends(overseer)):
+    """Shown on screen only: never part of a report, the list or an email."""
+    details = await queries.reveal_contact(report_id, body.reason, user)
+    if details is None:
+        raise HTTPException(404, "The complainant has not agreed to be contacted.")
+    response.headers["Cache-Control"] = "no-store"
+    return details

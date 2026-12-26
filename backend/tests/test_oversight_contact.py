@@ -80,3 +80,63 @@ async def test_only_the_platform_can_withdraw_by_reference(client, monkeypatch):
     await _login(client)
     assert (await client.delete(f"/api/police/oversight-contact/{ref}")).status_code == 401
     assert await service.oversight_contact(ref) == AGREED
+
+
+REASON = "The note says she was called, I want to confirm it"
+
+
+async def _reveal(client, reason=REASON, report_id=1):
+    return await client.post(f"/api/oversight/reports/{report_id}/contact", json={"reason": reason})
+
+
+async def _reported(client, monkeypatch, contact=None):
+    sid, ref = await _send(client, monkeypatch, contact)
+    await service.update_status(await _police_ref(ref), "IN_PROGRESS", None, "officer")
+    await drain()
+    await _login(client)
+    return sid, ref
+
+
+async def test_a_reason_opens_the_details_and_is_recorded(client, monkeypatch):
+    _, ref = await _reported(client, monkeypatch, AGREED)
+    r = await _reveal(client)
+    assert r.json() == AGREED and r.headers["cache-control"] == "no-store"
+    entry = (await audit.history(ref))[0]
+    assert (entry["action"], entry["actor"], entry["data"]) == ("oversight.contact_viewed", "oversight", {"report_id": 1, "reason": REASON})
+    await _reveal(client, "Calling again about the second visit")
+    assert [e["action"] for e in await audit.history(ref)].count("oversight.contact_viewed") == 2
+
+
+async def test_the_details_appear_nowhere_else(client, monkeypatch):
+    monkeypatch.setenv("HIGHER_AUTHORITY_EMAILS", "chief@oversight.example")
+    await _reported(client, monkeypatch, AGREED)
+    await _reveal(client)
+    seen = [(await client.get(f"/api/oversight/{p}")).text for p in ("reports", "reports/1", "audit")] + [await awaaz_dump()]
+    assert '"contact_allowed":true' in seen[1]
+    assert not any(s in text for text in seen for s in SECRETS)
+
+
+async def test_no_reason_no_details(client, monkeypatch):
+    _, ref = await _reported(client, monkeypatch, AGREED)
+    assert (await _reveal(client, "why not   ")).status_code == 422
+    assert not [e for e in await audit.history(ref) if e["action"] == "oversight.contact_viewed"]
+
+
+async def test_nothing_to_see_without_her_agreement_or_after_she_withdraws(client, monkeypatch):
+    sid, ref = await _reported(client, monkeypatch, AGREED)
+    await client.post(f"/api/sessions/{sid}/report/withdraw-contact")
+    r = await _reveal(client)
+    assert r.status_code == 404 and "not agreed" in r.json()["detail"]
+    assert (await client.get("/api/oversight/reports/1")).json()["case"]["contact_allowed"] is False
+    assert (await _reveal(client, report_id=99)).status_code == 404
+
+
+async def test_if_it_cannot_be_recorded_it_is_not_shown(client, monkeypatch):
+    await _reported(client, monkeypatch, AGREED)
+
+    async def broken(*a, **k):
+        raise RuntimeError("log unavailable")
+
+    monkeypatch.setattr(audit, "record", broken)
+    with pytest.raises(RuntimeError):
+        await _reveal(client)

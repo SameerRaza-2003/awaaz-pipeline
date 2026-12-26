@@ -87,3 +87,14 @@ async def decide(report_id: int, outcome: str, findings: str, actor: str) -> boo
         audit.add(db, f"oversight.{outcome}", report.public_ref, actor=actor, data={"report_id": report_id, "findings": findings})
         await db.commit()
     return True
+
+
+async def reveal_contact(report_id: int, reason: str, actor: str) -> dict[str, str] | None:
+    """The details she agreed to share. Who looked and why is recorded first: if that fails, nothing is shown. None if she did not agree."""
+    async with SessionLocal() as db:
+        report = await db.get(StatusReport, report_id)
+    contact = await police.oversight_contact(report.public_ref) if report else None
+    if contact is None:
+        return None
+    await audit.record("oversight.contact_viewed", report.public_ref, actor=actor, data={"report_id": report_id, "reason": reason})
+    return contact
