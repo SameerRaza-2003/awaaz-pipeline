@@ -5,13 +5,15 @@ from typing import Any
 
 from sqlalchemy import func, select
 
+from app import audit
 from app.config import get_settings
-from app.db import PublicReport, SessionLocal
+from app.db import PublicReport, SessionLocal, utcnow
 from app.oversight.reports import StatusReport, deliveries
 from app.police import service as police
 from app.police.db import STATUSES
 
 LIST_LIMIT = 500
+AUDIT_AREAS = ("status", "oversight")
 
 
 def _view(r: StatusReport, sent: dict[int, list[dict]]) -> dict[str, Any]:
@@ -72,4 +74,16 @@ async def detail(report_id: int) -> dict[str, Any] | None:
         info = (await escalation_info([report.public_ref])).get(report.public_ref, {})
         case["escalated_to_news"] = info.get("escalated_to_news", False)
         case["public_text"] = public.public_text if public and public.public_clean else None
-    return {**_view(report, await deliveries([report])), "case": case}
+    return {**_view(report, await deliveries([report])), "case": case, "history": await audit.history(report.public_ref, areas=AUDIT_AREAS)}
+
+
+async def decide(report_id: int, outcome: str, findings: str, actor: str) -> bool:
+    """Record a person's finding. It can be revised later (for example once more information arrives); the log keeps every step."""
+    async with SessionLocal() as db:
+        report = await db.get(StatusReport, report_id)
+        if report is None:
+            return False
+        report.outcome, report.outcome_by, report.outcome_at = outcome, actor, utcnow()
+        audit.add(db, f"oversight.{outcome}", report.public_ref, actor=actor, data={"report_id": report_id, "findings": findings})
+        await db.commit()
+    return True

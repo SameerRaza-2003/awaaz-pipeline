@@ -112,3 +112,35 @@ async def test_a_report_opens_next_to_its_case_without_identity(client, three_re
     for secret in ("Ayesha", "Siddiqui", "1234567", "Model Town", "Bilal", "her manager", three_reports[0].police_ref):
         assert secret not in r.text
     assert (await client.get("/api/oversight/reports/99")).status_code == 404
+
+
+async def _decide(c, outcome, findings="Compared with the case history", report_id=1):
+    return await c.post(f"/api/oversight/reports/{report_id}/outcome", json={"outcome": outcome, "findings": findings})
+
+
+async def test_a_person_records_outcomes_and_every_step_is_kept(client, three_reports):
+    await _login(client)
+    assert (await _decide(client, "more_info", "Which officer called?")).json()["outcome"] == "more_info"
+    d = (await _decide(client, "verified")).json()
+    assert (d["outcome"], d["outcome_by"]) == ("verified", "oversight") and d["outcome_at"]
+    assert [(e["action"], e["data"].get("findings")) for e in d["history"]] == [
+        ("oversight.verified", "Compared with the case history"), ("oversight.more_info", "Which officer called?"),
+        ("status.changed", None), ("status.changed", None)]
+    assert (await client.get("/api/oversight/reports")).json()["waiting"] == 2
+
+
+async def test_findings_are_required_and_outcomes_are_fixed(client, three_reports):
+    await _login(client)
+    assert (await _decide(client, "verified", "    ")).status_code == 422
+    assert (await _decide(client, "pending")).status_code == 422
+    assert (await _decide(client, "verified", report_id=99)).status_code == 404
+    assert (await client.get("/api/oversight/reports/1")).json()["outcome"] == "pending"
+
+
+async def test_an_authority_never_sees_what_oversight_found(client, three_reports):
+    await _login(client)
+    await _decide(client, "follow_up", "Officer never called her")
+    client.headers["Authorization"] = f"Bearer {service.issue_token('officer')}"
+    for path in ("/api/police/complaints", f"/api/police/complaints/{three_reports[0].police_ref}"):
+        r = await client.get(path)
+        assert r.status_code == 200 and "follow_up" not in r.text and "never called" not in r.text

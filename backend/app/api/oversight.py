@@ -8,7 +8,7 @@ import time
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from app import audit
 from app.config import get_settings
@@ -23,6 +23,18 @@ TOKEN_TTL_S = 12 * 3600
 class LoginIn(BaseModel):
     username: str = Field(max_length=100)
     password: str = Field(max_length=200)
+
+
+class OutcomeIn(BaseModel):
+    outcome: Literal["verified", "follow_up", "more_info"]
+    findings: str = Field(max_length=2000)
+
+    @field_validator("findings")
+    @classmethod
+    def _findings(cls, v: str) -> str:
+        if len(v.strip()) < 5:
+            raise ValueError("write your findings")
+        return v.strip()
 
 
 def _sign(payload: str) -> str:
@@ -77,3 +89,10 @@ async def report(report_id: int, user: str = Depends(overseer)):
     if d is None:
         raise HTTPException(404, "not found")
     return d
+
+
+@router.post("/reports/{report_id}/outcome")
+async def outcome(report_id: int, body: OutcomeIn, user: str = Depends(overseer)):
+    if not await queries.decide(report_id, body.outcome, body.findings, user):
+        raise HTTPException(404, "not found")
+    return await queries.detail(report_id)

@@ -1,4 +1,4 @@
-"""Append-only audit log for accountability decisions (abuse flags, holds and reviews; later, oversight actions).
+"""Append-only audit log for accountability decisions (abuse flags, holds and reviews; status changes; oversight actions).
 
 Rows are never updated or deleted: database triggers refuse both, so a bug or a new code path cannot rewrite history.
 Entries carry public references only, never the authorities' reference or anyone's identity.
@@ -8,7 +8,7 @@ import json
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DDL, Integer, String, Text, event, select
+from sqlalchemy import DDL, Integer, String, Text, event, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -49,11 +49,13 @@ async def record(action: str, subject: str, *, actor: str = SYSTEM, data: dict[s
         await db.commit()
 
 
-async def history(subject: str | None = None, *, limit: int = 200) -> list[dict[str, Any]]:
-    """Newest first."""
+async def history(subject: str | None = None, *, areas: tuple[str, ...] = (), limit: int = 200) -> list[dict[str, Any]]:
+    """Newest first. `areas` keeps only those parts of the log, e.g. ("abuse",): each role sees just its own."""
     q = select(AuditLog).order_by(AuditLog.id.desc()).limit(limit)
     if subject:
         q = q.where(AuditLog.subject == subject)
+    if areas:
+        q = q.where(or_(*(AuditLog.action.startswith(f"{a}.", autoescape=True) for a in areas)))
     async with SessionLocal() as db:
         rows = (await db.scalars(q)).all()
     return [
