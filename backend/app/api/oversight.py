@@ -5,12 +5,15 @@ import hashlib
 import hmac
 import json
 import time
+from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from pydantic import AwareDatetime, BaseModel, Field
 
 from app import audit
 from app.config import get_settings
+from app.oversight import queries
+from app.police.db import STATUSES
 from app.staff import check_password
 
 router = APIRouter(prefix="/api/oversight", tags=["oversight"])
@@ -54,3 +57,23 @@ async def login(body: LoginIn):
 @router.get("/me")
 async def me(user: str = Depends(overseer)):
     return {"username": user}
+
+
+@router.get("/reports")
+async def reports(
+    user: str = Depends(overseer),
+    authority: str | None = None,
+    status: Literal[STATUSES] | None = None,  # type: ignore[valid-type]
+    since: AwareDatetime | None = Query(default=None, alias="from"),
+    until: AwareDatetime | None = Query(default=None, alias="to"),
+    outcome: Literal["pending", "verified", "follow_up", "more_info"] | None = None,
+):
+    return await queries.list_reports(office=authority, status=status, since=since, until=until, outcome=outcome)
+
+
+@router.get("/reports/{report_id}")
+async def report(report_id: int, user: str = Depends(overseer)):
+    d = await queries.detail(report_id)
+    if d is None:
+        raise HTTPException(404, "not found")
+    return d
