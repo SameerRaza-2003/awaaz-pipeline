@@ -277,9 +277,10 @@ Authorities are accountable too. Every time an office changes the status of a co
 * **Automatic reports.** Each report has the case reference, the previous and new status, the time, the office, the note and whether the 24 hour deadline had passed. A crash cannot lose one: the scheduler makes any that are missing.
 * **No identity.** Reports never carry the complainant's identity or the authorities' own reference. Names, contact details and addresses from the complaint are removed from notes, and a note that cannot be cleaned is withheld.
 * **A person verifies.** At `/oversight`, the higher authority filters reports by authority, status and date, compares each with its case, and records an outcome with findings: verified, flagged for follow-up, or more information requested.
+* **Contact only with consent.** Before sending, the complainant can agree that a higher authority may contact them, and writes how and when it is safe. It is off by default. The higher authority must give a reason to see those details, every view is recorded, and they are never in a report or an email or shown to the authorities. The complainant can withdraw from their receipt page.
 * **Separate accounts.** Authorities cannot open the oversight view, and the server refuses to start if the two share a username.
 * **Same Outbound Guard.** One message per recipient, with the same modes, allowlist and idempotency keys. Delivery status is shown next to each report.
-* **Append only log.** Every status change, sign in, outcome and repeated send is recorded in the audit log.
+* **Append only log.** Every status change, sign in, outcome, repeated send and view of contact details is recorded in the audit log.
 
 A name that is not in the complaint, such as when it was filed anonymously, cannot be recognised in a note, so officers are asked to leave names out.
 
