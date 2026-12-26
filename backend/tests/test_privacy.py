@@ -71,3 +71,38 @@ async def test_danger_comes_from_the_agent_not_keywords():
     await report.start(sid2, True)
     s.add("intake_agent", tool_call("signal_danger", reason="someone outside"), AIMessage(content="You can press Get help now."))
     assert (await report.message(sid2, "someone is outside my door right now"))["danger_suspected"] is True
+
+
+SCHOOL = "According to the complainant, two men harassed them at a school in Islamabad, Pakistan. No witnesses have been identified."
+SCHOOL_RECORD = {"incident_summary": "Harassed by two men in school", "harassment_type": "campus", "city_area": "Islamabad", "country": "PK"}
+
+
+async def _draft_school_case(entities=()):
+    sid = (await sessions.create_session()).id
+    await sessions.save_state(sid, {"slots": SCHOOL_RECORD, "record": SCHOOL_RECORD, "entities": list(entities) or [{"value": "XYZ school", "kind": "org"}],
+                                    "final": True, "transcript": []})
+    drafts = await report.run_drafting(sid)
+    await drain()
+    return drafts
+
+
+async def test_the_model_cannot_turn_generic_words_into_names(monkeypatch):
+    s = Scripts().install()
+    s.add("drafting_agent", tool_call("pii_scan", text=SCHOOL, known_entities=["school", "Islamabad", "Pakistan"]))  # then it breaks off
+    drafts = await _draft_school_case()
+    assert drafts["public_clean"] and drafts["public_text"] == SCHOOL
+
+
+async def test_a_scanned_but_unsaved_draft_still_needs_the_privacy_review(monkeypatch):
+    _enable(monkeypatch)
+    s = Scripts().install()
+    s.add("drafting_agent", *[tool_call("pii_scan", text=SCHOOL)] * 30)  # never saves
+    s.add("privacy_guard", tool_call("Review", identifying_details=["two men"], clean=False))
+    assert not (await _draft_school_case())["public_clean"]
+
+
+async def test_an_unsaved_draft_with_a_known_name_is_never_used():
+    s = Scripts().install()
+    s.add("drafting_agent", tool_call("pii_scan", text=SCHOOL.replace("a school", "XYZ school")))
+    drafts = await _draft_school_case()
+    assert not drafts["public_clean"] and drafts["public_text"] == ""

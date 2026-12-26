@@ -209,6 +209,9 @@ async def run_drafting(session_id: str, instruction: str | None = None, target: 
     if drafts is None:
         police_text = previous["police_text"] if previous else police_template(record)
         drafts = {"police_text": police_text, "public_text": previous["public_text"] if previous else "", "public_clean": bool(previous and previous.get("public_clean")), "pii_findings": []}
+        if not drafts["public_clean"] and work.get("scanned_public"):
+            # The agent wrote a public text but never saved it. Use it; it still has to pass the scanner and the privacy review below.
+            drafts["public_text"] = work["scanned_public"]
         await bus.publish(session_id, "step", node="drafting_agent", data={"fallback": True, "message": "Drafting Agent failed; authorities text built from the record"})
     if target == "police" and previous:
         # A police-only revision never changes the approved public text.
