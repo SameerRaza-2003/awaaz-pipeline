@@ -49,6 +49,7 @@ async def submit_complaint(state: dict, city: str | None = None, harassment_type
         "country": rec.get("country") or state.get("country"),
         "city": rec.get("city_area") or city,
         "harassment_type": ht,
+        "oversight_contact": state.get("oversight_contact"),
     }
     res = await police_client.submit(complaint)
     state["police_ref"] = res["police_ref"]

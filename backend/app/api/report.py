@@ -9,6 +9,7 @@ from app.api.sse import event_stream, parse_last_id
 from app.config import get_settings
 from app.db import Community, NewsAgency, SessionLocal
 from app.events import SYSTEM_STREAM
+from app.police.service import OversightContact
 from app.workflows import escalation, report
 
 router = APIRouter(prefix="/api", tags=["report"])
@@ -30,6 +31,7 @@ class ReviseIn(BaseModel):
 class ConfirmIn(BaseModel):
     police_text: str | None = Field(default=None, max_length=20000)
     public_text: str | None = Field(default=None, max_length=5000)
+    oversight_contact: OversightContact | None = None  # only when she agrees that a higher authority may contact her
 
 
 def _flow(e: report.FlowError) -> HTTPException:
@@ -68,9 +70,19 @@ async def revise(session_id: str, body: ReviseIn):
 async def confirm(session_id: str, body: ConfirmIn):
     await require_session(session_id)
     try:
-        return await report.confirm(session_id, body.police_text, body.public_text)
+        return await report.confirm(session_id, body.police_text, body.public_text, body.oversight_contact.model_dump() if body.oversight_contact else None)
     except report.FlowError as e:
         raise _flow(e) from e
+
+
+@router.post("/sessions/{session_id}/report/withdraw-contact")
+async def withdraw_contact(session_id: str):
+    await require_session(session_id)
+    try:
+        await report.withdraw_contact(session_id)
+    except report.FlowError as e:
+        raise _flow(e) from e
+    return {"withdrawn": True}
 
 
 @router.post("/complaints/{public_ref}/cancel-escalation")

@@ -30,6 +30,8 @@ class Complaint(PoliceBase):
     country: Mapped[str] = mapped_column(String)
     city: Mapped[str | None] = mapped_column(String, nullable=True)
     harassment_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Only what she agreed a higher authority may see. Never shown to the authorities; empty means she did not agree.
+    oversight_contact_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
     last_updated: Mapped[datetime] = mapped_column(TZDateTime, default=utcnow)
 
 

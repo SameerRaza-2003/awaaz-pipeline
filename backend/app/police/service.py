@@ -8,11 +8,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, update
 
 from app.config import get_settings
-from app.crypto import decrypt, encrypt
+from app.crypto import decrypt, decrypt_json, encrypt, encrypt_json
 from app.db import utcnow
 from app.events import POLICE_STREAM, bus
 from app.police.db import STATUSES, Complaint, PoliceSession, StatusHistory
@@ -20,6 +20,26 @@ from app.police.redact import redact_note
 from app.staff import check_password
 
 TOKEN_TTL_S = 12 * 3600
+
+
+class OversightContact(BaseModel):
+    """Written by her for this purpose, so she knows exactly what a higher authority can see."""
+
+    name: str = Field(default="", max_length=80)
+    contact: str = Field(max_length=200)
+    instructions: str = Field(default="", max_length=300)  # a safe time or way to reach her
+
+    @field_validator("name", "contact", "instructions")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        return v.strip()
+
+    @field_validator("contact")
+    @classmethod
+    def _contact(cls, v: str) -> str:
+        if len(v) < 5:
+            raise ValueError("write a phone number, email or another way to reach you")
+        return v
 
 
 class ComplaintIn(BaseModel):
@@ -32,6 +52,7 @@ class ComplaintIn(BaseModel):
     country: str = Field(min_length=2, max_length=10)
     city: str | None = None
     harassment_type: str | None = None
+    oversight_contact: OversightContact | None = None
 
 
 def _secret() -> bytes:
@@ -101,6 +122,7 @@ async def intake(c: ComplaintIn) -> Complaint:
             country=c.country.upper(),
             city=c.city,
             harassment_type=c.harassment_type,
+            oversight_contact_enc=encrypt_json(c.oversight_contact.model_dump()) if c.oversight_contact else None,
             last_updated=now,
         )
         db.add(row)
@@ -257,8 +279,25 @@ async def case_without_identity(public_ref: str) -> dict[str, Any] | None:
         "status": c.status,
         "country": c.country,
         "harassment_type": c.harassment_type,
+        "contact_allowed": c.oversight_contact_enc is not None,
         "history": [
             {"status": h.status, "previous_status": h.previous_status, "changed_at": h.changed_at.isoformat(), "office": h.office, "note": redact_note(h.note, c)}
             for h in hist
         ],
     }
+
+
+async def oversight_contact(public_ref: str) -> dict[str, str] | None:
+    """What she agreed to share with a higher authority. The caller must record who looked and why before showing it."""
+    async with PoliceSession() as db:
+        token = await db.scalar(select(Complaint.oversight_contact_enc).where(Complaint.public_ref == public_ref))
+    return decrypt_json(token) if token else None
+
+
+async def withdraw_oversight_contact(public_ref: str) -> bool:
+    async with PoliceSession() as db:
+        res = await db.execute(
+            update(Complaint).where(Complaint.public_ref == public_ref, Complaint.oversight_contact_enc.is_not(None)).values(oversight_contact_enc=None)
+        )
+        await db.commit()
+    return res.rowcount == 1

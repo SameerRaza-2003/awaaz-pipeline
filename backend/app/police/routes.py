@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
+from app import audit
 from app.api.sse import event_stream, parse_last_id
 from app.events import POLICE_STREAM
 from app.police import service
@@ -51,6 +52,13 @@ async def complaint_status(police_ref: str):
     if c is None:
         raise HTTPException(404, "not found")
     return {"police_ref": c.police_ref, "status": c.status, "last_updated": c.last_updated.isoformat()}
+
+
+@router.delete("/oversight-contact/{public_ref}", dependencies=[Depends(service_caller)])
+async def withdraw_oversight_contact(public_ref: str):
+    if await service.withdraw_oversight_contact(public_ref):
+        await audit.record("oversight.contact_withdrawn", public_ref, actor="complainant")
+    return {"withdrawn": True}
 
 
 @router.get("/complaints")

@@ -20,6 +20,7 @@ from app.config import get_settings, normalize_recipient
 from app.db import DispatchLog, PublicReport, SessionLocal
 from app.events import bus
 from app.outbound import guard
+from app.police import client as police_client
 from app.sessions import get_session, load_state, purge_state, save_state, set_phase
 from app.tools import privacy, similarity
 from app.tools.pii import entities_from_record, scan
@@ -258,7 +259,7 @@ async def revise(session_id: str, target: str, instruction: str) -> None:
     spawn(run_drafting(session_id, instruction=instruction, target=target))
 
 
-async def confirm(session_id: str, police_text: str | None, public_text: str | None) -> dict[str, Any]:
+async def confirm(session_id: str, police_text: str | None, public_text: str | None, oversight_contact: dict[str, str] | None = None) -> dict[str, Any]:
     async with _locks[session_id]:
         sess = await get_session(session_id)
         if sess is None or sess.phase != "review":
@@ -298,6 +299,7 @@ async def confirm(session_id: str, police_text: str | None, public_text: str | N
         "record": record,
         "country": country,
         "entities": ents,
+        "oversight_contact": oversight_contact,  # only passed on to the authorities service, never stored or logged here
     }
     spawn(dispatch_all(session_id, work))
     # On its own task: filing with the authorities never waits for, or depends on, the abuse safeguards.
@@ -324,6 +326,7 @@ async def dispatch_all(session_id: str, work: dict[str, Any]) -> dict[str, Any]:
         receipt.update(police_res)
         receipt.update(community_res)
         receipt.update(authority_res)
+        receipt["oversight_contact_shared"] = bool(work.get("oversight_contact") and receipt.get("police_submitted"))
         receipt.pop("police_ref", None)  # the survivor receipt never needs the police reference
         await bus.publish(session_id, "workflow.end", node="gmail_communities", data={"workflow": "report", "receipt": receipt})
     finally:
@@ -332,7 +335,7 @@ async def dispatch_all(session_id: str, work: dict[str, Any]) -> dict[str, Any]:
 
 
 async def police_branch(session_id: str, work: dict[str, Any]) -> dict[str, Any]:
-    state = {k: work[k] for k in ("public_ref", "police_text", "record", "country")}
+    state = {k: work[k] for k in ("public_ref", "police_text", "record", "country", "oversight_contact")}
     data = wrap_data("data", f"city: {work['record'].get('city_area')}\ncountry: {work['country']}\nharassment_type: {work['record'].get('harassment_type')}")
     try:
         await runner.run(police_dispatch_agent, session_id=session_id, messages=f"Submit this complaint.\n{data}", state=state)
@@ -467,3 +470,15 @@ async def finish_session(session_id: str, receipt: dict[str, Any]) -> None:
         state["receipt"] = receipt
         await save_state(session_id, state)
     await bus.publish(session_id, "status", node="gmail_communities", data={"receipt": receipt})
+
+
+async def withdraw_contact(session_id: str) -> None:
+    """She no longer wants a higher authority to be able to contact her."""
+    async with _locks[session_id]:
+        state = await load_state(session_id)
+        receipt = state.get("receipt") or {}
+        if not receipt.get("oversight_contact_shared"):
+            raise FlowError(409, "no contact details are shared")
+        await police_client.withdraw_oversight_contact(receipt["public_ref"])
+        receipt["oversight_contact_shared"] = False
+        await save_state(session_id, state)

@@ -1,6 +1,6 @@
 """What may leave the police module about a case: notes with every identifying detail taken out."""
 
-from app.crypto import decrypt
+from app.crypto import decrypt, decrypt_json
 from app.police.db import Complaint
 from app.tools.pii import Entity, entities_from_record, scan
 
@@ -19,6 +19,11 @@ def _known(c: Complaint) -> list[Entity] | None:
     record = {k: decrypt(v) for k, v in fields.items()}
     if any(v is not None and record[k] is None for k, v in fields.items()):
         return None
+    shared = decrypt_json(c.oversight_contact_enc, {})
+    if c.oversight_contact_enc is not None and not shared:
+        return None
+    record["complainant_name"] = [record["complainant_name"], shared.get("name")]
+    record["complainant_contact"] = [record["complainant_contact"], shared.get("contact")]
     return entities_from_record(record)
 
 

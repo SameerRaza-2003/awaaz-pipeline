@@ -29,3 +29,8 @@ async def status(police_ref: str) -> dict[str, Any]:
         r = await c.get(f"/api/police/complaints/{police_ref}/status")
         r.raise_for_status()
         return r.json()
+
+
+async def withdraw_oversight_contact(public_ref: str) -> None:
+    async with _client() as c:
+        (await c.delete(f"/api/police/oversight-contact/{public_ref}")).raise_for_status()
