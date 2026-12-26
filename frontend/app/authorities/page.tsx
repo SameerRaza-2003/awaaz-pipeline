@@ -432,6 +432,7 @@ export default function AuthoritiesPage() {
                   Update status
                 </h3>
                 <p className="text-caption text-muted">In progress, Resolved or Rejected before the deadline stops the news escalation. Acknowledged alone does not.</p>
+                <p className="text-caption text-muted">Each status change is reported to the higher authority. Keep the complainant&apos;s name and contact details out of the note.</p>
                 <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
                   <div>
                     <label htmlFor="new-status" className="sr-only">
