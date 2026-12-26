@@ -3,7 +3,7 @@ import asyncio
 import pytest
 from sqlalchemy import select, update
 
-from app import email_html, outbound
+from app import audit, email_html, outbound
 from app.config import get_settings
 from app.db import DispatchLog, SessionLocal
 from app.events import bus
@@ -154,4 +154,24 @@ async def test_the_scheduler_makes_and_sends_missing_reports(configure, monkeypa
     escalation.wake()
     await asyncio.wait_for(task, 5)
     await drain()
+    assert await _statuses() == [{ONE: "dry_run", TWO: "dry_run"}]
+
+
+async def test_a_blocked_copy_can_be_sent_again_without_repeating_the_others(configure, mailbox):
+    live = {"OUTBOUND_MODE": "sandbox", "SMTP_USER": "a@b.example", "SMTP_APP_PASSWORD": "x"}
+    configure(OUTBOUND_ALLOWLIST=ONE, **live)
+    await _change()
+    configure(OUTBOUND_ALLOWLIST=f"{ONE},{TWO}", **live)
+    assert await reports.resend(1, "oversight") is True
+    assert [m[0] for m in mailbox] == [ONE, TWO] and await _statuses() == [{ONE: "sent", TWO: "sent"}]
+    assert (await audit.history("AWZ-TEST-1"))[0]["action"] == "oversight.resent"
+    assert await reports.resend(1, "oversight") is False and await reports.resend(9, "oversight") is None
+
+
+async def test_a_report_made_before_recipients_were_set_can_be_sent(configure):
+    configure(HIGHER_AUTHORITY_EMAILS="")
+    await _change()
+    assert await reports.resend(1, "oversight") is False
+    configure()
+    assert await reports.resend(1, "oversight") is True
     assert await _statuses() == [{ONE: "dry_run", TWO: "dry_run"}]

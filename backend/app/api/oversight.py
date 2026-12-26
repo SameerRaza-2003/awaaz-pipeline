@@ -13,6 +13,7 @@ from pydantic import AwareDatetime, BaseModel, Field, field_validator
 from app import audit
 from app.config import get_settings
 from app.oversight import queries
+from app.oversight import reports as status_reports
 from app.police.db import STATUSES
 from app.staff import check_password
 
@@ -101,3 +102,13 @@ async def outcome(report_id: int, body: OutcomeIn, user: str = Depends(overseer)
 @router.get("/audit")
 async def audit_log(user: str = Depends(overseer)):
     return {"entries": await audit.history(areas=queries.AUDIT_AREAS, limit=500)}
+
+
+@router.post("/reports/{report_id}/resend")
+async def resend(report_id: int, user: str = Depends(overseer)):
+    done = await status_reports.resend(report_id, user)
+    if done is None:
+        raise HTTPException(404, "not found")
+    if not done:
+        raise HTTPException(409, "There is no failed copy to send again.")
+    return await queries.detail(report_id)

@@ -180,3 +180,22 @@ async def deliveries(reports: list[StatusReport]) -> dict[int, list[dict]]:
             row = sent.get((dispatch_key(report), to))
             out[report.id].append({"to": to, "status": row.status if row else "pending", "error": row.error if row else None})
     return out
+
+
+async def resend(report_id: int, actor: str) -> bool | None:
+    """Try again for recipients the guard blocked or could not reach. False if there is nothing to retry, None if unknown."""
+    async with SessionLocal() as db:
+        report = await db.get(StatusReport, report_id)
+    if report is None:
+        return None
+    current = get_settings().higher_authority_recipients
+    copies = (await deliveries([report]))[report_id]
+    if not (any(c["status"] in ("blocked", "failed") for c in copies) or (not copies and current)):
+        return False
+    async with SessionLocal() as db:
+        report = await db.get(StatusReport, report_id)
+        report.recipients = report.recipients or ",".join(current)  # made before any recipient was configured
+        audit.add(db, "oversight.resent", report.public_ref, actor=actor, data={"report_id": report_id})
+        await db.commit()
+    await deliver(report_id)  # copies that already went out are skipped by the guard
+    return True
