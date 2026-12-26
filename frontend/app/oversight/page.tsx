@@ -1,8 +1,9 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DeliverySummary, human, Login, Outcome, OUTCOME, OutcomeChip, Report, StatusChip, when } from "@/components/oversight/parts";
+import { ReportDetail, ReportPanel } from "@/components/oversight/ReportPanel";
 import { api, ApiError, store } from "@/lib/api";
 
 type Listing = { reports: Report[]; total: number; waiting: number; offices: string[]; statuses: string[] };
@@ -70,6 +71,9 @@ export default function OversightPage() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [listing, setListing] = useState<Listing | null>(null);
   const [offline, setOffline] = useState(false);
+  const [sel, setSel] = useState<number | null>(null);
+  const [detail, setDetail] = useState<ReportDetail | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const [tick, setTick] = useState(0); // bumped by the timer and after every action, to load again
 
   useEffect(() => setToken(store.get(TOKEN)), []);
@@ -82,6 +86,8 @@ export default function OversightPage() {
     store.del(TOKEN);
     setToken(null);
     setListing(null);
+    setSel(null);
+    setDetail(null);
     setFilters(NO_FILTERS);
   }, []);
 
@@ -107,6 +113,35 @@ export default function OversightPage() {
       stale = true;
     };
   }, [token, filters, tick, failed]);
+
+  useEffect(() => {
+    if (!token || sel === null) return;
+    let stale = false;
+    api<ReportDetail>(`/api/oversight/reports/${sel}`, { token })
+      .then((d) => !stale && setDetail(d))
+      .catch((e) => !stale && failed(e));
+    return () => {
+      stale = true;
+    };
+  }, [token, sel, tick, failed]);
+
+  const act = async (path: string, body: unknown) => {
+    try {
+      setDetail(await api<ReportDetail>(path, { token: token!, body }));
+      setTick((n) => n + 1);
+      return null;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) logout();
+      return e instanceof Error ? e.message : "Could not save";
+    }
+  };
+
+  const select = (id: number) => {
+    if (id !== sel) setDetail(null);
+    setSel(id);
+    panelRef.current?.scrollTo({ top: 0 });
+    setTimeout(() => panelRef.current?.focus({ preventScroll: true }), 50);
+  };
 
   if (!token)
     return (
@@ -136,49 +171,81 @@ export default function OversightPage() {
       </div>
 
       <FilterBar filters={filters} listing={listing} onChange={setFilters} />
-      <section className="scroll-thin min-h-0 flex-1 overflow-auto" aria-label="Status reports" tabIndex={0}>
-        <table className="w-full border-collapse text-left">
-          <caption className="sr-only">Status reports, newest first.</caption>
-          <thead className="sticky top-0 z-(--z-sticky) border-b border-line-strong bg-paper">
-            <tr>
-              {["Case", "Change", "Authority", "Deadline", "Delivery", "Outcome"].map((h) => (
-                <th key={h} scope="col" className="label px-3 py-2 !text-ink-2 first:pl-4 lg:first:pl-6">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {reports.length === 0 && (
+      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+        <section className="scroll-thin min-h-0 overflow-auto lg:border-r lg:border-line" aria-label="Status reports" tabIndex={0}>
+          <table className="w-full border-collapse text-left">
+            <caption className="sr-only">Status reports, newest first. Select a row to open the report.</caption>
+            <thead className="sticky top-0 z-(--z-sticky) border-b border-line-strong bg-paper">
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-muted lg:px-6">
-                  {!listing ? "Loading reports…" : filtered ? "No reports match these filters." : "No reports yet. One arrives each time an authority changes a complaint's status."}
-                </td>
+                {["Case", "Change", "Authority", "Deadline", "Delivery", "Outcome"].map((h) => (
+                  <th key={h} scope="col" className="label px-3 py-2 !text-ink-2 first:pl-4 lg:first:pl-6">
+                    {h}
+                  </th>
+                ))}
               </tr>
-            )}
-            {reports.map((r) => (
-              <tr key={r.id} className="align-top">
-                <td className="py-2.5 pl-4 pr-3 lg:pl-6">
-                  <span className="block whitespace-nowrap font-mono font-semibold">{r.public_ref}</span>
-                  <span className="tabular block whitespace-nowrap text-caption text-muted">{when(r.changed_at)}</span>
-                </td>
-                <td className="px-3 py-2.5">
-                  <span className="block text-caption text-muted">{human(r.previous_status)} to</span>
-                  <StatusChip status={r.new_status} />
-                </td>
-                <td className="px-3 py-2.5">{r.office}</td>
-                <td className={`px-3 py-2.5 ${r.deadline_passed ? "font-semibold text-danger-ink" : "text-ink-2"}`}>{r.deadline_passed ? "Had passed" : "Not passed"}</td>
-                <td className="px-3 py-2.5">
-                  <DeliverySummary deliveries={r.deliveries} />
-                </td>
-                <td className="px-3 py-2.5">
-                  <OutcomeChip outcome={r.outcome} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {reports.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6 text-muted lg:px-6">
+                    {!listing ? "Loading reports…" : filtered ? "No reports match these filters." : "No reports yet. One arrives each time an authority changes a complaint's status."}
+                  </td>
+                </tr>
+              )}
+              {reports.map((r) => (
+                <tr
+                  key={r.id}
+                  tabIndex={0}
+                  aria-selected={sel === r.id}
+                  onClick={() => select(r.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      select(r.id);
+                    }
+                    if (e.key === "ArrowDown") (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
+                    if (e.key === "ArrowUp") (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus();
+                  }}
+                  className={`cursor-pointer align-top hover:bg-sunken ${sel === r.id ? "bg-info-soft" : ""}`}
+                >
+                  <td className="py-2.5 pl-4 pr-3 lg:pl-6">
+                    <span className="block whitespace-nowrap font-mono font-semibold">{r.public_ref}</span>
+                    <span className="tabular block whitespace-nowrap text-caption text-muted">{when(r.changed_at)}</span>
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <span className="block text-caption text-muted">{human(r.previous_status)} to</span>
+                    <StatusChip status={r.new_status} />
+                  </td>
+                  <td className="px-3 py-2.5">{r.office}</td>
+                  <td className={`px-3 py-2.5 ${r.deadline_passed ? "font-semibold text-danger-ink" : "text-ink-2"}`}>{r.deadline_passed ? "Had passed" : "Not passed"}</td>
+                  <td className="px-3 py-2.5">
+                    <DeliverySummary deliveries={r.deliveries} />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <OutcomeChip outcome={r.outcome} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section
+          ref={panelRef}
+          tabIndex={-1}
+          className="scroll-thin min-h-0 overflow-y-auto border-t border-line bg-surface outline-none lg:border-t-0"
+          aria-label="Report"
+        >
+          {detail ? (
+            <ReportPanel key={detail.id} report={detail} act={act} />
+          ) : (
+            <div className="px-6 py-10 text-ink-2">
+              <h2 className="text-lead font-semibold text-ink">{sel ? "Loading…" : "Select a report"}</h2>
+              {!sel && <p className="mt-1 max-w-prose">Open a report to compare it with the case and record your findings.</p>}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
