@@ -113,6 +113,9 @@ export function Nav() {
         <Link href="/authorities" className="hidden min-h-11 items-center px-3 text-small text-ink-2 hover:text-ink lg:flex">
           Authorities dashboard
         </Link>
+        <Link href="/oversight" className="hidden min-h-11 items-center px-3 text-small text-ink-2 hover:text-ink lg:flex">
+          Oversight dashboard
+        </Link>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <ModeNote health={health} />
           <Link
