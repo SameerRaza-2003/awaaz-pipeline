@@ -201,15 +201,15 @@ async def init_db() -> None:
     _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     async with _engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        await conn.run_sync(_add_missing_columns)
+        await conn.run_sync(add_missing_columns, Base.metadata)
 
 
-def _add_missing_columns(conn) -> None:
+def add_missing_columns(conn, metadata) -> None:
     """Tiny forward-only migration: add columns introduced after a database was created."""
     from sqlalchemy import inspect
 
     insp = inspect(conn)
-    for table in Base.metadata.sorted_tables:
+    for table in metadata.sorted_tables:
         existing = {c["name"] for c in insp.get_columns(table.name)}
         for col in table.columns:
             if col.name not in existing:

@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.config import get_settings
-from app.db import TZDateTime, make_engine, utcnow
+from app.db import TZDateTime, add_missing_columns, make_engine, utcnow
 
 STATUSES = ("NEW", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED", "REJECTED")
 
@@ -40,6 +40,11 @@ class StatusHistory(PoliceBase):
     status: Mapped[str] = mapped_column(String)
     changed_at: Mapped[datetime] = mapped_column(TZDateTime, default=utcnow)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Empty on rows that are not a change made by an authority (the intake row, or rows from before these columns).
+    previous_status: Mapped[str | None] = mapped_column(String, nullable=True)
+    office: Mapped[str | None] = mapped_column(String, nullable=True)
+    changed_by: Mapped[str | None] = mapped_column(String, nullable=True)
+    reported_at: Mapped[datetime | None] = mapped_column(TZDateTime, nullable=True)  # when the higher authority's report was made
 
 
 _engine: AsyncEngine | None = None
@@ -54,6 +59,7 @@ async def init_police_db() -> None:
     _sm = async_sessionmaker(_engine, expire_on_commit=False)
     async with _engine.begin() as conn:
         await conn.run_sync(PoliceBase.metadata.create_all)
+        await conn.run_sync(add_missing_columns, PoliceBase.metadata)
 
 
 async def close_police_db() -> None:

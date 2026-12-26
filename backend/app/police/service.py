@@ -7,13 +7,14 @@ import time
 from typing import Any
 
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.config import get_settings
 from app.crypto import decrypt, encrypt
 from app.db import utcnow
 from app.events import POLICE_STREAM, bus
 from app.police.db import STATUSES, Complaint, PoliceSession, StatusHistory
+from app.staff import check_password
 
 TOKEN_TTL_S = 12 * 3600
 
@@ -58,10 +59,12 @@ def verify_token(token: str | None) -> str | None:
 
 
 def check_login(username: str, password: str) -> bool:
-    s = get_settings()
-    return bool(s.police_demo_user) and hmac.compare_digest(username, s.police_demo_user) and hmac.compare_digest(
-        password, s.police_demo_password
-    )
+    return check_password(get_settings().police_accounts, username, password)
+
+
+def office_of(username: str) -> str:
+    account = get_settings().police_accounts.get(username)
+    return account.office if account else username
 
 
 def check_service_key(key: str | None) -> bool:
@@ -156,7 +159,8 @@ async def detail(police_ref: str) -> dict[str, Any] | None:
         "complainant_address": decrypt(c.complainant_address_enc),
         "accused": decrypt(c.accused_enc),
         "history": [
-            {"status": h.status, "changed_at": h.changed_at.isoformat(), "note": h.note} for h in hist
+            {"status": h.status, "changed_at": h.changed_at.isoformat(), "note": h.note or (f"Updated by {h.changed_by}" if h.changed_by else None)}
+            for h in hist
         ],
     }
 
@@ -166,13 +170,22 @@ async def update_status(police_ref: str, status: str, note: str | None, actor: s
     if status not in STATUSES:
         raise ValueError(f"unknown status {status}")
     async with PoliceSession() as db:
-        c = await db.get(Complaint, police_ref)
-        if c is None:
-            return None
-        c.status = status
-        c.last_updated = utcnow()
-        db.add(StatusHistory(police_ref=police_ref, status=status, note=note or f"Updated by {actor}"))
+        while True:
+            c = await db.get(Complaint, police_ref, populate_existing=True)
+            if c is None:
+                return None
+            previous, now = c.status, utcnow()
+            # Only from the status we read, so two officers saving at once are both recorded with the right previous status.
+            res = await db.execute(
+                update(Complaint).where(Complaint.police_ref == police_ref, Complaint.status == previous).values(status=status, last_updated=now)
+            )
+            if res.rowcount == 1:
+                break
+            await db.rollback()
+        db.add(StatusHistory(police_ref=police_ref, status=status, changed_at=now, note=(note or "").strip() or None,
+                             previous_status=previous, office=office_of(actor), changed_by=actor))
         await db.commit()
+        await db.refresh(c)
     await bus.publish(
         POLICE_STREAM,
         "status",
