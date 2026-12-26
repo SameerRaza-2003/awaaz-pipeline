@@ -6,6 +6,7 @@ import { Emergency, EmergencyState } from "@/components/chat/Emergency";
 import { Gate, HelpProps, HelpStates, helpActive } from "@/components/chat/Gate";
 import { EmergencyNumbers, ICON, Message, Msg, STROKE, Typing } from "@/components/chat/parts";
 import { Receipt as ReceiptView } from "@/components/chat/Receipt";
+import type { OversightContact } from "@/components/chat/ContactConsent";
 import { PrivacyEvidence, Review } from "@/components/chat/Review";
 import { api, ApiError, AwaazEvent, Health, Receipt, SessionInfo, store } from "@/lib/api";
 
@@ -290,10 +291,16 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
       await refresh();
     });
 
-  const onConfirm = () =>
+  const onConfirm = (contact: OversightContact | null) =>
     run(async () => {
       const edited = session?.drafts && policeText !== session.drafts.police_text ? policeText : undefined;
-      await api(`/api/sessions/${sessionId}/report/confirm`, { body: { police_text: edited } });
+      await api(`/api/sessions/${sessionId}/report/confirm`, { body: { police_text: edited, oversight_contact: contact ?? undefined } });
+      await refresh();
+    });
+
+  const onWithdrawContact = () =>
+    run(async () => {
+      await api(`/api/sessions/${sessionId}/report/withdraw-contact`, { body: {} });
       await refresh();
     });
 
@@ -535,6 +542,8 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                   busy={busy}
                   health={health}
                   onCancel={onCancel}
+                  contactShared={!!session?.receipt?.oversight_contact_shared}
+                  onWithdrawContact={onWithdrawContact}
                   onFastForward={onFastForward}
                   onNewSession={onNewSession}
                 />

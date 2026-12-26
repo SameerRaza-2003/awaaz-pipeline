@@ -50,6 +50,8 @@ const ACTION: Record<string, string> = {
   "oversight.follow_up": "Flagged for follow-up",
   "oversight.more_info": "Requested more information",
   "oversight.resent": "Sent the report again",
+  "oversight.contact_viewed": "Viewed contact details",
+  "oversight.contact_withdrawn": "Contact details withdrawn",
 };
 
 export const human = (s: string) => s.replaceAll("_", " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
@@ -89,7 +91,7 @@ export function History({ entries, showCase }: { entries: Entry[]; showCase?: bo
             <span className="font-semibold">{ACTION[e.action] ?? e.action}</span>
             {e.action === "status.changed" && ` from ${human(e.data.previous_status)} to ${human(e.data.new_status)}`} by {e.actor}
             {e.data.office && `, ${e.data.office}`}
-            {(e.data.findings || e.data.note) && <span className="block whitespace-pre-wrap text-ink-2">{e.data.findings || e.data.note}</span>}
+            {(e.data.findings || e.data.reason || e.data.note) && <span className="block whitespace-pre-wrap text-ink-2">{e.data.findings || e.data.reason || e.data.note}</span>}
           </span>
         </li>
       ))}

@@ -16,11 +16,13 @@ type Props = {
   busy: boolean;
   health: Health | null;
   onCancel: () => void;
+  contactShared: boolean;
+  onWithdrawContact: () => void;
   onFastForward: () => void;
   onNewSession: () => void;
 };
 
-export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, health, onCancel, onFastForward, onNewSession }: Props) {
+export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, health, onCancel, contactShared, onWithdrawContact, onFastForward, onNewSession }: Props) {
   const [copied, setCopied] = useState(false);
   if (!receipt)
     return (
@@ -129,6 +131,19 @@ export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, h
                   </span>
                 </>
               )}
+            </dd>
+          </div>
+        )}
+        {contactShared && (
+          <div className="py-3">
+            <dt className="label">Higher authority</dt>
+            <dd className="mt-1 text-body">
+              They may contact you using the details you gave for this. You can change your mind at any time while this page is open.
+              <span className="mt-2 block">
+                <button className="btn btn-quiet !px-0" disabled={busy} onClick={onWithdrawContact}>
+                  Withdraw my contact details
+                </button>
+              </span>
             </dd>
           </div>
         )}

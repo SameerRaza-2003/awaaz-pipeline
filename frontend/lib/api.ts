@@ -60,6 +60,7 @@ export type Receipt = {
   authority?: { name: string; status: string } | null;
   no_match?: boolean;
   public_on_hold?: boolean;
+  oversight_contact_shared?: boolean;
 };
 
 export class ApiError extends Error {

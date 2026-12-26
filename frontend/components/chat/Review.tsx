@@ -3,6 +3,7 @@
 import { Check, Clock, EyeOff, Globe2, Lock, Send, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Drafts } from "@/lib/api";
+import { ContactConsent, OversightContact } from "./ContactConsent";
 import { ICON, STROKE } from "./parts";
 
 export type PrivacyEvidence = { identifiers: number | null; reviewed: boolean | null; scans: number };
@@ -16,11 +17,13 @@ type Props = {
   revise: { target: "public" | "police"; text: string } | null;
   setRevise: (r: { target: "public" | "police"; text: string } | null) => void;
   onRevise: () => void;
-  onConfirm: () => void;
+  onConfirm: (contact: OversightContact | null) => void;
 };
 
 export function Review({ drafts, policeText, setPoliceText, privacy, busy, revise, setRevise, onRevise, onConfirm }: Props) {
   const [confirming, setConfirming] = useState(false);
+  const [contact, setContact] = useState<OversightContact | null>(null);
+  const contactMissing = contact !== null && contact.contact.trim().length < 5;
   const clean = drafts.public_clean;
 
   return (
@@ -131,6 +134,8 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
         </section>
       )}
 
+      <ContactConsent value={contact} onChange={setContact} />
+
       <section aria-labelledby="next-steps">
         <h3 id="next-steps" className="label">
           What happens when you send
@@ -157,13 +162,18 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
       </section>
 
       <div className="sticky bottom-0 -mx-5 -mb-6 border-t border-line bg-surface px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:-mx-8 sm:px-8">
+        {contactMissing && (
+          <p className="mb-3 text-small text-hold" role="status">
+            Write how a higher authority can reach you, or untick that option.
+          </p>
+        )}
         {confirming ? (
           <div className="space-y-3" role="group" aria-label="Confirm sending">
             <p className="text-body">
               <strong>Send now?</strong> This cannot be undone. {clean ? "The authorities and matched groups will receive it." : "Only the authorities will receive it."}
             </p>
             <div className="grid grid-cols-[2fr_1fr] gap-3">
-              <button className="btn btn-primary !min-h-14" disabled={busy} onClick={onConfirm}>
+              <button className="btn btn-primary !min-h-14" disabled={busy || contactMissing} onClick={() => onConfirm(contact)}>
                 <Send size={ICON.md} strokeWidth={STROKE} aria-hidden /> Send report
               </button>
               <button className="btn btn-secondary !min-h-14" onClick={() => setConfirming(false)}>
@@ -172,7 +182,7 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
             </div>
           </div>
         ) : (
-          <button className="btn btn-primary w-full !min-h-14" disabled={busy} onClick={() => setConfirming(true)}>
+          <button className="btn btn-primary w-full !min-h-14" disabled={busy || contactMissing} onClick={() => setConfirming(true)}>
             {clean ? "Review and send to authorities and groups" : "Review and send to authorities only"}
           </button>
         )}

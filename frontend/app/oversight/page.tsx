@@ -154,6 +154,17 @@ export default function OversightPage() {
     }
   };
 
+  const requestContact = async (reason: string) => {
+    try {
+      return await api<{ name: string; contact: string; instructions: string }>(`/api/oversight/reports/${sel}/contact`, { token: token!, body: { reason } });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) logout();
+      throw e;
+    } finally {
+      setTick((n) => n + 1); // the audit log below shows this request
+    }
+  };
+
   const select = (id: number) => {
     if (id !== sel) setDetail(null);
     setSel(id);
@@ -274,7 +285,7 @@ export default function OversightPage() {
               aria-label="Report"
             >
               {detail ? (
-                <ReportPanel key={detail.id} report={detail} act={act} />
+                <ReportPanel key={detail.id} report={detail} act={act} requestContact={requestContact} />
               ) : (
                 <div className="px-6 py-10 text-ink-2">
                   <h2 className="text-lead font-semibold text-ink">{sel ? "Loading…" : "Select a report"}</h2>
