@@ -1,0 +1,56 @@
+"""The higher authority's view. Its accounts and tokens are separate from the authorities', reviewer's and survivors'."""
+
+import base64
+import hashlib
+import hmac
+import json
+import time
+
+from fastapi import APIRouter, Depends, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from app import audit
+from app.config import get_settings
+from app.staff import check_password
+
+router = APIRouter(prefix="/api/oversight", tags=["oversight"])
+TOKEN_TTL_S = 12 * 3600
+
+
+class LoginIn(BaseModel):
+    username: str = Field(max_length=100)
+    password: str = Field(max_length=200)
+
+
+def _sign(payload: str) -> str:
+    s = get_settings()
+    secret = hashlib.sha256(("oversight-token:" + s.police_service_key + s.data_encryption_key).encode()).digest()
+    return hmac.new(secret, payload.encode(), hashlib.sha256).hexdigest()
+
+
+def issue_token(username: str) -> str:
+    payload = base64.urlsafe_b64encode(json.dumps({"o": username, "exp": int(time.time()) + TOKEN_TTL_S}).encode()).decode()
+    return f"{payload}.{_sign(payload)}"
+
+
+def overseer(authorization: str | None = Header(default=None)) -> str:
+    payload, _, sig = (authorization or "").removeprefix("Bearer ").strip().rpartition(".")
+    if payload and hmac.compare_digest(sig.encode(), _sign(payload).encode()):
+        data = json.loads(base64.urlsafe_b64decode(payload))
+        # Removing an account from the settings ends its logins at once.
+        if data["exp"] > time.time() and data["o"] in get_settings().oversight_accounts:
+            return data["o"]
+    raise HTTPException(401, "higher authority login required")
+
+
+@router.post("/login")
+async def login(body: LoginIn):
+    if not check_password(get_settings().oversight_accounts, body.username, body.password):
+        raise HTTPException(401, "invalid credentials")
+    await audit.record("oversight.signed_in", body.username, actor=body.username)
+    return {"token": issue_token(body.username), "username": body.username}
+
+
+@router.get("/me")
+async def me(user: str = Depends(overseer)):
+    return {"username": user}
