@@ -4,16 +4,20 @@ import hmac
 import json
 import secrets
 import time
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.config import get_settings
 from app.crypto import decrypt, encrypt
 from app.db import utcnow
 from app.events import POLICE_STREAM, bus
 from app.police.db import STATUSES, Complaint, PoliceSession, StatusHistory
+from app.police.redact import redact_note
+from app.staff import check_password
 
 TOKEN_TTL_S = 12 * 3600
 
@@ -58,10 +62,12 @@ def verify_token(token: str | None) -> str | None:
 
 
 def check_login(username: str, password: str) -> bool:
-    s = get_settings()
-    return bool(s.police_demo_user) and hmac.compare_digest(username, s.police_demo_user) and hmac.compare_digest(
-        password, s.police_demo_password
-    )
+    return check_password(get_settings().police_accounts, username, password)
+
+
+def office_of(username: str) -> str:
+    account = get_settings().police_accounts.get(username)
+    return account.office if account else username
 
 
 def check_service_key(key: str | None) -> bool:
@@ -156,23 +162,35 @@ async def detail(police_ref: str) -> dict[str, Any] | None:
         "complainant_address": decrypt(c.complainant_address_enc),
         "accused": decrypt(c.accused_enc),
         "history": [
-            {"status": h.status, "changed_at": h.changed_at.isoformat(), "note": h.note} for h in hist
+            {"status": h.status, "changed_at": h.changed_at.isoformat(), "note": h.note or (f"Updated by {h.changed_by}" if h.changed_by else None)}
+            for h in hist
         ],
     }
 
 
 async def update_status(police_ref: str, status: str, note: str | None, actor: str) -> Complaint | None:
+    from app.oversight import reports
+
     status = status.upper()
     if status not in STATUSES:
         raise ValueError(f"unknown status {status}")
     async with PoliceSession() as db:
-        c = await db.get(Complaint, police_ref)
-        if c is None:
-            return None
-        c.status = status
-        c.last_updated = utcnow()
-        db.add(StatusHistory(police_ref=police_ref, status=status, note=note or f"Updated by {actor}"))
+        while True:
+            c = await db.get(Complaint, police_ref, populate_existing=True)
+            if c is None:
+                return None
+            previous, now = c.status, utcnow()
+            # Only from the status we read, so two officers saving at once are both recorded with the right previous status.
+            res = await db.execute(
+                update(Complaint).where(Complaint.police_ref == police_ref, Complaint.status == previous).values(status=status, last_updated=now)
+            )
+            if res.rowcount == 1:
+                break
+            await db.rollback()
+        db.add(StatusHistory(police_ref=police_ref, status=status, changed_at=now, note=(note or "").strip() or None,
+                             previous_status=previous, office=office_of(actor), changed_by=actor))
         await db.commit()
+        await db.refresh(c)
     await bus.publish(
         POLICE_STREAM,
         "status",
@@ -180,4 +198,67 @@ async def update_status(police_ref: str, status: str, note: str | None, actor: s
         node="police_status_agent",
         data={"message": f"{police_ref} marked {status}", "police_ref": police_ref, "status": status},
     )
+    await reports.process_changes()
     return c
+
+
+# ---------------- what the higher authorities may know: never the complainant, the account or the police reference ----------------
+
+
+@dataclass
+class StatusChange:
+    change_id: int
+    public_ref: str
+    received_at: datetime
+    previous_status: str
+    new_status: str
+    changed_at: datetime
+    office: str
+    changed_by: str
+    note: str | None
+
+
+async def unreported_changes() -> list[StatusChange]:
+    """Changes saved but not yet turned into a status report, oldest first."""
+    async with PoliceSession() as db:
+        rows = (
+            await db.execute(
+                select(StatusHistory, Complaint)
+                .join(Complaint, Complaint.police_ref == StatusHistory.police_ref)
+                .where(
+                    StatusHistory.reported_at.is_(None),
+                    StatusHistory.previous_status.is_not(None),
+                    StatusHistory.previous_status != StatusHistory.status,  # a note alone is not a status change
+                )
+                .order_by(StatusHistory.id)
+            )
+        ).all()
+    return [
+        StatusChange(h.id, c.public_ref, c.received_at, h.previous_status, h.status, h.changed_at, h.office, h.changed_by, redact_note(h.note, c))
+        for h, c in rows
+    ]
+
+
+async def mark_reported(change_id: int) -> None:
+    async with PoliceSession() as db:
+        await db.execute(update(StatusHistory).where(StatusHistory.id == change_id).values(reported_at=utcnow()))
+        await db.commit()
+
+
+async def case_without_identity(public_ref: str) -> dict[str, Any] | None:
+    async with PoliceSession() as db:
+        c = await db.scalar(select(Complaint).where(Complaint.public_ref == public_ref))
+        if c is None:
+            return None
+        hist = (await db.scalars(select(StatusHistory).where(StatusHistory.police_ref == c.police_ref).order_by(StatusHistory.id))).all()
+    return {
+        "public_ref": c.public_ref,
+        "received_at": c.received_at.isoformat(),
+        "status": c.status,
+        "country": c.country,
+        "harassment_type": c.harassment_type,
+        "history": [
+            {"status": h.status, "previous_status": h.previous_status, "changed_at": h.changed_at.isoformat(), "office": h.office, "note": redact_note(h.note, c)}
+            for h in hist
+        ],
+    }

@@ -2,8 +2,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.staff import StaffAccount, build_accounts
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -13,6 +15,7 @@ class Settings(BaseSettings):
         env_file=(ROOT / ".env", ROOT / "backend" / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,  # a bad setting must not print the passwords next to it
     )
 
     outbound_mode: Literal["dry_run", "sandbox", "live"] = "dry_run"
@@ -105,6 +108,13 @@ class Settings(BaseSettings):
     police_service_key: str = "dev-police-service-key"
     police_demo_user: str = "officer"
     police_demo_password: str = "awaaz-demo"
+    police_office: str = "Central Complaints Office"  # the office behind the demo login, named in status reports
+    police_extra_accounts: str = ""  # more offices, as JSON: [{"username": "...", "password": "...", "office": "..."}]
+    # Higher authorities check what the offices do, so their accounts are never shared with an office.
+    oversight_user: str = "oversight"  # an empty value disables this login
+    oversight_password: str = "awaaz-oversight"
+    oversight_extra_accounts: str = ""  # same JSON format as above
+    higher_authority_emails: str = ""  # comma-separated; each address gets its own copy of every status report
     enable_demo_routes: bool = True
     default_country: str = "PK"
     seed_email_base: str = ""
@@ -121,6 +131,27 @@ class Settings(BaseSettings):
     @classmethod
     def _strip(cls, v: str) -> str:
         return v.strip()
+
+    @model_validator(mode="after")
+    def _separate_staff(self):
+        if any(not a.office.strip() for a in self.police_accounts.values()):
+            raise ValueError("every authority account needs an office name")
+        if {u.casefold() for u in self.police_accounts} & {u.casefold() for u in self.oversight_accounts}:
+            raise ValueError("a higher authority account cannot share a username with an authority account")
+        return self
+
+    @property
+    def police_accounts(self) -> dict[str, StaffAccount]:
+        return build_accounts(self.police_demo_user, self.police_demo_password, self.police_office, self.police_extra_accounts)
+
+    @property
+    def oversight_accounts(self) -> dict[str, StaffAccount]:
+        return build_accounts(self.oversight_user, self.oversight_password, "", self.oversight_extra_accounts)
+
+    @property
+    def higher_authority_recipients(self) -> list[str]:
+        """Not added to the allowlist automatically: in sandbox mode it must be listed like anyone else."""
+        return list(dict.fromkeys(normalize_recipient(x) for x in self.higher_authority_emails.split(",") if x.strip()))
 
     @property
     def drafting_model(self) -> str:

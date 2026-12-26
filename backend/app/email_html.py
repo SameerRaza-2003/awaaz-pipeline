@@ -26,6 +26,7 @@ KICKER = {
     "community_email": "An anonymised case for your community",
     "news_email": "An unaddressed complaint",
     "authority_email": "Public post version, for your attention",
+    "oversight_email": "Status report",
 }
 
 CASE_RE = re.compile(r"-{2,}\s*Case description\s*-{2,}\s*\n(.*?)\n\s*-{2,}\s*End\s*-{2,}", re.S | re.I)
@@ -137,10 +138,17 @@ def render(kind: str, subject: str, body: str, ref: str | None = None, now: date
     outro = "".join(_p(t) for t in parts["outro"])
     outro_row = f'<tr><td class="px" style="padding:16px 40px 0;">{outro}</td></tr>' if outro else ""
 
+    # A status report is not something a survivor wrote or approved, so it must not claim that.
+    report = kind == "oversight_email"
+    privacy_text = (
+        "The complainant's identity is never included in status reports."
+        if report
+        else "No personal information about the survivor is in this email. "
+        "The case was anonymised and checked twice before sending, and the survivor approved it."
+    )
     privacy = (
         f'<tr><td class="px" style="padding:16px 40px 8px;"><p style="margin:0;font-family:{SANS};font-size:14px;line-height:1.5;color:{INK_2};">'
-        f'<span style="color:{DANGER};font-weight:700;">&#9679;</span>&nbsp; No personal information about the survivor is in this email. '
-        "The case was anonymised and checked twice before sending, and the survivor approved it.</p></td></tr>"
+        f'<span style="color:{DANGER};font-weight:700;">&#9679;</span>&nbsp; {privacy_text}</p></td></tr>'
     )
 
     footer_bits = []
@@ -149,7 +157,7 @@ def render(kind: str, subject: str, body: str, ref: str | None = None, now: date
         footer_bits.append(f'Reply to <a href="mailto:{addr}" style="color:{INK};">{addr}</a>.')
     if parts["stop"]:
         footer_bits.append("Reply STOP to stop receiving cases.")
-    footer_bits.append("Sent by Awaaz on behalf of a survivor.")
+    footer_bits.append("Sent automatically by Awaaz when an authority changes a status." if report else "Sent by Awaaz on behalf of a survivor.")
     footer = " ".join(footer_bits)
 
     return f"""<!doctype html>

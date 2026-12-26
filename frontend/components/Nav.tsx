@@ -65,7 +65,13 @@ export function Nav() {
   }, []);
 
   // The staff tools have their own, plainer header: no survivor navigation, no Quick exit.
-  const tool = path.startsWith("/authorities") ? ["Authorities", "Complaint queue"] : path.startsWith("/review") ? ["Reviewer", "Case review"] : null;
+  const tool = path.startsWith("/authorities")
+    ? ["Authorities", "Complaint queue"]
+    : path.startsWith("/review")
+      ? ["Reviewer", "Case review"]
+      : path.startsWith("/oversight")
+        ? ["Higher authority", "Oversight"]
+        : null;
   if (tool) {
     return (
       <header className="sticky top-0 z-(--z-header) border-b border-line bg-surface">

@@ -160,7 +160,7 @@ async def detail(public_ref: str) -> dict[str, Any] | None:
         "public_text": (report.public_text or None) if report else None,
         "facts": json.loads(row.facts_json) if row.facts_json else None,
         "linked": [r for r in await cases.group_of(public_ref) if r != public_ref],
-        "history": await audit.history(public_ref),
+        "history": await audit.history(public_ref, areas=("abuse",)),
     }
 
 

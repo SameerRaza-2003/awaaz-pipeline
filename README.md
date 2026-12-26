@@ -270,6 +270,19 @@ An open, anonymous service can be flooded or misused. These safeguards limit tha
 
 The limits are per browser, so clearing the browser's storage resets them. They slow casual flooding; the review step is what protects the press.
 
+### Higher authority oversight
+
+Authorities are accountable too. Every time an office changes the status of a complaint, a status report goes to the higher authority.
+
+* **Automatic reports.** Each report has the case reference, the previous and new status, the time, the office, the note and whether the 24 hour deadline had passed. A crash cannot lose one: the scheduler makes any that are missing.
+* **No identity.** Reports never carry the complainant's identity or the authorities' own reference. Names, contact details and addresses from the complaint are removed from notes, and a note that cannot be cleaned is withheld.
+* **A person verifies.** At `/oversight`, the higher authority filters reports by authority, status and date, compares each with its case, and records an outcome with findings: verified, flagged for follow-up, or more information requested.
+* **Separate accounts.** Authorities cannot open the oversight view, and the server refuses to start if the two share a username.
+* **Same Outbound Guard.** One message per recipient, with the same modes, allowlist and idempotency keys. Delivery status is shown next to each report.
+* **Append only log.** Every status change, sign in, outcome and repeated send is recorded in the audit log.
+
+A name that is not in the complaint, such as when it was filed anonymously, cannot be recognised in a note, so officers are asked to leave names out.
+
 <br>
 
 ## Architecture
@@ -310,6 +323,9 @@ make dev
   <tr>
     <td colspan="3" valign="top"><b>Case review</b><br>Open <code>/review</code> and sign in with <code>REVIEWER_USER</code> and <code>REVIEWER_PASSWORD</code>. Change the default password anywhere but a local demo.</td>
   </tr>
+  <tr>
+    <td colspan="3" valign="top"><b>Higher authority oversight</b><br>Open <code>/oversight</code> and sign in with <code>OVERSIGHT_USER</code> and <code>OVERSIGHT_PASSWORD</code>. Set <code>HIGHER_AUTHORITY_EMAILS</code> to receive the reports by email; in sandbox mode, add the same addresses to <code>OUTBOUND_ALLOWLIST</code>.</td>
+  </tr>
 </table>
 
 <details>
@@ -330,6 +346,7 @@ All settings live in [.env.example](.env.example).
   <tr><td><b>Matching</b></td><td><code>EMBEDDING_PROVIDER</code> <code>EMBEDDING_MODEL</code> <code>MATCH_THRESHOLD</code> <code>MATCH_MARGIN</code> <code>MATCH_TOP_K</code></td><td>Community selection.</td></tr>
   <tr><td><b>Workflow</b></td><td><code>ESCALATION_DELAY_SECONDS</code> <code>ADDRESSED_STATUSES</code> <code>TRACKING_INTERVAL_S</code> <code>TRACKING_MAX_UPDATES</code> <code>PURGE_TRANSCRIPT</code></td><td>Deadline (86400 seconds by default), what counts as addressed, live tracking and retention.</td></tr>
   <tr><td><b>Security</b></td><td><code>DATA_ENCRYPTION_KEY</code> <code>POLICE_SERVICE_KEY</code> <code>POLICE_DEMO_USER</code> <code>POLICE_DEMO_PASSWORD</code> <code>ENABLE_DEMO_ROUTES</code></td><td>Encryption key (always set outside development), service secret, dashboard login and demo routes.</td></tr>
+  <tr><td><b>Oversight</b></td><td><code>OVERSIGHT_USER</code> <code>OVERSIGHT_PASSWORD</code> <code>OVERSIGHT_EXTRA_ACCOUNTS</code> <code>HIGHER_AUTHORITY_EMAILS</code> <code>POLICE_OFFICE</code> <code>POLICE_EXTRA_ACCOUNTS</code></td><td>Higher authority logins and inboxes, the office named in reports, and logins for more offices.</td></tr>
   <tr><td><b>Abuse safeguards</b></td><td><code>REVIEWER_USER</code> <code>REVIEWER_PASSWORD</code> <code>MISUSE_MODEL_REVIEW</code> <code>MISUSE_PRIVATE_GUIDANCE</code> <code>LIMIT_*</code> <code>DUPLICATE_*</code> <code>ABUSE_RETENTION_DAYS</code></td><td>Reviewer login, the misuse check, limits, linking of repeated reports and how long comparison data is kept.</td></tr>
 </table>
 
@@ -407,6 +424,7 @@ The full method and results are in [docs/MODEL_CHOICE.md](docs/MODEL_CHOICE.md).
 backend/app/
   agents/       the nine agents and the AgentRunner
   abuse/        rate limits, linking of repeated reports, misuse review
+  oversight/    status reports for the higher authority and their verification
   workflows/    emergency, report and escalation workflows
   police/       authorities service: routes, service, client, database
   tools/        PII scanner, privacy review, similarity, maps
@@ -415,7 +433,7 @@ backend/app/
   audit.py      append only audit log
   crypto.py     encryption at rest
 frontend/
-  app/          home, how it works, account, authorities and case review pages
+  app/          home, how it works, account, authorities, case review and oversight pages
   components/   chat, workflow graph, agent console, event log
   lib/          API client, live event stream, workflow state
 evals/          model, matching and misuse evaluations
