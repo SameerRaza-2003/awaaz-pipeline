@@ -11,6 +11,7 @@ os.environ["EMBEDDING_PROVIDER"] = "hash"
 async def fresh_env(tmp_path, monkeypatch):
     from app import crypto, db, llm, outbound
     from app.config import get_settings
+    from app.oversight import reports  # noqa: F401 - registers its table
     from app.police import db as police_db
 
     monkeypatch.setenv("DATA_DIR", str(tmp_path))

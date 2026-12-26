@@ -3,11 +3,20 @@ import json
 import pytest
 from sqlalchemy import update
 
+from app.oversight import reports
 from app.police import service
 from app.police.db import Complaint, PoliceSession
 from app.police.redact import WITHHELD
 
 from .test_status_changes import NAME, PHONE, file_complaint
+
+
+@pytest.fixture(autouse=True)
+def not_reported_yet(monkeypatch):
+    async def later():
+        pass
+
+    monkeypatch.setattr(reports, "process_changes", later)
 
 
 async def _shared_note(note, **over):

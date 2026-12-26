@@ -169,6 +169,8 @@ async def detail(police_ref: str) -> dict[str, Any] | None:
 
 
 async def update_status(police_ref: str, status: str, note: str | None, actor: str) -> Complaint | None:
+    from app.oversight import reports
+
     status = status.upper()
     if status not in STATUSES:
         raise ValueError(f"unknown status {status}")
@@ -196,6 +198,7 @@ async def update_status(police_ref: str, status: str, note: str | None, actor: s
         node="police_status_agent",
         data={"message": f"{police_ref} marked {status}", "police_ref": police_ref, "status": status},
     )
+    await reports.process_changes()
     return c
 
 

@@ -13,13 +13,14 @@ from app.db import (
     SessionRow,
     TrustedContact,
 )
+from app.oversight.reports import StatusReport
 from app.police.db import Complaint, PoliceSession, StatusHistory
 from app.seed import seed
 
 
 async def reset_all() -> dict:
     async with SessionLocal() as db:
-        for model in (EventRow, AgentRun, DispatchLog, EscalationJob, PublicReport, Emergency, TrustedContact, SessionRow, AbuseCase, RateHit):
+        for model in (EventRow, AgentRun, DispatchLog, EscalationJob, PublicReport, Emergency, TrustedContact, SessionRow, AbuseCase, RateHit, StatusReport):
             await db.execute(delete(model))
         await db.commit()
     async with PoliceSession() as db:

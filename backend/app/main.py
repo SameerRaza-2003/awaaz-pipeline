@@ -12,6 +12,7 @@ from app.api import report as report_api
 from app.api import review as review_api
 from app.api import sessions as sessions_api
 from app.config import get_settings
+from app.oversight import reports as _reports  # noqa: F401 - registers its table
 from app.police import db as police_db
 from app.police.routes import router as police_router
 from app.workflows import escalation
