@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -13,11 +14,13 @@ from app.agents.runner import AgentFailed, runner, wrap_data
 from app.config import get_settings
 from app.db import DispatchLog, EscalationJob, NewsAgency, PublicReport, SessionLocal, utcnow
 from app.events import POLICE_STREAM, SYSTEM_STREAM, bus
+from app.oversight import reports as status_reports
 from app.police import client as police_client
 
 # Neutral on purpose: the authorities, and anyone probing the system, never learn that or why a case was flagged.
 HOLD_REASON = "waiting for a person to check the case before it goes to news outlets"
 
+log = logging.getLogger(__name__)
 STREAMS = (SYSTEM_STREAM, POLICE_STREAM)
 _wake = asyncio.Event()
 
@@ -279,6 +282,10 @@ async def scheduler_loop(stop: asyncio.Event) -> None:
             await cases.forget_old()
         except Exception as e:  # noqa: BLE001
             await bus.publish(SYSTEM_STREAM, "error", node="escalation_timer", data={"message": f"Scheduler error: {e}"})
+        try:  # on its own, so a problem with one never stops the other
+            await status_reports.catch_up()
+        except Exception:
+            log.exception("status report catch-up failed")
         try:
             await asyncio.wait_for(_wake.wait(), timeout=get_settings().scheduler_poll_s)
         except TimeoutError:

@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 from sqlalchemy import select, update
 
@@ -8,6 +10,7 @@ from app.events import bus
 from app.oversight import reports
 from app.oversight.reports import StatusReport
 from app.police import service
+from app.workflows import escalation
 
 from .helpers import drain
 from .test_oversight_reports import all_reports
@@ -126,3 +129,29 @@ async def test_delivery_events_stay_off_the_authorities_stream(configure):
 
 def test_other_emails_keep_their_wording():
     assert "the survivor approved it" in email_html.render("news_email", "s", "b")
+
+
+async def test_the_scheduler_makes_and_sends_missing_reports(configure, monkeypatch):
+    async def later():
+        pass
+
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(reports, "process_changes", later)
+        await _change()
+    assert await all_reports() == []
+
+    async def broken_tick():
+        raise RuntimeError("escalation is broken")
+
+    monkeypatch.setattr(escalation, "tick", broken_tick)
+    stop = asyncio.Event()
+    task = asyncio.create_task(escalation.scheduler_loop(stop))
+    for _ in range(60):
+        if any("dry_run" in s.values() for s in await _statuses()):
+            break
+        await asyncio.sleep(0.05)
+    stop.set()
+    escalation.wake()
+    await asyncio.wait_for(task, 5)
+    await drain()
+    assert await _statuses() == [{ONE: "dry_run", TWO: "dry_run"}]
