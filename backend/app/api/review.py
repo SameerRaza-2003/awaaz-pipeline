@@ -90,4 +90,4 @@ async def decision(public_ref: str, body: DecisionIn, user: str = Depends(review
 
 @router.get("/audit")
 async def audit_log(user: str = Depends(reviewer)):
-    return {"entries": await audit.history(limit=200)}
+    return {"entries": await audit.history(areas=("abuse",), limit=200)}

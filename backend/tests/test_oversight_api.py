@@ -144,3 +144,20 @@ async def test_an_authority_never_sees_what_oversight_found(client, three_report
     for path in ("/api/police/complaints", f"/api/police/complaints/{three_reports[0].police_ref}"):
         r = await client.get(path)
         assert r.status_code == 200 and "follow_up" not in r.text and "never called" not in r.text
+
+
+async def test_the_audit_view_shows_changes_and_oversight_but_not_misuse_checks(client, three_reports):
+    await audit.record("abuse.flagged", "AWZ-A", data={"signs": ["burst"]})
+    await _login(client)
+    await _decide(client, "verified")
+    entries = (await client.get("/api/oversight/audit")).json()["entries"]
+    assert [e["action"] for e in entries] == ["oversight.verified", "oversight.signed_in"] + ["status.changed"] * 3
+    assert "abuse." not in (await client.get("/api/oversight/reports/1")).text
+
+
+async def test_the_misuse_reviewer_does_not_see_oversight_records(client, three_reports):
+    await audit.record("abuse.flagged", "AWZ-A", data={"signs": ["burst"]})
+    await _login(client)
+    await _decide(client, "follow_up")
+    client.headers["Authorization"] = f"Bearer {review_api.issue_token('reviewer')}"
+    assert [e["action"] for e in (await client.get("/api/review/audit")).json()["entries"]] == ["abuse.flagged"]

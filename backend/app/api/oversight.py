@@ -96,3 +96,8 @@ async def outcome(report_id: int, body: OutcomeIn, user: str = Depends(overseer)
     if not await queries.decide(report_id, body.outcome, body.findings, user):
         raise HTTPException(404, "not found")
     return await queries.detail(report_id)
+
+
+@router.get("/audit")
+async def audit_log(user: str = Depends(overseer)):
+    return {"entries": await audit.history(areas=queries.AUDIT_AREAS, limit=500)}
