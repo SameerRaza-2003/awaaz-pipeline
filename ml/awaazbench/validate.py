@@ -1,0 +1,151 @@
+"""Quality gates for generated records. Each check returns a rejection reason or None.
+
+Rejection reasons are counted and reported, so the dataset card can state how much of
+the raw generator output was discarded and why.
+"""
+
+import re
+
+from rapidfuzz import fuzz
+
+from .schema import Span
+
+ARABIC = re.compile(r"[؀-ۿ]")
+LATIN = re.compile(r"[A-Za-z]")
+WORD = re.compile(r"[\w؀-ۿ']+")
+
+# Roman Urdu function words. Words that are also common English ("he", "me", "the", "or", "us")
+# are left out so English text is not mistaken for Roman Urdu.
+ROMAN_UR = {"hai", "ha", "h", "hain", "ka", "ki", "ke", "ko", "ne", "se", "mein", "main", "mai",
+            "nahi", "nhi", "nai", "aur", "tha", "thi", "mujhe", "mujhy", "mjhe", "mujhay", "wo",
+            "woh", "ye", "yeh", "kya", "kar", "kr", "raha", "rahi", "rhi", "rha", "bhi", "bi", "jab", "phir",
+            "fir", "unho", "unhon", "usne", "uska", "uski", "mera", "meri", "mere", "hum", "ap", "aap"}
+EN_STOP = {"the", "and", "was", "is", "he", "she", "her", "his", "to", "of", "in", "on", "at", "with",
+           "that", "this", "it", "my", "me", "i", "a", "an", "for", "from", "they", "were", "had", "has"}
+
+# Identifier patterns that must never appear untagged in a narrative.
+UNTAGGED = [
+    ("EMAIL", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
+    ("CNIC", re.compile(r"\b\d{5}-\d{7}-\d\b")),
+    ("PHONE", re.compile(r"(?:\+92|\b0)3\d{2}[\s-]?\d{3}[\s-]?\d{4}\b")),
+    ("HANDLE", re.compile(r"(?<![\w.])@[A-Za-z][A-Za-z0-9_.]{2,}")),
+    ("DIGITS", re.compile(r"(?<![\w])\d{7,}(?![\w])")),
+]
+
+# Generic words inside organisation and place names; a summary may say "a textile company".
+GENERIC = set("""textiles textile logistics pharma foods technologies solutions traders motors builders
+garments chemicals telecom software house marketing exports developers securities packaging steel
+industries call centre center bank branch school grammar public academy college women girls high
+tuition campus main university institute technology management sciences medical engineering hospital
+clinic diagnostic mobile shop cloth bakers general store electronics boutique pharmacy salon gym market
+mall road town phase colony bazaar chowk park block sector street area station plaza group private
+limited office company scheme""".split())
+
+# Labels whose value is a fixed string the generator handed over; the tag must contain it.
+EXACT = {"PHONE", "CNIC", "EMAIL", "HANDLE", "VEHICLE", "ID_NUMBER"}
+
+
+def _core(s: str) -> str:
+    return re.sub(r"[^0-9a-z]", "", s.lower())
+
+
+def check_language(text: str, lang: str) -> str | None:
+    letters_ar = len(ARABIC.findall(text))
+    letters_la = len(LATIN.findall(text))
+    total = max(1, letters_ar + letters_la)
+    words = [w.lower() for w in WORD.findall(text)]
+    n = max(1, len(words))
+    ru = sum(w in ROMAN_UR for w in words) / n
+    en = sum(w in EN_STOP for w in words) / n
+    if lang == "ur":
+        return None if letters_ar / total >= 0.6 else "lang: not enough Urdu script"
+    if letters_ar / total > 0.15 and lang != "roman_ur":
+        return f"lang: unexpected Urdu script for {lang}"
+    if lang == "roman_ur":
+        return None if ru >= 0.12 and en < 0.15 else "lang: not Roman Urdu"
+    if lang == "en":
+        return None if en >= 0.12 and ru < 0.06 else "lang: not English"
+    if lang == "mixed":
+        return None if ru >= 0.05 and en >= 0.04 else "lang: not code-mixed"
+    return None
+
+
+def _outside(spans: list[Span], start: int, end: int) -> bool:
+    return all(end <= s.start or start >= s.end for s in spans)
+
+
+def propagate(text: str, spans: list[Span]) -> list[Span]:
+    """Tag repeat mentions the generator left untagged (e.g. 'Imran Sheikh ... then Imran').
+
+    Whole surfaces are propagated for every label; single tokens of multi-word PERSON names
+    are propagated too, since a first name alone still identifies someone.
+    """
+    out = list(spans)
+    candidates: list[tuple[str, str]] = []
+    for s in spans:
+        if s.label in ("PERSON", "ORG", "LOCATION", "HANDLE", "EMAIL", "VEHICLE"):
+            candidates.append((s.text, s.label))
+        if s.label == "PERSON":
+            for tok in WORD.findall(s.text):
+                if len(tok) >= 3 and tok.lower() not in {"mr", "mrs", "sir", "madam", "sahab", "sahib", "bibi", "begum"}:
+                    candidates.append((tok, "PERSON"))
+    for surface, label in sorted(set(candidates), key=lambda c: -len(c[0])):
+        pat = re.compile(rf"(?<![\w؀-ۿ]){re.escape(surface)}(?![\w؀-ۿ])")
+        for m in pat.finditer(text):
+            if _outside(out, m.start(), m.end()):
+                out.append(Span(m.start(), m.end(), label, m.group(0)))
+    return sorted(out, key=lambda s: s.start)
+
+
+def check_untagged(text: str, spans: list[Span]) -> str | None:
+    for label, pat in UNTAGGED:
+        for m in pat.finditer(text):
+            if _outside(spans, m.start(), m.end()):
+                return f"untagged {label}: {m.group(0)[:30]}"
+    return None
+
+
+def check_required(spans: list[Span], entities: list[tuple[str, str]]) -> str | None:
+    for label, value in entities:
+        tagged = [s for s in spans if s.label == label]
+        if not tagged:
+            return f"missing {label}"
+        if label in EXACT:
+            core = _core(value)
+            if core and not any(core in _core(s.text) or (_core(s.text) in core and len(_core(s.text)) >= 6)
+                                for s in tagged):
+                return f"{label} value changed"
+    return None
+
+
+def check_summary(summary: str, spans: list[Span], entities: list[tuple[str, str]]) -> str | None:
+    if not summary or len(summary.split()) < 25:
+        return "summary too short"
+    if "[[" in summary or "]]" in summary:
+        return "summary has markup"
+    if ARABIC.search(summary):
+        return "summary not in English"
+    low = summary.lower()
+    if re.search(r"\d{5,}", re.sub(r"[\s-]", "", summary)) or "@" in summary:
+        return "summary leaks a number or handle"
+    surfaces = [s.text for s in spans if s.label != "QUASI_ID"] + [v for _, v in entities]
+    summary_tokens = [t.lower() for t in WORD.findall(summary)]
+    for surface in surfaces:
+        if len(surface) >= 4 and surface.lower() not in GENERIC and re.search(
+                rf"(?<!\w){re.escape(surface.lower())}(?!\w)", low):
+            return f"summary leaks: {surface[:30]}"
+    for s in spans:
+        if s.label == "PERSON" or (s.label in ("ORG", "LOCATION") and not ARABIC.search(s.text)):
+            for tok in WORD.findall(s.text):
+                if len(tok) >= 4 and not ARABIC.search(tok) and tok.lower() not in GENERIC:
+                    if any(fuzz.ratio(tok.lower(), st) >= 88 for st in summary_tokens):
+                        return f"summary leaks token: {tok}"
+        if s.label == "QUASI_ID" and len(s.text) >= 12 and fuzz.partial_ratio(s.text.lower(), low) >= 90:
+            return "summary leaks a quasi-identifier"
+    # Latin names given to the generator (the Urdu narrative may have transliterated them).
+    for label, value in entities:
+        if label == "PERSON":
+            for tok in value.split():
+                if len(tok) >= 4 and any(fuzz.ratio(tok.lower(), st) >= 88 for st in summary_tokens):
+                    return f"summary leaks name: {tok}"
+    return None

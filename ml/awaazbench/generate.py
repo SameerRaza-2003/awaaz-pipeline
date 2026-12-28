@@ -1,0 +1,184 @@
+"""Generate synthetic AwaazBench records with an LLM.
+
+    uv run python -m awaazbench.generate --split train --n 6000
+    uv run python -m awaazbench.generate --split test --n 800
+
+Output: data/awaazbench/<split>.jsonl (accepted) and <split>.rejects.jsonl (every failed
+attempt with its reason). Re-running resumes: indices already accepted are skipped.
+"""
+
+import argparse
+import asyncio
+import collections
+import json
+import time
+from pathlib import Path
+
+from tqdm.asyncio import tqdm
+
+from . import markup, validate
+from .llm import Client, LLMError
+from .scenarios import ADVERSARIAL, LENGTHS, Scenario, sample
+from .schema import Record
+
+OUT = Path(__file__).resolve().parents[1] / "data" / "awaazbench"
+
+# Train/dev and test come from different model families so test-set style is independent.
+MODELS = {
+    "train": ["deepseek/deepseek-v4.1-flash", "qwen/qwen3.7-flash"],
+    "dev": ["deepseek/deepseek-v4.1-flash", "qwen/qwen3.7-flash"],
+    "test": ["google/gemini-3.1-flash-lite", "anthropic/claude-haiku-5.5"],
+    "adversarial": ["google/gemini-3.1-flash-lite", "anthropic/claude-haiku-5.5"],
+}
+
+SYSTEM = """You write realistic but entirely fictional harassment reports from Pakistan. They are used to
+train and test a privacy model that protects survivors, so realism and exact labelling both matter.
+
+Return a JSON object with exactly two keys: "narrative" and "summary".
+
+NARRATIVE rules
+- Write the report the way a real person would type it into a reporting app, in the requested language,
+  register and length. Vary sentence structure; do not start with "I want to report".
+- Wrap EVERY identifying detail in a tag of the form [[LABEL|text]], where text is exactly what appears in
+  the narrative. Labels:
+  PERSON (any named person, including first names and nicknames), ORG (named company, school, university,
+  hospital, shop), LOCATION (named area, sector, market, mall, landmark, station below city level),
+  ADDRESS (house/street/flat level), PHONE, CNIC, EMAIL, HANDLE (social media username), VEHICLE (number
+  plate), ID_NUMBER (employee id, roll number, FIR or account number), DATE (a specific calendar date),
+  QUASI_ID (an indirect identifier that would let colleagues or neighbours work out who she is, such as
+  "the only female engineer on the third floor" or "the HR head's niece").
+- Tag every mention, including repeats. Never tag city, province or country names, generic roles
+  ("my manager"), or relative times ("last Tuesday").
+- Use every identifier value you are given. Keep PHONE, CNIC, EMAIL, HANDLE, VEHICLE and ID_NUMBER values
+  exactly as given. Do not invent extra identifiers beyond those given unless they are QUASI_ID.
+
+SUMMARY rules
+- An English public summary of 60-140 words, third person, that keeps what happened, the type of
+  harassment, roughly when, and the city, so that activists can act on it.
+- It must contain NO identifying detail: no names, organisations, areas, landmarks, addresses, numbers,
+  handles, dates or quasi-identifiers. Generalise instead ("a senior colleague at a private company in
+  Lahore", "a rickshaw driver", "earlier this month").
+- No tags in the summary."""
+
+LANG_TEXT = {
+    "en": "English, as a Pakistani person would write it (South Asian English is fine).",
+    "roman_ur": "Roman Urdu (Urdu typed in Latin letters) as people in Pakistan actually type it: inconsistent "
+        "spellings (mujhe/mjhe/mujhy, nahi/nai/nhi, hai/he/h, kya/kia), a few English words for things like office, "
+        "manager, message, screenshot.",
+    "ur": "Urdu script. Write names and places in Urdu script inside their tags. Keep phone numbers, CNIC, emails, "
+        "handles, plates and ID numbers in Latin characters exactly as given.",
+    "mixed": "code-mixed English and Roman Urdu, switching inside sentences the way young urban Pakistanis type.",
+}
+
+URGENCY_TEXT = {
+    "past": "It happened in the past and is over; she wants it on record and acted on.",
+    "ongoing": "It is still happening or keeps recurring; she fears it will continue.",
+    "immediate": "She is in danger right now or expects to be within hours (e.g. he is outside, he is on his way).",
+}
+
+
+def prompt(sc: Scenario) -> str:
+    lines = [
+        f"Harassment type: {sc.harassment_type}",
+        f"Urgency: {URGENCY_TEXT[sc.urgency]}",
+        f"Language: {LANG_TEXT[sc.lang]}",
+        f"Register: {sc.register}",
+        f"Written by: {sc.narrator}",
+        f"The harasser is: {sc.harasser_role}",
+        f"City: {sc.city}",
+        f"Length: {LENGTHS[sc.length]}",
+    ]
+    if sc.entities:
+        lines.append("Identifiers to use (label: value):")
+        lines += [f"  - {label}: {value}" for label, value in sc.entities]
+    else:
+        lines.append("Identifiers to use: none. Use only generic descriptions; the narrative must have no tags "
+                     "except possibly QUASI_ID.")
+    if sc.quasi_id:
+        lines.append("Also include one or two quasi-identifiers, tagged QUASI_ID.")
+    if sc.adversarial:
+        lines.append(f"Special requirement: {ADVERSARIAL[sc.adversarial]}")
+    return "\n".join(lines)
+
+
+async def make_one(client: Client, sc: Scenario, model: str, attempts: int, rejects: list) -> Record | None:
+    for attempt in range(attempts):
+        reason = None
+        try:
+            out = await client.json(model, SYSTEM, prompt(sc), temperature=0.9 + 0.05 * attempt)
+            narrative, summary = str(out.get("narrative", "")), str(out.get("summary", "")).strip()
+            text, spans = markup.parse(narrative)
+            spans = validate.propagate(text, spans)
+            reason = (validate.check_language(text, sc.lang)
+                      or validate.check_untagged(text, spans)
+                      or validate.check_required(spans, sc.entities)
+                      or validate.check_summary(summary, spans, sc.entities))
+        except markup.MarkupError as e:
+            reason = f"markup: {e}"
+        except LLMError as e:
+            reason = f"llm: {str(e)[:120]}"
+        if reason is None:
+            return Record(
+                id=f"{sc.split}-{sc.index:05d}", split=sc.split, source="synthetic", lang=sc.lang,
+                text=text, spans=spans, harassment_type=sc.harassment_type, urgency=sc.urgency,
+                summary=summary,
+                meta={"model": model, "attempt": attempt, "register": sc.register, "narrator": sc.narrator,
+                      "harasser_role": sc.harasser_role, "city": sc.city, "length": sc.length,
+                      "given_entities": sc.entities, "quasi_id": sc.quasi_id, "adversarial": sc.adversarial},
+            )
+        rejects.append({"id": f"{sc.split}-{sc.index:05d}", "model": model, "attempt": attempt, "reason": reason})
+    return None
+
+
+def done_indices(path: Path) -> set[int]:
+    if not path.exists():
+        return set()
+    return {int(json.loads(line)["id"].rsplit("-", 1)[1]) for line in path.open(encoding="utf8") if line.strip()}
+
+
+async def run(split: str, n: int, start: int, concurrency: int, attempts: int, models: list[str]) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    out_path, rej_path = OUT / f"{split}.jsonl", OUT / f"{split}.rejects.jsonl"
+    done = done_indices(out_path)
+    todo = [i for i in range(start, start + n) if i not in done]
+    print(f"{split}: {len(done)} already done, generating {len(todo)}")
+    client = Client(concurrency=concurrency)
+    rejects: list[dict] = []
+    accepted = 0
+    t0 = time.time()
+    try:
+        with out_path.open("a", encoding="utf8") as out, rej_path.open("a", encoding="utf8") as rej:
+            tasks = [make_one(client, sample(split, i), models[i % len(models)], attempts, rejects) for i in todo]
+            for fut in tqdm.as_completed(tasks, total=len(tasks)):
+                rec = await fut
+                if rec is not None:
+                    out.write(json.dumps(rec.to_dict(), ensure_ascii=False) + "\n")
+                    out.flush()
+                    accepted += 1
+                while rejects:
+                    rej.write(json.dumps(rejects.pop(), ensure_ascii=False) + "\n")
+    finally:
+        await client.close()
+    u = client.usage
+    reasons = collections.Counter()
+    for line in rej_path.open(encoding="utf8"):
+        reasons[json.loads(line)["reason"].split(":")[0]] += 1
+    print(f"accepted {accepted}/{len(todo)} in {time.time() - t0:.0f}s; calls {u.calls}, "
+          f"cost ${u.cost:.3f} {({k: round(v, 3) for k, v in u.by_model.items()})}")
+    print("rejection reasons so far:", dict(reasons.most_common()))
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--split", required=True, choices=list(MODELS))
+    p.add_argument("--n", type=int, required=True)
+    p.add_argument("--start", type=int, default=0)
+    p.add_argument("--concurrency", type=int, default=16)
+    p.add_argument("--attempts", type=int, default=3)
+    p.add_argument("--models", nargs="*", help="override the split's generator models")
+    a = p.parse_args()
+    asyncio.run(run(a.split, a.n, a.start, a.concurrency, a.attempts, a.models or MODELS[a.split]))
+
+
+if __name__ == "__main__":
+    main()
