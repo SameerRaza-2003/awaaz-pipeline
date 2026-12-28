@@ -70,6 +70,7 @@ if want rewriter; then
   run awaazbench.rewriter eval --system hosted:deepseek/deepseek-v4-flash --run hosted-deepseek-v4-flash
   run awaazbench.rewriter eval --system hosted:openai/gpt-4.1-mini --run hosted-gpt-4.1-mini
   run awaazbench.rewriter eval --system base:Qwen/Qwen3-4B-Instruct-2507 --run qwen3-4b-zeroshot
-  run awaazbench.rewriter train --run qwen3-4b-lora
+  # ~400 training tokens/s on the 5070 Ti, so 3k examples x 1 epoch (about 1.5 h) rather than the full set
+  run awaazbench.rewriter train --run qwen3-4b-lora --train-size 3000 --epochs 1
   run awaazbench.rewriter eval --system local:qwen3-4b-lora --run qwen3-4b-lora
 fi

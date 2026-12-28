@@ -69,7 +69,7 @@ def train(a) -> None:
         recs = random.Random(0).sample(recs, min(a.train_size, len(recs)))
     ds = Dataset.from_list([{"prompt": messages(r["text"]), "completion": [{"role": "assistant", "content": r["summary"]}]}
                             for r in recs])
-    dev = records("dev")[:300]
+    dev = records("dev")[:100]  # eval loss only; a small slice keeps each epoch's check short
     dev_ds = Dataset.from_list([{"prompt": messages(r["text"]), "completion": [{"role": "assistant", "content": r["summary"]}]}
                                 for r in dev])
     tok = AutoTokenizer.from_pretrained(a.base)
@@ -84,7 +84,7 @@ def train(a) -> None:
                     per_device_train_batch_size=a.batch, gradient_accumulation_steps=max(1, 16 // a.batch),
                     per_device_eval_batch_size=a.batch, eval_strategy="epoch", save_strategy="no",
                     warmup_steps=0.05, lr_scheduler_type="cosine", bf16=True, gradient_checkpointing=True,
-                    max_length=1536, logging_steps=25, report_to=[], seed=42, completion_only_loss=True)
+                    max_length=1024, logging_steps=25, report_to=[], seed=42, completion_only_loss=True)
     trainer = SFTTrainer(model=model, args=cfg, train_dataset=ds, eval_dataset=dev_ds, processing_class=tok,
                          peft_config=lora)
     t0 = time.time()
