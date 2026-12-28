@@ -80,12 +80,41 @@ class Scenario:
     entities: list[tuple[str, str]] = field(default_factory=list)  # (label, value)
     quasi_id: bool = False
     adversarial: str | None = None
+    seed_id: str | None = None  # SafeCity story this record is rewritten from
+    seed_text: str | None = None
+    seed_type: str | None = None  # the story's real harassment type, if its annotations give one
 
 
-def sample(split: str, index: int, seed: int = 13) -> Scenario:
+SEEDED_LANG_WEIGHTS = {"en": 40, "roman_ur": 30, "mixed": 15, "ur": 15}
+
+
+def sample_seeded(split: str, index: int, seed_rec: dict, seed: int = 29) -> Scenario:
+    """Scenario for rewriting a real SafeCity story with injected identifiers.
+
+    The story's own harassment type is used when the annotations give one; otherwise a type is
+    only used to choose plausible identifier kinds and the record's label stays unknown.
+    """
+    sc = sample(f"seeded-{split}", index, seed, htype=seed_rec.get("harassment_type"))
+    sc.split = split
+    rng = _rng(f"seeded-lang-{split}", index, seed)
+    sc.lang = _pick(rng, SEEDED_LANG_WEIGHTS)
+    sc.urgency = "past"  # SafeCity stories are retrospective reports
+    sc.adversarial = None
+    sc.seed_id = seed_rec["id"]
+    sc.seed_text = seed_rec["text"]
+    sc.seed_type = seed_rec.get("harassment_type")
+    return sc
+
+
+def is_test_split(split: str) -> bool:
+    return split.endswith(("test", "adversarial"))
+
+
+def sample(split: str, index: int, seed: int = 13, htype: str | None = None) -> Scenario:
     rng = _rng(split, index, seed)
-    pools = Pools(rng, test=split in ("test", "adversarial"))
-    htype = _pick(rng, TYPE_WEIGHTS)
+    pools = Pools(rng, test=is_test_split(split))
+    drawn = _pick(rng, TYPE_WEIGHTS)
+    htype = htype or drawn
     city = pools.city()
     sc = Scenario(
         split=split,

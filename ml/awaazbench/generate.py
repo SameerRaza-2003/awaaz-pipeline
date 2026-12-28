@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import collections
 import json
+import random
 import time
 from pathlib import Path
 
@@ -18,7 +19,7 @@ from tqdm.asyncio import tqdm
 
 from . import markup, validate
 from .llm import Client, LLMError
-from .scenarios import ADVERSARIAL, LENGTHS, Scenario, sample
+from .scenarios import ADVERSARIAL, LENGTHS, Scenario, sample, sample_seeded
 from .schema import Record
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "awaazbench"
@@ -108,7 +109,36 @@ async def annotate(client: Client, model: str, text: str, spans: list) -> tuple[
     return sorted(spans + added, key=lambda s: s.start), None
 
 
+SYSTEM_SEEDED = SYSTEM + """
+
+REWRITE MODE
+- You are given a REAL anonymous harassment report. Rewrite it as if the person had included identifying
+  details: insert every given identifier where it fits naturally (a named harasser instead of "a man", a
+  named market instead of "the market", his phone number, and so on).
+- Keep the events, their order and the tone of the original. Add at most one or two short sentences, only
+  where needed to fit an identifier in. Keep the original's spelling mistakes if writing in English.
+- Then write it in the requested language, translating if needed. Set it in the given city."""
+
+
+def prompt_seeded(sc: Scenario) -> str:
+    lines = [
+        f"Original report:\n\"\"\"\n{sc.seed_text}\n\"\"\"",
+        f"Language: {LANG_TEXT[sc.lang]}",
+        f"City: {sc.city}",
+    ]
+    if sc.entities:
+        lines.append("Identifiers to insert (label: value):")
+        lines += [f"  - {label}: {value}" for label, value in sc.entities]
+    else:
+        lines.append("Identifiers to insert: none; keep it anonymous (QUASI_ID tags only if one appears).")
+    if sc.quasi_id:
+        lines.append("Also add one quasi-identifier about the survivor, tagged QUASI_ID.")
+    return "\n".join(lines)
+
+
 def prompt(sc: Scenario) -> str:
+    if sc.seed_text:
+        return prompt_seeded(sc)
     lines = [
         f"Harassment type: {sc.harassment_type}",
         f"Urgency: {URGENCY_TEXT[sc.urgency]}",
@@ -136,7 +166,8 @@ async def make_one(client: Client, sc: Scenario, model: str, attempts: int, reje
     for attempt in range(attempts):
         reason = None
         try:
-            out = await client.json(model, SYSTEM, prompt(sc), temperature=0.9 + 0.05 * attempt)
+            system = SYSTEM_SEEDED if sc.seed_text else SYSTEM
+            out = await client.json(model, system, prompt(sc), temperature=0.9 + 0.05 * attempt)
             narrative, summary = str(out.get("narrative", "")), str(out.get("summary", "")).strip()
             text, spans = markup.parse(narrative)
             spans = validate.drop_city_tags(spans)
@@ -155,18 +186,39 @@ async def make_one(client: Client, sc: Scenario, model: str, attempts: int, reje
         except LLMError as e:
             reason = f"llm: {str(e)[:120]}"
         if reason is None:
+            seeded = sc.seed_text is not None
             return Record(
-                id=f"{sc.split}-{sc.index:05d}", split=sc.split, source="synthetic", lang=validate.detect_lang(text),
-                text=text, spans=spans, harassment_type=sc.harassment_type, urgency=sc.urgency,
+                id=record_id(sc), split=sc.split, source="safecity_seeded" if seeded else "synthetic",
+                lang=validate.detect_lang(text), text=text, spans=spans,
+                # a seeded record keeps the story's real type only when the annotations gave one
+                harassment_type=sc.seed_type if seeded else sc.harassment_type, urgency=sc.urgency,
                 summary=summary,
                 meta={"model": model, "attempt": attempt, "requested_lang": sc.lang, "annotate": ann_note or "ok",
+                      "seed_id": sc.seed_id,
                       "spans_added_by_annotator": n_added, "register": sc.register, "narrator": sc.narrator,
                       "harasser_role": sc.harasser_role, "city": sc.city, "length": sc.length,
                       "given_entities": sc.entities, "quasi_id": sc.quasi_id, "adversarial": sc.adversarial},
             )
-        rejects.append({"id": f"{sc.split}-{sc.index:05d}", "model": model, "attempt": attempt, "reason": reason,
+        rejects.append({"id": record_id(sc), "model": model, "attempt": attempt, "reason": reason,
                         "lang": sc.lang, "raw": (locals().get("narrative") or "")[:1500]})
     return None
+
+
+def record_id(sc: Scenario) -> str:
+    return f"{'seeded-' if sc.seed_text else ''}{sc.split}-{sc.index:05d}"
+
+
+SEEDS = OUT / "real" / "safecity.jsonl"
+
+
+def load_seeds(split: str) -> list[dict]:
+    """SafeCity stories of the same published split, in a fixed shuffled order (min 15 words)."""
+    if not SEEDS.exists():
+        raise SystemExit("run `python -m awaazbench.real` first")
+    rows = [json.loads(line) for line in SEEDS.open(encoding="utf8")]
+    rows = [r for r in rows if r["split"] == split and len(r["text"].split()) >= 15]
+    random.Random(f"seeds-{split}").shuffle(rows)
+    return rows
 
 
 def done_indices(path: Path) -> set[int]:
@@ -176,10 +228,17 @@ def done_indices(path: Path) -> set[int]:
 
 
 async def run(split: str, n: int, start: int, concurrency: int, attempts: int, models: list[str],
-              out_dir: Path = OUT) -> None:
+              out_dir: Path = OUT, source: str = "synthetic") -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path, rej_path = out_dir / f"{split}.jsonl", out_dir / f"{split}.rejects.jsonl"
+    prefix = "seeded_" if source == "safecity" else ""
+    out_path, rej_path = out_dir / f"{prefix}{split}.jsonl", out_dir / f"{prefix}{split}.rejects.jsonl"
     done = done_indices(out_path)
+    if source == "safecity":
+        seeds = load_seeds(split)
+        n = min(n, len(seeds) - start)
+        scenario = lambda i: sample_seeded(split, i, seeds[i])  # noqa: E731
+    else:
+        scenario = lambda i: sample(split, i)  # noqa: E731
     todo = [i for i in range(start, start + n) if i not in done]
     print(f"{split}: {len(done)} already done, generating {len(todo)}")
     # Limit records in flight, not just calls: each record makes several sequential calls, and a
@@ -192,7 +251,7 @@ async def run(split: str, n: int, start: int, concurrency: int, attempts: int, m
 
     async def one(i: int) -> Record | None:
         async with in_flight:
-            return await make_one(client, sample(split, i), models[i % len(models)], attempts, rejects)
+            return await make_one(client, scenario(i), models[i % len(models)], attempts, rejects)
 
     try:
         with out_path.open("a", encoding="utf8") as out, rej_path.open("a", encoding="utf8") as rej:
@@ -225,8 +284,10 @@ def main() -> None:
     p.add_argument("--attempts", type=int, default=3)
     p.add_argument("--models", nargs="*", help="override the split's generator models")
     p.add_argument("--out", type=Path, default=OUT, help="output folder")
+    p.add_argument("--source", choices=["synthetic", "safecity"], default="synthetic",
+                   help="safecity: rewrite real SafeCity stories of the same split with injected identifiers")
     a = p.parse_args()
-    asyncio.run(run(a.split, a.n, a.start, a.concurrency, a.attempts, a.models or MODELS[a.split], a.out))
+    asyncio.run(run(a.split, a.n, a.start, a.concurrency, a.attempts, a.models or MODELS[a.split], a.out, a.source))
 
 
 if __name__ == "__main__":
