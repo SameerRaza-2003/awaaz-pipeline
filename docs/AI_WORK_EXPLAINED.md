@@ -104,10 +104,22 @@ How many identifying details slipped through (the **leak rate**; lower is better
 
 On the trick exam (adversarial), our tagger leaked **9.2%** and deepseek **10.9%**.
 
-Two weaker points, which we report honestly:
+**Fixing the highlight edges.** At first the tagger's highlights sometimes started or ended a little
+off. A small clean-up step fixes that: it snaps highlights to whole words and drops pieces like "s" or
+"private company" that are not names. Its exact-match score went from 0.81 to **0.87**, so it **now
+also beats deepseek (0.86)**.
 
-- When our tagger finds a detail, its highlight sometimes starts or ends a little off. Its exact-match
-  score is 0.81, against 0.86 for deepseek. For privacy the detail is still covered.
+**Speed.** The tagger takes about **10 milliseconds per report on the CPU**. A hosted AI takes seconds.
+
+A **bigger model** (XLM-R large) scored the same and was 3× slower, so the smaller one is enough.
+
+Things we report honestly:
+
+- **It sometimes flags safe summaries.** On the dataset's own "safe" public summaries, the tagger
+  flags about **27%** (after the clean-up). Some of those flags are false alarms. But many are real:
+  phrases like "the only woman in her department" **are** identifying, and our generator's own check
+  missed them. So the tagger is finding real holes in our gold data. The human check will tell us how
+  many flags are right.
 - On **real Urdu news** it had never seen, it found **66%** of the names. Real text is harder than
   our generated text, and that gap is worth stating.
 

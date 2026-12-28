@@ -245,6 +245,50 @@ locally instead.
   leaving the machine. Its strict F1 is lower because some of its boundaries are slightly off even
   when the identifier is covered. Seeds, other models and ablations are still running.
 
+- **XLM-R large against base.** Large reaches 0.920 privacy recall on test, the same as base, and 0.915
+  against base's 0.908 on adversarial. It is about 3× slower to run (3.2 against 1.1 ms/doc) and to
+  train (33 against 12 minutes). **The base model is enough.**
+
+- **Post-processing ablation** (`postprocess.py`, `scripts/eval_postprocess.py`). Raw subword decoding
+  makes three kinds of error:
+  - spans that start inside a word ("logistic|s company");
+  - empty fragments ("s", "was");
+  - generic descriptions tagged as names ("private steel company").
+
+  The post-processing snaps spans to whole words, drops fragments, and drops ORG / LOCATION / PERSON
+  spans made only of generic words. Results on xlmr-base:
+
+  | | Strict F1 | Privacy recall | Clean-summary hold rate |
+  |---|---|---|---|
+  | test, raw | 0.812 | 0.920 | 34.8% |
+  | **test, post-processed** | **0.871** | **0.922** | **26.9%** |
+  | adversarial, raw | 0.784 | 0.908 | 43.3% |
+  | **adversarial, post-processed** | **0.851** | **0.911** | **30.3%** |
+
+  With post-processing the tagger now **also beats deepseek on strict F1** (0.871 against 0.860). It is on
+  by default in the ML server.
+
+- **The "clean-summary hold rate" is an important honest finding.** It is the share of the dataset's own
+  gold public summaries that the tagger would flag. Every flag puts a summary on hold in the product.
+  Looking at the flags, they are of two kinds:
+  - real false alarms on generic wording; post-processing removes most of these;
+  - flags on phrases such as *"the only woman in her specific department"*. **These really are
+    quasi-identifiers that the generator's own leak check missed**, because that check only catches
+    near-copies of tagged narrative phrases, not paraphrases.
+
+  So the tagger finds real gaps in the dataset's gold summaries. The human check (below) measures how
+  many of the remaining flags are true. The gold summaries also train the rewriter, so this limitation
+  is reported with the rewriter results.
+
+- **End-to-end check through the real backend** (ML server on the **CPU**, `PII_BACKEND=tagger`):
+  - **Local extraction** from a Roman Urdu record found the name, the company and the phone number.
+  - **A leaky summary** ("her boss Kamran at Kohsar Logistics …") passed the regex scanner as *clean*.
+    The tagger blocked it.
+  - **A quasi-identifier** ("the only female dispatcher on the night shift") also passed regex. The
+    tagger blocked it too.
+  - **Speed:** about **10 ms per report on the CPU** once loaded. A hosted LLM call takes seconds. This
+    is evidence for comment 16.
+
 ### 3.2 Local rewriter (`ml/awaazbench/rewriter.py`)
 
 - **Task:** report in any of the three languages → English public summary with no identifiers.
@@ -580,7 +624,10 @@ The full pipeline, start to finish:
 | 6 | Duplicate pairs | `python -m awaazbench.dupes` | ✅ done |
 | 7 | Finalise: dedupe, near-duplicate removal, stats | `python -m awaazbench.finalize` | ✅ done |
 | 8 | Baselines: regex, regex + known names, 2 hosted LLMs | `run_experiments.sh baselines` | ✅ done (see 3.1) |
-| 9 | Tagger: 5 models, 3 seeds, source ablations, learning curve, cross-lingual | `run_experiments.sh tagger` | ⏳ **running** (run 1 of 16 done; run 2, xlmr-large, in progress) |
+| 9 | Tagger: 5 models, 3 seeds, source ablations, learning curve, cross-lingual | `run_experiments.sh tagger` | ⏳ **running** (xlmr-base and xlmr-large done; post-processing ablation done; mdeberta running). The queue failed once on a missing tokenizer package; it now skips finished runs and continues past failures |
+| 9b | Human label check page (150 test records, stratified by language) | `scripts/make_check_page.py` → open `ml/data/check/check.html`; `scripts/score_check.py answers.json` | ✅ built, **waiting for you to check** |
+| 9c | Agents on a local LLM: `LOCAL_LLM_AGENTS` (per agent) or `MODEL_DEFAULT=local:<model>` (all), through Ollama | backend `llm.py` | ✅ code and tests done; **measurement after the GPU queue** (`make eval MODELS=local:hf.co/Qwen/Qwen3-14B-GGUF:Q5_K_M`) |
+| 9d | LLM judge for the rewriter (hallucination, missing facts, leftover identifiers; same 150 reports for every system; judge = claude-haiku, not one of the systems) | `python -m awaazbench.judge` | ✅ code done; runs automatically at the end of the queue |
 | 10 | Classifier: TF-IDF, multi-task, seeds, single-task, data ablations, mDeBERTa | `run_experiments.sh classifier` | ⏳ queued |
 | 11 | Matching: hash, BM25, 3 zero-shot encoders, 2 fine-tuned encoders, 2 rerankers | `run_experiments.sh matching` | ⏳ queued |
 | 12 | Duplicates: hash, 3 zero-shot encoders, fine-tuned e5 | `run_experiments.sh dupes` | ⏳ queued |
