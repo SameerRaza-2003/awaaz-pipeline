@@ -14,3 +14,4 @@ data/pilot*/
 
 # converted third-party data inherits the source terms; rebuild with: python -m awaazbench.real
 data/awaazbench/real/
+results/tagger/smoke.json
