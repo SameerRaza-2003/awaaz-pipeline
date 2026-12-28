@@ -1,0 +1,7 @@
+# trained weights and run outputs are large; keep them out of git
+checkpoints/
+models/
+runs/
+wandb/
+*.safetensors
+*.gguf

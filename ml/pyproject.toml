@@ -1,0 +1,33 @@
+[project]
+name = "awaaz-ml"
+version = "0.1.0"
+description = "AwaazBench dataset, model training and evaluation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.7",
+    "transformers>=4.50",
+    "accelerate>=1.5",
+    "datasets>=3.4",
+    "sentence-transformers>=4.0",
+    "seqeval>=1.2.2",
+    "scikit-learn>=1.6",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "httpx>=0.28",
+    "rapidfuzz>=3.14",
+    "tqdm>=4.67",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
