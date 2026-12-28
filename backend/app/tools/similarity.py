@@ -1,5 +1,8 @@
+import math
+
 from sqlalchemy import select
 
+from app import ml_client
 from app.config import get_settings
 from app.db import Community, SessionLocal
 from app.embeddings import cosine, embed_with_fallback, pack, unpack
@@ -12,7 +15,7 @@ async def ensure_community_embeddings(provider_name: str | None = None) -> str:
         stale = [r for r in rows if unpack(r.embedding_json)[0] != provider_name or provider_name is None]
         if not stale:
             return provider_name or ""
-        name, vecs = await embed_with_fallback([f"{r.name}. {r.description}" for r in stale])
+        name, vecs = await embed_with_fallback([f"{r.name}. {r.description}" for r in stale], kind="passage")
         for r, v in zip(stale, vecs, strict=True):
             r.embedding_json = pack(name, v)
         await db.commit()
@@ -45,13 +48,36 @@ async def score_communities(public_text: str, country: str) -> list[dict]:
             }
         )
     out.sort(key=lambda x: x["score"], reverse=True)
+    if get_settings().matching_rerank and out:
+        out = await rerank(public_text, out)
     return out
+
+
+RERANK_TOP = 10
+
+
+async def rerank(public_text: str, scored: list[dict]) -> list[dict]:
+    """Rescore the top communities with the local cross-encoder; keep the embedding order if it is unavailable."""
+    top = scored[:RERANK_TOP]
+    scores = await ml_client.rerank(public_text, [f"{x['name']}. {x['description']}" for x in top])
+    if scores is None:
+        return scored
+    for x, s in zip(top, scores, strict=True):
+        x["embedding_score"] = x["score"]
+        x["score"] = round(1 / (1 + math.exp(-s)) if s < 0 or s > 1 else s, 4)
+        x["provider"] = f"{x['provider']}+rerank"
+    rest = [dict(x, score=0.0) for x in scored[RERANK_TOP:]]
+    return sorted(top, key=lambda x: x["score"], reverse=True) + rest
 
 
 def effective_threshold(scores: list[dict]) -> float:
     s = get_settings()
-    hashed = bool(scores) and str(scores[0].get("provider", "")).startswith("hash")
-    return s.match_threshold_hash if hashed else s.match_threshold
+    provider = str(scores[0].get("provider", "")) if scores else ""
+    if provider.endswith("+rerank"):
+        return s.match_threshold_rerank
+    if provider.startswith("local"):
+        return s.match_threshold_local
+    return s.match_threshold_hash if provider.startswith("hash") else s.match_threshold
 
 
 def select_recipients(scores: list[dict], threshold: float | None = None, top_k: int | None = None) -> list[dict]:

@@ -49,7 +49,12 @@ def similar_story(a: dict[str, Any], b: dict[str, Any]) -> float | None:
     if not a.get("vec") or not b.get("vec") or a.get("provider") != b.get("provider"):
         return None
     s = get_settings()
-    threshold = s.duplicate_threshold_hash if a["provider"].startswith("hash") else s.duplicate_threshold
+    if a["provider"].startswith("hash"):
+        threshold = s.duplicate_threshold_hash
+    elif a["provider"].startswith("local"):
+        threshold = s.duplicate_threshold_local
+    else:
+        threshold = s.duplicate_threshold
     score = cosine(a["vec"], b["vec"])
     return score if score >= threshold else None
 
