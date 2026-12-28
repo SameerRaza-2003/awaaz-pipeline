@@ -80,4 +80,7 @@ if want rewriter; then
   # ~400 training tokens/s on the 5070 Ti, so 3k examples x 1 epoch (about 1.5 h) rather than the full set
   run models/rewriter-qwen3-4b-lora/adapter awaazbench.rewriter train --run qwen3-4b-lora --train-size 3000 --epochs 1
   run results/rewriter/qwen3-4b-lora.json awaazbench.rewriter eval --system local:qwen3-4b-lora --run qwen3-4b-lora
+  # hallucination / missing facts / leftover identifiers, same 150 reports for every system, external judge
+  run results/rewriter/judge.json awaazbench.judge --runs hosted-deepseek-v4-flash hosted-gpt-4.1-mini \
+      qwen3-4b-zeroshot qwen3-4b-lora
 fi
