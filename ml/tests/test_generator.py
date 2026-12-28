@@ -42,6 +42,18 @@ def test_summary_leak_checks():
     assert "leaks" in validate.check_summary(ok + " It happened at Zarnab.", spans, [])
 
 
+def test_leaks_lists_every_surviving_identifier():
+    spans = [Span(0, 12, "PERSON", "Imran Sheikh"), Span(20, 32, "PHONE", "0300-1234567"),
+             Span(40, 55, "ORG", "Zarnab Textiles")]
+    clean = "A woman in Lahore says a senior colleague at a textile company harassed her."
+    assert validate.leaks(clean, spans) == []
+    leaky = "Imran harassed her and called from 03001234567 at Zarnab."
+    assert {lab for lab, _ in validate.leaks(leaky, spans)} == {"PERSON", "PHONE", "ORG"}
+    # a name written in Urdu script in the narrative still counts if its Latin original appears
+    urdu = [Span(0, 9, "PERSON", "عمران شیخ")]
+    assert validate.leaks("The man, Imran, followed her.", urdu, [("PERSON", "Imran Sheikh")]) == [("PERSON", "Imran Sheikh")]
+
+
 def test_language_checks():
     assert validate.check_language("Mujhe office mein mera manager tang kar raha hai aur wo nahi rukta", "roman_ur") is None
     assert validate.check_language("My manager has been harassing me at the office and he does not stop", "en") is None

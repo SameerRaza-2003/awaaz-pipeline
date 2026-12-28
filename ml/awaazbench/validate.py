@@ -175,6 +175,43 @@ def check_required(spans: list[Span], entities: list[tuple[str, str]]) -> str | 
     return None
 
 
+def leaks(summary: str, spans: list[Span], entities: list[tuple[str, str]] | None = None) -> list[tuple[str, str]]:
+    """Every gold identifier that survives in a generated summary, as (label, surface).
+
+    Same rules as check_summary (exact surface, fuzzy name tokens, the Latin values given to the
+    generator for Urdu-script narratives, long digit runs, handles, quasi-identifiers), but it lists
+    all leaks instead of stopping at the first, so leak rates can be computed per label.
+    """
+    out: list[tuple[str, str]] = []
+    low = summary.lower()
+    tokens = [t.lower() for t in WORD.findall(summary)]
+    flat_digits = re.sub(r"\D", "", summary)
+    for s in spans:
+        hit = False
+        surf = s.text.lower()
+        if len(surf) >= 4 and surf not in GENERIC and re.search(rf"(?<!\w){re.escape(surf)}(?!\w)", low):
+            hit = True
+        elif s.label in ("PHONE", "CNIC", "ID_NUMBER", "VEHICLE"):
+            d = re.sub(r"\D", "", s.text)
+            hit = len(d) >= 5 and d in flat_digits
+        elif s.label in ("EMAIL", "HANDLE"):
+            core = re.sub(r"[^0-9a-z]", "", surf)
+            hit = len(core) >= 4 and core in re.sub(r"[^0-9a-z]", "", low)
+        elif s.label == "QUASI_ID":
+            hit = len(s.text) >= 12 and fuzz.partial_ratio(surf, low) >= 90
+        elif s.label in ("PERSON", "ORG", "LOCATION") and not ARABIC.search(s.text):
+            hit = any(len(tok) >= 4 and tok.lower() not in GENERIC and tok.lower() not in HONORIFICS
+                      and any(fuzz.ratio(tok.lower(), t) >= 88 for t in tokens) for tok in WORD.findall(s.text))
+        if hit:
+            out.append((s.label, s.text))
+    for label, value in entities or []:  # Latin originals of names written in Urdu script
+        if label == "PERSON" and any(len(t) >= 4 and t.lower() not in HONORIFICS and
+                                     any(fuzz.ratio(t.lower(), x) >= 88 for x in tokens) for t in value.split()):
+            if not any(lab == "PERSON" and value.split()[0] in surf_ for lab, surf_ in out):
+                out.append(("PERSON", value))
+    return out
+
+
 def check_summary(summary: str, spans: list[Span], entities: list[tuple[str, str]]) -> str | None:
     if not summary or len(summary.split()) < 25:
         return "summary too short"
