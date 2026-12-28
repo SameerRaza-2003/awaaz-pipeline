@@ -9,6 +9,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from sqlalchemy import select
 
+from app import ml_client
 from app.abuse import cases, limits, review
 from app.agents.drafting import drafting_agent
 from app.agents.gmail import EMAIL_KIND, gmail_agent, template_email
@@ -187,10 +188,43 @@ def police_template(rec: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def survivor_words(state: dict[str, Any], record: dict[str, Any]) -> str:
+    said = "\n".join(m["text"] for m in state.get("transcript", []) if m["role"] == "user")
+    return said.strip() or str(record.get("incident_summary") or "")
+
+
+async def fill_labels(session_id: str, state: dict[str, Any], record: dict[str, Any]) -> None:
+    """Local classifier fills the harassment type when intake left it unknown, and estimates urgency."""
+    text = survivor_words(state, record)
+    if not text or not get_settings().classify_reports:
+        return
+    res = await ml_client.classify(text)
+    if res is None:
+        return
+    if record.get("harassment_type") in (None, "", "other") and res.get("harassment_type_confidence", 0) >= 0.5:
+        record["harassment_type"] = res["harassment_type"]
+    record["urgency_estimate"] = res.get("urgency")
+    await bus.publish(session_id, "step", node="report_classifier",
+                      data={"harassment_type": record.get("harassment_type"), "urgency_estimate": res.get("urgency")})
+
+
+async def local_drafts(record: dict[str, Any], state: dict[str, Any], lock_police: str | None) -> dict[str, Any]:
+    """DRAFTING_BACKEND=local: police text from the record, public text from the local rewriter.
+
+    The case is not sent to a hosted model for drafting. The public text still goes through the final gate
+    (scanner, local tagger, LLM review if enabled) before it can be published.
+    """
+    public = await ml_client.rewrite(survivor_words(state, record)) or ""
+    return {"police_text": lock_police or police_template(record), "public_text": public, "public_clean": False,
+            "pii_findings": []}
+
+
 async def run_drafting(session_id: str, instruction: str | None = None, target: str | None = None) -> dict[str, Any]:
     async with _locks[session_id]:
         state = await load_state(session_id)
     record = state.get("record") or build_record(state.get("slots", {}), state.get("default_country", "PK")).model_dump()
+    if not state.get("record"):
+        await fill_labels(session_id, state, record)
     ents = await case_entities(session_id, state, record)
     previous = state.get("drafts")
     work: dict[str, Any] = {"entities": ents}
@@ -202,10 +236,16 @@ async def run_drafting(session_id: str, instruction: str | None = None, target: 
         data += f"\nrevision_target: {target}\nsurvivor_revision_request: {instruction}"
     ask = "Write both drafts." if not instruction else f"Revise the {target} draft as the survivor requested; keep the other unchanged."
     await bus.publish(session_id, "step", node="drafting_agent", data={"status": "running", "revision": bool(instruction)})
-    try:
-        await runner.run(drafting_agent, session_id=session_id, messages=f"{ask}\n{wrap_data('data', data)}", state=work)
-    except AgentFailed:
-        pass
+    if get_settings().drafting_backend == "local" and not instruction:
+        # Revisions follow a free-text request, which the local rewriter is not trained for: they use the agent.
+        work["drafts"] = await local_drafts(record, state, work.get("lock_police"))
+        if not work["drafts"]["public_text"]:
+            await bus.publish(session_id, "step", node="drafting_agent", data={"fallback": True, "message": "Local rewriter unavailable; public text held"})
+    else:
+        try:
+            await runner.run(drafting_agent, session_id=session_id, messages=f"{ask}\n{wrap_data('data', data)}", state=work)
+        except AgentFailed:
+            pass
     drafts = work.get("drafts")
     if drafts is None:
         police_text = previous["police_text"] if previous else police_template(record)
