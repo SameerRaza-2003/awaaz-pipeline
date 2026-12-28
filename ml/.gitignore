@@ -5,3 +5,6 @@ runs/
 wandb/
 *.safetensors
 *.gguf
+
+# downloaded third-party datasets (see scripts/download_real_data.py for sources and terms)
+data/raw/
