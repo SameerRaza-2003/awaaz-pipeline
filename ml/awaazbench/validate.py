@@ -8,6 +8,7 @@ import re
 
 from rapidfuzz import fuzz
 
+from .pools import CITIES
 from .schema import Span
 
 ARABIC = re.compile(r"[؀-ۿ]")
@@ -41,12 +42,52 @@ clinic diagnostic mobile shop cloth bakers general store electronics boutique ph
 mall road town phase colony bazaar chowk park block sector street area station plaza group private
 limited office company scheme""".split())
 
+# Titles that are part of a PERSON span but must not be propagated as names on their own.
+HONORIFICS = {"mr", "mrs", "ms", "miss", "sir", "madam", "dr", "prof", "sahab", "sahib", "sahiba", "bibi",
+              "begum", "syed", "muhammad", "mohammad", "baji", "apa", "bhai", "uncle", "aunty", "maulvi",
+              "hafiz", "haji", "mian"}
+
+# City, province and country names: never tagged, and allowed in the public summary.
+PLACE_NAMES = {c.lower() for c in CITIES} | {p.lower() for p, _, _ in CITIES.values()} | {
+    "pakistan", "punjab", "sindh", "kpk", "balochistan", "islamabad capital territory", "ict", "gilgit-baltistan",
+    # colloquial Latin spellings
+    "pindi", "lahor", "isloo", "khi", "lhr", "isb", "karachi city", "lahore city",
+    # Urdu script
+    "لاہور", "کراچی", "اسلام آباد", "راولپنڈی", "پنڈی", "فیصل آباد", "ملتان", "پشاور", "کوئٹہ", "حیدرآباد",
+    "حیدر آباد", "سیالکوٹ", "گوجرانوالہ", "ایبٹ آباد", "بہاولپور", "سکھر", "مردان", "پاکستان", "پنجاب",
+    "سندھ", "بلوچستان", "خیبر پختونخوا", "کے پی کے"}
+GENERIC |= PLACE_NAMES
+
 # Labels whose value is a fixed string the generator handed over; the tag must contain it.
 EXACT = {"PHONE", "CNIC", "EMAIL", "HANDLE", "VEHICLE", "ID_NUMBER"}
 
 
 def _core(s: str) -> str:
     return re.sub(r"[^0-9a-z]", "", s.lower())
+
+
+def detect_lang(text: str) -> str:
+    """Operational language label measured from the text: ur | roman_ur | mixed | en."""
+    letters_ar = len(ARABIC.findall(text))
+    letters_la = len(LATIN.findall(text))
+    if letters_ar / max(1, letters_ar + letters_la) >= 0.5:
+        return "ur"
+    words = [w.lower() for w in WORD.findall(text)]
+    n = max(1, len(words))
+    ru = sum(w in ROMAN_UR for w in words) / n
+    en = sum(w in EN_STOP for w in words) / n
+    if ru >= 0.10 and en < 0.08:
+        return "roman_ur"
+    if ru < 0.03:
+        return "en"
+    return "mixed"
+
+
+def check_script(text: str, requested: str) -> str | None:
+    """Reject only a script mismatch; the fine-grained label comes from detect_lang."""
+    if (requested == "ur") != (detect_lang(text) == "ur"):
+        return f"lang: script mismatch for {requested}"
+    return None
 
 
 def check_language(text: str, lang: str) -> str | None:
@@ -74,6 +115,22 @@ def _outside(spans: list[Span], start: int, end: int) -> bool:
     return all(end <= s.start or start >= s.end for s in spans)
 
 
+def drop_city_tags(spans: list[Span]) -> list[Span]:
+    """City, province and country names are allowed in public text, so they are never spans."""
+    return [s for s in spans if s.text.strip().lower() not in PLACE_NAMES]
+
+
+def check_duplicated(text: str, spans: list[Span]) -> str | None:
+    """Catch the generator writing a value twice in a row ('Awais Khan Awais Khan')."""
+    for s in spans:
+        n = len(s.text)
+        before = text[max(0, s.start - n - 1) : s.start].strip()
+        after = text[s.end : s.end + n + 1].strip()
+        if before == s.text or after == s.text:
+            return f"duplicated surface: {s.text[:30]}"
+    return None
+
+
 def propagate(text: str, spans: list[Span]) -> list[Span]:
     """Tag repeat mentions the generator left untagged (e.g. 'Imran Sheikh ... then Imran').
 
@@ -87,7 +144,7 @@ def propagate(text: str, spans: list[Span]) -> list[Span]:
             candidates.append((s.text, s.label))
         if s.label == "PERSON":
             for tok in WORD.findall(s.text):
-                if len(tok) >= 3 and tok.lower() not in {"mr", "mrs", "sir", "madam", "sahab", "sahib", "bibi", "begum"}:
+                if len(tok) >= 3 and tok.lower() not in HONORIFICS:
                     candidates.append((tok, "PERSON"))
     for surface, label in sorted(set(candidates), key=lambda c: -len(c[0])):
         pat = re.compile(rf"(?<![\w؀-ۿ]){re.escape(surface)}(?![\w؀-ۿ])")

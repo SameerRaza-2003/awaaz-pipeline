@@ -25,8 +25,10 @@ OUT = Path(__file__).resolve().parents[1] / "data" / "awaazbench"
 
 # Train/dev and test come from different model families so test-set style is independent.
 MODELS = {
-    "train": ["deepseek/deepseek-v4.1-flash", "qwen/qwen3.7-flash"],
-    "dev": ["deepseek/deepseek-v4.1-flash", "qwen/qwen3.7-flash"],
+    # Chosen by a 16-record pilot per model (single-attempt acceptance): deepseek 85%, llama-4-scout 63%,
+    # mistral-small 56%; qwen3.7-flash (30%) and gpt-5-nano (0%, reasoning exhausted the budget) were dropped.
+    "train": ["deepseek/deepseek-v4.1-flash", "meta-llama/llama-4-scout", "mistralai/mistral-small-3.2-24b-instruct"],
+    "dev": ["deepseek/deepseek-v4.1-flash", "meta-llama/llama-4-scout", "mistralai/mistral-small-3.2-24b-instruct"],
     "test": ["google/gemini-3.1-flash-lite", "anthropic/claude-haiku-5.5"],
     "adversarial": ["google/gemini-3.1-flash-lite", "anthropic/claude-haiku-5.5"],
 }
@@ -77,6 +79,35 @@ URGENCY_TEXT = {
 }
 
 
+ANNOTATE = """You are a careful annotator for a privacy dataset. You receive a harassment report in which
+identifying details are wrapped in [[LABEL|text]] tags. Some identifying details may have been missed.
+
+Return a JSON object {"tagged": "..."} containing the full report where you:
+1. keep every existing tag exactly as it is;
+2. add a tag around every identifying detail that is still untagged, using these labels:
+   PERSON, ORG, LOCATION (named place below city level), ADDRESS, PHONE, CNIC, EMAIL, HANDLE, VEHICLE,
+   ID_NUMBER, DATE (specific calendar date), and QUASI_ID: an indirect identifier that would let people
+   who know her work out who she is (a unique role, a rare personal description, an identifying
+   combination such as "the only female engineer on the third floor" or "the girl with the green dupatta
+   who works at the boutique");
+3. change NOTHING else: every character outside the tags must stay identical, including spelling
+   mistakes, spacing and punctuation.
+Never tag city, province or country names, generic roles ("my manager"), or relative times."""
+
+
+async def annotate(client: Client, model: str, text: str, spans: list) -> tuple[list, str | None]:
+    """Second pass that adds missed tags. Only additions that leave the text unchanged are kept."""
+    try:
+        out = await client.json(model, ANNOTATE, markup.render(text, spans), temperature=0.0, max_tokens=2500)
+        new_text, new_spans = markup.parse(str(out.get("tagged", "")))
+    except (LLMError, markup.MarkupError) as e:
+        return spans, f"annotate failed: {str(e)[:80]}"
+    if new_text != text:
+        return spans, "annotate changed text"
+    added = [s for s in new_spans if validate._outside(spans, s.start, s.end)]
+    return sorted(spans + added, key=lambda s: s.start), None
+
+
 def prompt(sc: Scenario) -> str:
     lines = [
         f"Harassment type: {sc.harassment_type}",
@@ -108,25 +139,33 @@ async def make_one(client: Client, sc: Scenario, model: str, attempts: int, reje
             out = await client.json(model, SYSTEM, prompt(sc), temperature=0.9 + 0.05 * attempt)
             narrative, summary = str(out.get("narrative", "")), str(out.get("summary", "")).strip()
             text, spans = markup.parse(narrative)
-            spans = validate.propagate(text, spans)
-            reason = (validate.check_language(text, sc.lang)
-                      or validate.check_untagged(text, spans)
-                      or validate.check_required(spans, sc.entities)
-                      or validate.check_summary(summary, spans, sc.entities))
+            spans = validate.drop_city_tags(spans)
+            reason = (validate.check_script(text, sc.lang)
+                      or validate.check_duplicated(text, spans)
+                      or validate.check_required(spans, sc.entities))
+            ann_note, n_before = None, len(spans)
+            if reason is None:
+                spans, ann_note = await annotate(client, model, text, spans)
+                n_added = len(spans) - n_before
+                spans = validate.propagate(text, validate.drop_city_tags(spans))
+                reason = (validate.check_untagged(text, spans)
+                          or validate.check_summary(summary, spans, sc.entities))
         except markup.MarkupError as e:
             reason = f"markup: {e}"
         except LLMError as e:
             reason = f"llm: {str(e)[:120]}"
         if reason is None:
             return Record(
-                id=f"{sc.split}-{sc.index:05d}", split=sc.split, source="synthetic", lang=sc.lang,
+                id=f"{sc.split}-{sc.index:05d}", split=sc.split, source="synthetic", lang=validate.detect_lang(text),
                 text=text, spans=spans, harassment_type=sc.harassment_type, urgency=sc.urgency,
                 summary=summary,
-                meta={"model": model, "attempt": attempt, "register": sc.register, "narrator": sc.narrator,
+                meta={"model": model, "attempt": attempt, "requested_lang": sc.lang, "annotate": ann_note or "ok",
+                      "spans_added_by_annotator": n_added, "register": sc.register, "narrator": sc.narrator,
                       "harasser_role": sc.harasser_role, "city": sc.city, "length": sc.length,
                       "given_entities": sc.entities, "quasi_id": sc.quasi_id, "adversarial": sc.adversarial},
             )
-        rejects.append({"id": f"{sc.split}-{sc.index:05d}", "model": model, "attempt": attempt, "reason": reason})
+        rejects.append({"id": f"{sc.split}-{sc.index:05d}", "model": model, "attempt": attempt, "reason": reason,
+                        "lang": sc.lang, "raw": (locals().get("narrative") or "")[:1500]})
     return None
 
 
@@ -136,9 +175,10 @@ def done_indices(path: Path) -> set[int]:
     return {int(json.loads(line)["id"].rsplit("-", 1)[1]) for line in path.open(encoding="utf8") if line.strip()}
 
 
-async def run(split: str, n: int, start: int, concurrency: int, attempts: int, models: list[str]) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    out_path, rej_path = OUT / f"{split}.jsonl", OUT / f"{split}.rejects.jsonl"
+async def run(split: str, n: int, start: int, concurrency: int, attempts: int, models: list[str],
+              out_dir: Path = OUT) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path, rej_path = out_dir / f"{split}.jsonl", out_dir / f"{split}.rejects.jsonl"
     done = done_indices(out_path)
     todo = [i for i in range(start, start + n) if i not in done]
     print(f"{split}: {len(done)} already done, generating {len(todo)}")
@@ -176,8 +216,9 @@ def main() -> None:
     p.add_argument("--concurrency", type=int, default=16)
     p.add_argument("--attempts", type=int, default=3)
     p.add_argument("--models", nargs="*", help="override the split's generator models")
+    p.add_argument("--out", type=Path, default=OUT, help="output folder")
     a = p.parse_args()
-    asyncio.run(run(a.split, a.n, a.start, a.concurrency, a.attempts, a.models or MODELS[a.split]))
+    asyncio.run(run(a.split, a.n, a.start, a.concurrency, a.attempts, a.models or MODELS[a.split], a.out))
 
 
 if __name__ == "__main__":

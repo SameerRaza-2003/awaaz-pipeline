@@ -58,6 +58,7 @@ class Client:
             headers={"Authorization": f"Bearer {api_key()}", "X-Title": "AwaazBench data generation"},
         )
         self.usage = Usage()
+        self.unsupported: dict[str, set[str]] = {}
 
     async def close(self) -> None:
         await self.http.aclose()
@@ -74,19 +75,36 @@ class Client:
             "usage": {"include": True},
         }
         last: Exception | None = None
+        # Optional parameters some providers reject; dropped one by one on a 400/404.
+        optional = [k for k in ("reasoning", "response_format") if k not in self.unsupported.get(model, set())]
+        for k in self.unsupported.get(model, set()):
+            body.pop(k, None)
         async with self.sem:
             for attempt in range(retries + 1):
                 try:
                     resp = await self.http.post(URL, json=body)
+                    if resp.status_code in (400, 404) and optional:
+                        dropped = optional.pop(0)
+                        body.pop(dropped, None)
+                        self.unsupported.setdefault(model, set()).add(dropped)
+                        continue
                     if resp.status_code in (408, 429) or resp.status_code >= 500:
                         raise LLMError(f"HTTP {resp.status_code}")
-                    resp.raise_for_status()
+                    if resp.status_code >= 400:
+                        self.usage.failures += 1
+                        raise LLMError(f"{model}: HTTP {resp.status_code}: {resp.text[:200]}")
                     data = resp.json()
                     if "error" in data:
                         raise LLMError(str(data["error"])[:200])
                     self._account(model, data.get("usage") or {})
                     return parse_json(data["choices"][0]["message"]["content"] or "")
-                except (httpx.HTTPError, LLMError, json.JSONDecodeError, KeyError, IndexError) as e:
+                except LLMError as e:
+                    if "HTTP 4" in str(e) and "HTTP 408" not in str(e) and "HTTP 429" not in str(e):
+                        raise  # a client error will not succeed on retry
+                    last = e
+                    if attempt < retries:
+                        await asyncio.sleep(min(30, 2**attempt) + random.random())
+                except (httpx.HTTPError, json.JSONDecodeError, KeyError, IndexError) as e:
                     last = e
                     if attempt < retries:
                         await asyncio.sleep(min(30, 2**attempt) + random.random())
