@@ -20,3 +20,4 @@ results/*/smoke*.json
 data/awaazbench/seeded_*
 data/awaazbench/*.rejects.jsonl
 data/*.log
+data/check/
