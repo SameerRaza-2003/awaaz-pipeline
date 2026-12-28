@@ -132,7 +132,7 @@ gates:
 
 | Source | What it is | How it is used |
 |---|---|---|
-| **SafeCity** (Karlekar & Bansal, EMNLP 2018) | 9,892 real crowd-sourced harassment stories from South Asia | Classifier training and a **real-text test set**. Harassment type is mapped from the key-element annotations of Liu et al. (2019), giving 3,674 labelled real stories |
+| **SafeCity** (Karlekar & Bansal, EMNLP 2018) | 9,892 real crowd-sourced harassment stories from South Asia | Classifier training and a **real-text test set**. Harassment type is mapped from the key-element annotations of Liu et al. (2019), giving 3,673 labelled real stories |
 | **SafeCity-seeded** | The same real stories, rewritten by an LLM with injected identifiers (exact tags), some translated into Roman Urdu / Urdu | Tagger training on real narrative structure. Seeds from SafeCity's *test* split go only into our test split. This is the "surrogate" method used in clinical de-identification |
 | **Urdu NER corpora** (IJCNLP-08, UNER, MK-PUCIT, Jahangir) | 17,288 real Urdu news sentences with PERSON / ORG / LOCATION | Extra tagger training for Urdu script. Their LOCATION tags include cities, which we do not tag, so those tokens are **ignored by the loss** (partial-label training). **Jahangir is held out** as a real-text Urdu test set |
 | **Roman Urdu sentences** (20k) | Real Roman Urdu text | Downloaded; reserved for domain-adaptive pre-training (optional ablation) |
