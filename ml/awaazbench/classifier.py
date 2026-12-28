@@ -71,6 +71,32 @@ class MultiHead(nn.Module):
         return {k.removeprefix("head_"): head(pooled) for k, head in self.heads.items()}
 
 
+class Classifier:
+    """Inference wrapper used by the ML server: texts -> type and urgency with probabilities."""
+
+    def __init__(self, path: str | Path, device: str | None = None):
+        path = Path(path)
+        cfg = json.loads((path / "config.json").read_text())
+        self.tasks, self.max_len = cfg["tasks"], cfg["max_len"]
+        self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        self.tok = AutoTokenizer.from_pretrained(str(path))
+        self.model = MultiHead(cfg["base"], self.tasks)
+        self.model.load_state_dict(torch.load(path / "model.pt", map_location="cpu"))
+        self.model.to(self.device).eval()
+
+    @torch.no_grad()
+    def __call__(self, texts: list[str]) -> list[dict]:
+        enc = self.tok(texts, truncation=True, max_length=self.max_len, padding=True, return_tensors="pt").to(self.device)
+        logits = self.model(enc["input_ids"], enc["attention_mask"])
+        out = [{} for _ in texts]
+        for t in self.tasks:
+            probs = logits[t].float().softmax(-1).cpu().numpy()
+            for i, row in enumerate(probs):
+                out[i][FIELD[t]] = TASKS[t][int(row.argmax())]
+                out[i][f"{FIELD[t]}_confidence"] = round(float(row.max()), 4)
+        return out
+
+
 def batches(n: int, size: int, shuffle: bool, rng: random.Random):
     idx = list(range(n))
     if shuffle:

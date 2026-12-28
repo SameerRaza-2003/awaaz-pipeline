@@ -154,6 +154,27 @@ def score(recs: list[dict], preds: list[list[S]], labels: tuple[str, ...] | None
             "by_source": by_group(items, [r["source"] for r in recs])}
 
 
+class Tagger:
+    """Inference wrapper used by the ML server: texts -> character spans."""
+
+    def __init__(self, path: str | Path, device: str | None = None):
+        self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        self.tok = AutoTokenizer.from_pretrained(str(path))
+        self.model = AutoModelForTokenClassification.from_pretrained(str(path)).to(self.device).eval()
+
+    @torch.no_grad()
+    def __call__(self, texts: list[str]) -> list[list[dict]]:
+        recs = [{"text": t, "spans": []} for t in texts]
+        ds = Windows(recs, self.tok, with_labels=False)
+        logits = []
+        for item in ds.items:
+            ids = torch.tensor([item["input_ids"]], device=self.device)
+            mask = torch.tensor([item["attention_mask"]], device=self.device)
+            logits.append(self.model(input_ids=ids, attention_mask=mask).logits[0].float().cpu().numpy())
+        return [[{"start": s.start, "end": s.end, "label": s.label, "text": t[s.start:s.end]} for s in spans]
+                for t, spans in zip(texts, decode(recs, ds, logits))]
+
+
 class DevEval(TrainerCallback):
     """Score the dev split with the real span metrics after each epoch (for model selection)."""
 
