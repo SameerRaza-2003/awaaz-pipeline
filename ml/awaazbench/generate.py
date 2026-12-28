@@ -182,13 +182,21 @@ async def run(split: str, n: int, start: int, concurrency: int, attempts: int, m
     done = done_indices(out_path)
     todo = [i for i in range(start, start + n) if i not in done]
     print(f"{split}: {len(done)} already done, generating {len(todo)}")
+    # Limit records in flight, not just calls: each record makes several sequential calls, and a
+    # call-level limit alone lets every record's first call starve the follow-up calls.
     client = Client(concurrency=concurrency)
+    in_flight = asyncio.Semaphore(concurrency)
     rejects: list[dict] = []
     accepted = 0
     t0 = time.time()
+
+    async def one(i: int) -> Record | None:
+        async with in_flight:
+            return await make_one(client, sample(split, i), models[i % len(models)], attempts, rejects)
+
     try:
         with out_path.open("a", encoding="utf8") as out, rej_path.open("a", encoding="utf8") as rej:
-            tasks = [make_one(client, sample(split, i), models[i % len(models)], attempts, rejects) for i in todo]
+            tasks = [one(i) for i in todo]
             for fut in tqdm.as_completed(tasks, total=len(tasks)):
                 rec = await fut
                 if rec is not None:
