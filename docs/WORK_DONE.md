@@ -1,6 +1,6 @@
 # Strengthening the AI contribution: work done so far
 
-Status as of 29 December 2026. This answers review comment 10 (*"most of the AI work involves
+Status as of 29 December 2026 (updated while the training experiments run). This answers review comment 10 (*"most of the AI work involves
 integration of off the shelf models and tool calling … more technical depth and experimental analysis
 is required"*). It also prepares answers to comments 2, 12, 13, 14, 15, 16 and 17.
 
@@ -140,14 +140,48 @@ gates:
 The raw third-party data and anything derived from it are **not committed**. SafeCity asks users not
 to redistribute it. `ml/scripts/download_real_data.py` and `python -m awaazbench.real` rebuild it.
 
-### 2.6 Current size (generation was paused when the OpenRouter credit ran out, then resumed)
+### 2.6 Final size (after `finalize.py`)
 
-| Split | Records |
+| Split | Synthetic | SafeCity-seeded | Total | Identifier spans |
+|---|---|---|---|---|
+| train | 6,973 | 1,962 | **8,935** | 48,341 |
+| dev | 498 | 259 | **757** | 4,034 |
+| test | 837 | 438 | **1,275** | 5,738 |
+| adversarial | 277 | – | **277** | 1,518 |
+| duplicate pairs (train / dev / test) | 1,488 / 299 / 500 base reports, each with a same-event account and a near-miss | | | |
+
+Language mix of the test split:
+
+| | English | Roman Urdu | Urdu script | Mixed |
+|---|---|---|---|---|
+| synthetic test | 242 | 348 | 176 | 71 |
+| seeded test | 177 | 162 | 76 | 23 |
+
+The near-duplicate filter (cosine ≥ 0.90) removed 13–19% of each eval split:
+
+| dev | seeded dev | test | seeded test | adversarial |
+|---|---|---|---|---|
+| 54 | 20 | 122 | 36 | 65 |
+
+The filter is strict. Multilingual MiniLM also gives high similarity to reports that only share a topic
+(two different "rickshaw driver in Lahore" stories), so the eval splits lean towards the harder cases.
+
+Acceptance per attempt through the quality gates, over the whole run:
+
+| Generator | Acceptance |
 |---|---|
-| synthetic train | 6,973 |
-| SafeCity-seeded train | 1,962 |
-| synthetic dev / test / adversarial | being generated now (targets 600 / 1,000 / 400) |
-| seeded dev / test | being generated now (targets 300 / 500) |
+| deepseek | 81% |
+| gemini | 80% |
+| mistral | 44% |
+| claude | 37% |
+| llama | 32% (mostly rate limits) |
+
+Every rejection and its reason is in `stats.json`. The whole dataset cost about **$13** of OpenRouter
+credit to generate.
+
+**What is committed:** the synthetic splits, the duplicate pairs and `stats.json` are in git
+(`ml/data/awaazbench/`, 26 MB). The SafeCity-seeded files contain SafeCity text and are rebuilt
+locally instead.
 
 ---
 
@@ -175,15 +209,31 @@ to redistribute it. `ml/scripts/download_real_data.py` and `python -m awaazbench
   - the scanner given the survivor's own names: the *best case* for today's pipeline;
   - zero-shot hosted LLMs: deepseek-v4-flash (the production model) and gpt-4.1-mini (a family used
     nowhere in data generation, so the comparison is fair).
-- **Pilot result** (50 records, only a first sign, not a final result):
+- **Baseline results on the final test split** (1,275 records):
 
-  | Method | Identifiers leaked | Strict F1 |
+  | Method | Strict F1 | Privacy recall | Leak rate | Docs fully protected | Time per doc | Cost |
+  |---|---|---|---|---|---|---|
+  | Production regex scanner | 0.241 | 0.149 | **85.1%** | 2.5% | 0.5 ms | free |
+  | Regex + the survivor's own names (best case today) | 0.372 | 0.673 | **32.7%** | 20.6% | 1.2 ms | free |
+  | deepseek-v4-flash zero-shot (production model) | 0.860 | 0.885 | 11.5% | 61.6% | ~37 ms of API time\* | $0.06 |
+  | gpt-4.1-mini zero-shot | 0.818 | 0.881 | 11.8% | – | ~62 ms of API time\* | $0.34 |
+
+  \*Wall-clock time divided by documents with 32 requests in parallel. A single request takes seconds.
+
+  On the adversarial split the hosted LLMs reach 0.891 privacy recall. The regex scanner stays at 0.147.
+
+  The **hosted LLM is a strong baseline**. The tagger's goal is to match or beat it while running
+  locally in milliseconds, with no case text leaving the machine.
+
+- **First tagger run so far** (xlm-roberta-base, dev split):
+
+  | Epoch | Dev privacy recall | Dev strict F1 |
   |---|---|---|
-  | regex scanner alone | 82% | 0.28 |
-  | regex + known names | 30% | 0.46 |
+  | 1 | 0.879 | 0.794 |
+  | 2 | 0.908 | 0.797 |
+  | 3 | 0.912 | 0.816 |
 
-  Even when it knows the names, today's scanner misses indirect identifiers and dates. That gap is
-  what the tagger is meant to close.
+  These are dev numbers. The test numbers come at the end of the run.
 
 ### 3.2 Local rewriter (`ml/awaazbench/rewriter.py`)
 
@@ -247,6 +297,158 @@ to redistribute it. `ml/scripts/download_real_data.py` and `python -m awaazbench
   F1 at a threshold tuned on dev, and **the false-link rate on near misses**. The production threshold
   of 0.84 is also reported.
 - **First number (pilot, hash fallback):** nDCG@5 0.31.
+
+---
+
+## 3b. How the training works
+
+Every model is trained on the RTX 5070 Ti (16 GB) from the `ml/` folder. All four follow one recipe:
+
+1. Start from a pre-trained open model.
+2. Fine-tune it on the AwaazBench training data.
+3. Use **dev** to choose the best epoch or threshold.
+4. Score the frozen **test** split once, at the end.
+
+### Identifier tagger (`xlm-roberta-base`, the main run)
+
+**The task.** For each subword, predict whether it starts an identifier, is inside one, or is outside
+any. This is BIO tagging. With 12 labels that gives 25 classes: `O`, `B-PERSON`, `I-PERSON`,
+`B-PHONE`, and so on.
+
+**Step 1: character spans to token labels.** The dataset stores exact character offsets, e.g.
+"Imran Sheikh" at characters 23–35. The XLM-R tokenizer splits text into subwords and reports each
+subword's character range.
+
+- A subword that overlaps the start of a span gets `B-`; the rest of the span gets `I-`.
+- Everything else gets `O`.
+- Special tokens get `-100`, which the loss ignores.
+
+```
+text:    mera boss  Imran   Sheikh  ne   0300-1234567  se call ki
+tokens:  ▁mera ▁boss ▁Imran ▁She ikh ▁ne ▁0300 -12 34567 ▁se ...
+labels:  O     O     B-PER  I-PER I-PER O  B-PHONE I-PH I-PH  O
+```
+
+**Step 2: training data** (24,574 examples).
+
+- **8,935 AwaazBench reports**: 6,973 fully synthetic and 1,962 real SafeCity stories with inserted
+  identifiers.
+- **15,639 real Urdu news sentences** (IJCNLP-08, UNER, MK-PUCIT). They teach the model to recognise
+  Urdu-script names.
+  - Those corpora tag cities as LOCATION, which our scheme does not, so the loss **ignores** their
+    location tokens (label `-100`). Only their PERSON and ORG labels are learnt. This is partial-label
+    training.
+  - The Jahangir corpus is held out completely, as a real Urdu test.
+
+**Step 3: long texts.** XLM-R reads at most 512 tokens at a time. Longer reports are cut into
+overlapping 512-token windows that share 128 tokens. When predictions are merged back into one
+document, the first window wins in the overlap.
+
+**Step 4: the model.** `xlm-roberta-base` has 270M parameters and was pre-trained on 100 languages,
+including Urdu. A linear layer on top maps each token's vector to scores for the 25 labels. **All**
+weights are fine-tuned, not only the new layer.
+
+**Step 5: settings.**
+
+| Setting | Value |
+|---|---|
+| Loss | cross-entropy per token |
+| Optimiser | AdamW: learning rate 3e-5 (base) / 1.5e-5 (large), weight decay 0.01 |
+| Schedule | linear warm-up over the first 10% of steps, then linear decay |
+| Batch | 16 windows |
+| Epochs | 5 (about 7,690 steps) |
+| Precision | bf16 |
+| Speed | about 13–14 steps/s, about 9 minutes of pure training |
+| Total run time | about 20 minutes, most of the extra being tokenisation of the 24.5k examples |
+| Seed | 42; the main configuration is repeated with seeds 1 and 2 to measure variance |
+
+**Step 6: choosing the checkpoint on dev.** After every epoch a callback:
+
+1. runs the model on the 757 **dev** records;
+2. merges token predictions back into character spans;
+3. scores them with the same metrics used for test.
+
+Dev is the only data used for choices.
+
+**Step 7: the final test, done once.** After training, the model is scored on:
+
+- the test split (837 synthetic + 438 seeded);
+- the adversarial split (277);
+- the held-out real Urdu news (Jahangir, PERSON and ORG only);
+- GPU time per document.
+
+Results are also broken down by language and by source.
+
+**Step 8: the other tagger runs.** Each is the same script with one setting changed:
+
+- other base models: XLM-R large, mDeBERTa-v3, MuRIL, mBERT;
+- two more seeds;
+- training-source ablations: synthetic only, without Urdu NER, without synthetic;
+- learning curve: 500, 1k, 2.5k and 5k training records;
+- cross-lingual: train on English only and test on Roman Urdu and Urdu; train without Urdu script.
+
+### Report classifier
+
+- **Model.** One XLM-R encoder. Its token vectors are **averaged** into one vector for the report.
+  Two heads sit on top: harassment type (7 classes) and urgency (3).
+- **Loss.** The sum of the two heads' cross-entropy losses.
+  - A head's loss is skipped (`-100`) when the record has no label for it. Real SafeCity stories have
+    no urgency label, and seeded stories only have an assumed one, so neither trains the urgency head.
+  - **Class weights** (the inverse square root of class frequency) stop SafeCity's many street and
+    transport stories from dominating.
+- **Settings.** 4 epochs, learning rate 3e-5, batch 16, gradient clipping at 1.0. The epoch with the
+  best mean dev macro-F1 is kept.
+- **Comparisons.** TF-IDF on character 2–5-grams with logistic regression, single-task models, a model
+  trained without the real data, and a model trained on real data only.
+
+### Matching and duplicate detection
+
+- **Bi-encoder** (`multilingual-e5-base`, and MiniLM).
+  - Each training example is a case summary, a community it should match (relevance 2), and a
+    community it should not (relevance 0).
+  - The loss is **MultipleNegativesRankingLoss**. It pulls the summary towards the right community and
+    pushes it away from the wrong one and from every other community in the batch.
+  - 2 epochs, learning rate 2e-5, batch 32.
+- **Duplicates.** The same method. The anchor is a report summary, the positive is the same incident
+  told by someone else, and the hard negative is the near-miss incident.
+- **Cross-encoder reranker.** Reads the summary and a community description together. It is trained to
+  predict relevance ÷ 2 (0, 0.5 or 1) with binary cross-entropy, and it rescores the bi-encoder's
+  top 10.
+- **Thresholds.** Always tuned on dev, then applied unchanged to test.
+
+### Rewriter
+
+- **Model.** Qwen3-4B-Instruct. Its own weights stay **frozen**. **LoRA** adds small trainable
+  matrices (rank 16, alpha 32, dropout 0.05) to every attention and MLP projection, about 0.8% of the
+  parameters.
+- **Data.** Chat-formatted pairs: the prompt is the production privacy instructions plus the report,
+  and the target is the gold summary.
+- **Loss.** It covers only the summary tokens (`completion_only_loss`), so the model learns to write
+  summaries, not to copy prompts.
+- **Settings.**
+
+  | Setting | Value |
+  |---|---|
+  | Data | 3,000 examples, 1 epoch |
+  | Learning rate | 2e-4, cosine schedule |
+  | Batch | 4 with gradient accumulation to an effective 16 |
+  | Precision | bf16, with gradient checkpointing |
+  | Max length | 1,024 tokens |
+
+  The run is limited to 3,000 examples because this GPU trains a 4B model at about 400 tokens/s. The
+  full 10k set for 2 epochs would take about 10 hours; 3k for 1 epoch takes about 1.5 hours, which is
+  enough to show what fine-tuning does.
+- **Evaluation.** Greedy decoding (no sampling), so the results can be repeated. It measures the
+  identifier leak rate, ROUGE-L, BERTScore and speed against the hosted models.
+
+### Why it is set up this way
+
+- **Test is touched once.** This answers comment 13: dev picks the epoch, thresholds and model.
+- **Every comparison is like for like.** This answers comment 14: the same split, metrics and seeds,
+  with speed and cost recorded.
+- **Every ablation changes one thing.** This answers comment 15: one flag on the same script.
+
+All the runs are listed in `ml/scripts/run_experiments.sh`.
 
 ---
 
@@ -333,27 +535,77 @@ docs/WORK_DONE.md             this file
   harasser's workplace.
 - **The Hugging Face download stalled** on the Xet transfer backend; plain HTTP works.
 - **OpenRouter credit ran out** at about $10 used (the key's $50 limit is a cap, not a balance).
-  Failed calls are not charged, and credit errors were removed from the rejection statistics.
+  Failed calls are not charged, and credit errors were removed from the rejection statistics. After
+  $10 more credit, the eval splits were generated first and training data was not topped up.
+- **transformers 5 crashed on Windows.** It loads "hub kernels" by default, and they need Triton,
+  which has no Windows build. `USE_HUB_KERNELS=0` is now set in `awaazbench/__init__.py`.
+- **4-bit QLoRA was not faster.** The rewriter's slowness was not memory spill, so the training set
+  was sized to the GPU instead (3k examples, 1 epoch).
+- **One backend test is timing-sensitive.** `test_filing_does_not_wait_for_the_model` polls for 4 s and
+  can time out when the machine is busy. It fails then, but passes on its own.
 
 ---
 
-## 7. What is next
+## 7. The pipeline: what is done and what remains
 
-1. Finish dev / test / adversarial / seeded generation (running now), then the duplicate pairs.
-2. `python -m awaazbench.finalize`: dedupe, near-duplicate removal, `stats.json` for the dataset card.
-3. Run `scripts/run_experiments.sh`. About 4–6 GPU hours: around 15 tagger runs, 9 classifier runs,
-   matching, duplicates and the rewriter.
-4. Write the results report: tables and plots for every metric above, including failure cases from the
-   adversarial split (comment 17).
-5. Start the ML server with the best models, set the flags, and run the product end to end.
-6. Then move on to the other review comments. Several now have material ready:
-   - 2: what is shared with external LLMs;
-   - 12: dataset size and Urdu coverage;
-   - 13: independent test set;
-   - 14: model comparison;
-   - 15: ablations;
-   - 16: latency;
-   - 17: robustness.
+The full pipeline, start to finish:
+
+```
+ real data download ──► convert ──┐
+                                  ├──► AwaazBench ──► finalize ──► baselines ──► train + ablations ──► report ──► serve ──► product flags ──► end-to-end check
+ synthetic generation ────────────┤     (dedupe, near-dup removal, stats)
+ SafeCity-seeded generation ──────┤
+ duplicate-pair generation ───────┘
+```
+
+| # | Stage | Command | Status |
+|---|---|---|---|
+| 1 | ML environment (CUDA PyTorch, GPU check) | `uv sync`, `scripts/gpu_check.py` | ✅ done |
+| 2 | Download real datasets | `scripts/download_real_data.py` | ✅ done |
+| 3 | Convert SafeCity + Urdu NER | `python -m awaazbench.real` | ✅ done |
+| 4 | Synthetic generation (train / dev / test / adversarial) | `python -m awaazbench.generate` | ✅ done (train stopped at 6,973 of 8,000 when credit ran low; enough) |
+| 5 | SafeCity-seeded generation | `generate --source safecity` | ✅ done |
+| 6 | Duplicate pairs | `python -m awaazbench.dupes` | ✅ done |
+| 7 | Finalise: dedupe, near-duplicate removal, stats | `python -m awaazbench.finalize` | ✅ done |
+| 8 | Baselines: regex, regex + known names, 2 hosted LLMs | `run_experiments.sh baselines` | ✅ done (see 3.1) |
+| 9 | Tagger: 5 models, 3 seeds, source ablations, learning curve, cross-lingual | `run_experiments.sh tagger` | ⏳ **running** (run 1 of 16, epoch 4 of 5) |
+| 10 | Classifier: TF-IDF, multi-task, seeds, single-task, data ablations, mDeBERTa | `run_experiments.sh classifier` | ⏳ queued |
+| 11 | Matching: hash, BM25, 3 zero-shot encoders, 2 fine-tuned encoders, 2 rerankers | `run_experiments.sh matching` | ⏳ queued |
+| 12 | Duplicates: hash, 3 zero-shot encoders, fine-tuned e5 | `run_experiments.sh dupes` | ⏳ queued |
+| 13 | Rewriter: 2 hosted models, Qwen3-4B zero-shot, LoRA training + evaluation | `run_experiments.sh rewriter` | ⏳ queued (last; about 3 h including generation for evaluation) |
+| 14 | Results report: tables, plots, failure cases | `python -m awaazbench.report` → `ml/results/REPORT.md` | ⬜ to do after 9–13 (the generator is written and tested) |
+| 15 | Update this document with the final numbers | – | ⬜ to do |
+| 16 | Point the ML server at the best models (`ml/serve.json`) | `uvicorn awaazbench.serve:app --port 8100` | ⬜ to do |
+| 17 | Turn the flags on in `.env` and run a real report end to end through the app | – | ⬜ to do |
+| 18 | Thesis material: dataset card, methodology figures, results chapter | – | ⬜ to do |
+| 19 | Push the branch, open a PR, merge | – | ⬜ to do (on request) |
+
+Steps 9–13 run in one background job. GPU time is about 7–8 hours: 16 tagger runs (about 20 minutes
+each, XLM-R large longer), 9 classifier runs, the matching and duplicate runs, then the rewriter.
+
+**Still optional, if time allows:**
+
+- an 8B QLoRA rewriter;
+- the tagger used to mask the input before the rewriter (a pipeline ablation);
+- an LLM-as-judge faithfulness check on a sample of summaries;
+- a human-written test set from classmates, added as one more split;
+- exporting the rewriter to GGUF for Ollama.
+
+### After this: the other review comments
+
+Several of them now have material ready from this work:
+
+- **2** (what is shared with external LLMs): `PII_BACKEND=tagger` and `DRAFTING_BACKEND=local` keep the
+  narrative on the machine.
+- **12** (dataset size and Urdu coverage): about 11k records and about 60k spans in three languages.
+- **13** (independent test): different generator families, disjoint pools, near-duplicate removal,
+  dev-only tuning.
+- **14** (model comparison): quality, variance, latency and cost on the same test set.
+- **15** (ablations): data sources, learning curve, single- vs multi-task, rerankers.
+- **16** (AI vs deterministic in time-critical paths): millisecond local models against
+  multi-second LLM calls.
+- **17** (robustness): the adversarial split, with prompt injection, obfuscated numbers and names that
+  are common words.
 
 ## 8. How to reproduce
 
