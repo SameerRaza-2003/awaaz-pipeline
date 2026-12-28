@@ -162,8 +162,10 @@ def prompt(sc: Scenario) -> str:
     return "\n".join(lines)
 
 
-async def make_one(client: Client, sc: Scenario, model: str, attempts: int, rejects: list) -> Record | None:
+async def make_one(client: Client, sc: Scenario, models: list[str], attempts: int, rejects: list) -> Record | None:
     for attempt in range(attempts):
+        # rotate generator models across attempts: a rate-limited or failing model does not block a record
+        model = models[(sc.index + attempt) % len(models)]
         reason = None
         try:
             system = SYSTEM_SEEDED if sc.seed_text else SYSTEM
@@ -251,7 +253,7 @@ async def run(split: str, n: int, start: int, concurrency: int, attempts: int, m
 
     async def one(i: int) -> Record | None:
         async with in_flight:
-            return await make_one(client, scenario(i), models[i % len(models)], attempts, rejects)
+            return await make_one(client, scenario(i), models, attempts, rejects)
 
     try:
         with out_path.open("a", encoding="utf8") as out, rej_path.open("a", encoding="utf8") as rej:

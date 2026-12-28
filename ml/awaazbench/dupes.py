@@ -48,10 +48,11 @@ def ok(part: dict) -> bool:
     return len(n.split()) >= 25 and len(s.split()) >= 30 and "[[" not in n + s
 
 
-async def make(client: Client, rec: dict, model: str, rng: random.Random) -> dict | None:
+async def make(client: Client, rec: dict, models: list[str], offset: int, rng: random.Random) -> dict | None:
     langs = list(LANG_TEXT)
     lang_same, lang_diff = rng.choice(langs), rng.choice(langs)
-    for _ in range(2):
+    for attempt in range(2):
+        model = models[(offset + attempt) % len(models)]
         try:
             out = await client.json(model, SYSTEM, prompt(rec, lang_same, lang_diff), temperature=0.9)
         except LLMError:
@@ -80,7 +81,7 @@ async def run(split: str, n: int, concurrency: int) -> None:
 
     async def one(i: int, r: dict):
         async with sem:
-            return await make(client, r, models[i % len(models)], random.Random(f"{split}-{r['id']}"))
+            return await make(client, r, models, i, random.Random(f"{split}-{r['id']}"))
 
     kept = 0
     try:

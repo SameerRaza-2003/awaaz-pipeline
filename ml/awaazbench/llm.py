@@ -88,6 +88,10 @@ class Client:
                         body.pop(dropped, None)
                         self.unsupported.setdefault(model, set()).add(dropped)
                         continue
+                    if resp.status_code == 429 and attempt >= 1:
+                        # provider rate limit: give up early so the caller can switch models
+                        self.usage.failures += 1
+                        raise LLMError(f"{model}: HTTP 429 (rate limited)")
                     if resp.status_code in (408, 429) or resp.status_code >= 500:
                         raise LLMError(f"HTTP {resp.status_code}")
                     if resp.status_code >= 400:
@@ -99,8 +103,9 @@ class Client:
                     self._account(model, data.get("usage") or {})
                     return parse_json(data["choices"][0]["message"]["content"] or "")
                 except LLMError as e:
-                    if "HTTP 4" in str(e) and "HTTP 408" not in str(e) and "HTTP 429" not in str(e):
-                        raise  # a client error will not succeed on retry
+                    if "rate limited" in str(e) or ("HTTP 4" in str(e) and "HTTP 408" not in str(e)
+                                                    and "HTTP 429" not in str(e)):
+                        raise  # a client error (or a persistent rate limit) will not succeed on retry
                     last = e
                     if attempt < retries:
                         await asyncio.sleep(min(30, 2**attempt) + random.random())
