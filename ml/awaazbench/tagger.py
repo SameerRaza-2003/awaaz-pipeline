@@ -103,7 +103,10 @@ def decode(recs: list[dict], ds: Windows, logits: list[np.ndarray]) -> list[list
     per_rec: list[dict[int, tuple[int, int, str]]] = [dict() for _ in recs]
     for (ri, offsets), lg in zip(ds.owners, logits):
         pred = lg.argmax(-1)
+        text = recs[ri]["text"]
         for (a, b), p in zip(offsets, pred[: len(offsets)]):
+            while a < b and text[a].isspace():  # some tokenizers (DeBERTa, BERT-style) include the leading space
+                a += 1
             if a == b or a in per_rec[ri]:
                 continue
             per_rec[ri][a] = (a, b, LABELS[int(p)])
@@ -157,10 +160,11 @@ def score(recs: list[dict], preds: list[list[S]], labels: tuple[str, ...] | None
 class Tagger:
     """Inference wrapper used by the ML server: texts -> character spans."""
 
-    def __init__(self, path: str | Path, device: str | None = None):
+    def __init__(self, path: str | Path, device: str | None = None, postprocess: bool = True):
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self.tok = AutoTokenizer.from_pretrained(str(path))
         self.model = AutoModelForTokenClassification.from_pretrained(str(path)).to(self.device).eval()
+        self.postprocess = postprocess  # word snapping + fragment/generic filtering (see postprocess.py)
 
     @torch.no_grad()
     def __call__(self, texts: list[str]) -> list[list[dict]]:
@@ -171,8 +175,12 @@ class Tagger:
             ids = torch.tensor([item["input_ids"]], device=self.device)
             mask = torch.tensor([item["attention_mask"]], device=self.device)
             logits.append(self.model(input_ids=ids, attention_mask=mask).logits[0].float().cpu().numpy())
+        decoded = decode(recs, ds, logits)
+        if self.postprocess:
+            from .postprocess import clean
+            decoded = [clean(t, spans) for t, spans in zip(texts, decoded)]
         return [[{"start": s.start, "end": s.end, "label": s.label, "text": t[s.start:s.end]} for s in spans]
-                for t, spans in zip(texts, decode(recs, ds, logits))]
+                for t, spans in zip(texts, decoded)]
 
 
 class DevEval(TrainerCallback):

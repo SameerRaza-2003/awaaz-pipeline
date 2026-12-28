@@ -1,0 +1,64 @@
+"""Span post-processing for the tagger's raw output (evaluated as its own ablation).
+
+Raw subword decoding produces three kinds of error that cost precision without protecting anyone:
+1. spans that start or end inside a word ("logistic|s company"): snap to whole words;
+2. fragments with no content ("s", "was", "-related"): drop;
+3. ORG / LOCATION / PERSON spans made only of generic words ("private steel company", "agency"): drop.
+   A named organisation always carries a distinctive token ("Kohsar Logistics"); a generalised one, as
+   the public summary is supposed to write, does not.
+"""
+
+import re
+
+from .metrics import S
+from .validate import GENERIC, HONORIFICS
+
+WORD = re.compile(r"[\w؀-ۿ@.'-]+")
+STOP = set("""a an the of and or to in on at for with by from is was were be been her his she he they it this that as are
+her their our my your its who which whom whose where when while than then also only very more most some any each other
+another such into onto over under about after before during near behind opposite specific particular certain several
+private public government local small large big new old main senior junior female male woman women man men girl boy
+""".split())
+NAMED = {"ORG", "LOCATION", "PERSON"}
+# kinds of organisation and place that are descriptions, not names
+KINDS = set("""agency estate real firm factory mill plant manufacturing organisation organization ngo department
+institute institution academy centre center clinic hospital pharmacy shop store mall plaza shopping market bazaar
+restaurant hotel hostel office bank branch school college university campus madrasa mosque station stop terminal
+park road street area colony society sector town city village neighbourhood neighborhood building apartment flat
+house home residence property company companies business enterprise industry industries services service
+corporation group team unit firm call textile textiles steel garments logistics software technology tech it
+marketing media news channel transport bus van rickshaw taxi ride-hailing app platform""".split())
+GEN = GENERIC | KINDS
+
+
+def _snap(text: str, s: S) -> S:
+    start, end = s.start, s.end
+    while start > 0 and re.match(r"[\w؀-ۿ]", text[start - 1]) and re.match(r"[\w؀-ۿ]", text[start]):
+        start -= 1
+    while end < len(text) and re.match(r"[\w؀-ۿ]", text[end]) and end > 0 and re.match(r"[\w؀-ۿ]", text[end - 1]):
+        end += 1
+    return S(start, end, s.label)
+
+
+def _tokens(t: str) -> list[str]:
+    return [w.lower().strip(".'-") for w in WORD.findall(t)]
+
+
+def clean(text: str, spans: list[S]) -> list[S]:
+    out: list[S] = []
+    for s in sorted(spans, key=lambda x: x.start):
+        s = _snap(text, s)
+        toks = [w for w in _tokens(text[s.start:s.end]) if w]
+        content = [w for w in toks if w not in STOP]
+        if not content or len(text[s.start:s.end].strip()) < 2:
+            continue  # fragment
+        if s.label in NAMED and not re.search(r"[؀-ۿ]", text[s.start:s.end]):
+            if all(w in GEN or w in STOP or w in HONORIFICS for w in toks):
+                continue  # generic description, not a name
+        if out and out[-1].label == s.label and s.start <= out[-1].end + 1:
+            out[-1] = S(out[-1].start, max(out[-1].end, s.end), s.label)  # merge touching pieces
+        elif out and s.start < out[-1].end:
+            continue  # overlap after snapping: keep the first
+        else:
+            out.append(s)
+    return out
