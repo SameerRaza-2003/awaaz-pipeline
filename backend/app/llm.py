@@ -25,23 +25,44 @@ def set_model_override(fn: Callable[[str], BaseChatModel] | None) -> None:
     _model_override = fn
 
 
+LOCAL_PREFIX = "local:"
+
+
 def model_name_for(agent: str) -> str:
     s = get_settings()
+    listed = {a.strip() for a in s.local_llm_agents.split(",") if a.strip()}
+    if "*" in listed or agent in listed:
+        return LOCAL_PREFIX + s.local_llm_model
     return s.drafting_model if agent == "drafting_agent" else s.model_default
+
+
+def is_local(model: str) -> bool:
+    return model.startswith(LOCAL_PREFIX)
 
 
 def get_chat_model(agent: str) -> BaseChatModel:
     if _model_override is not None:
         return _model_override(agent)
     s = get_settings()
-    if not s.openrouter_api_key:
-        raise LLMNotConfigured("OPENROUTER_API_KEY is not set")
+    model = model_name_for(agent)
     from langchain_openai import ChatOpenAI
 
+    if is_local(model):
+        # Runs on this machine: nothing in the prompt leaves it. Ollama ignores the key but the client needs one.
+        return ChatOpenAI(
+            base_url=s.local_llm_base_url,
+            api_key="local",
+            model=model.removeprefix(LOCAL_PREFIX),
+            temperature=0.2,
+            timeout=s.agent_timeout_s,
+            max_retries=0,
+        )
+    if not s.openrouter_api_key:
+        raise LLMNotConfigured("OPENROUTER_API_KEY is not set")
     return ChatOpenAI(
         base_url=s.openrouter_base_url,
         api_key=s.openrouter_api_key,
-        model=model_name_for(agent),
+        model=model,
         temperature=0.2,
         timeout=s.agent_timeout_s,
         max_retries=0,  # AgentRunner owns retries

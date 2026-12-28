@@ -134,6 +134,17 @@ async def test_classifier_fills_unknown_type_only(monkeypatch, server):
     assert known["harassment_type"] == "online"  # the intake's own answer is never overwritten
 
 
+def test_local_llm_routing_needs_no_hosted_key(monkeypatch):
+    from app import llm
+    use(monkeypatch, LOCAL_LLM_AGENTS="intake_agent,drafting_agent", LOCAL_LLM_MODEL="qwen3:14b")
+    m = llm.get_chat_model("intake_agent")  # OPENROUTER_API_KEY is empty in tests
+    assert m.model_name == "qwen3:14b" and "11434" in str(m.openai_api_base)
+    with pytest.raises(llm.LLMNotConfigured):
+        llm.get_chat_model("matching_agent")  # not listed: still hosted, and no key is set
+    use(monkeypatch, LOCAL_LLM_AGENTS="", MODEL_DEFAULT="local:qwen3:14b")
+    assert llm.get_chat_model("alert_agent").model_name == "qwen3:14b"
+
+
 async def test_local_drafts_use_the_rewriter_and_the_record(monkeypatch, server):
     from app.workflows import report
     rec = {"complainant_name": "Ayesha", "incident_summary": "Imran harassed me at Zarnab Textiles", "city_area": "Lahore"}

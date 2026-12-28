@@ -39,6 +39,12 @@ class Settings(BaseSettings):
     match_top_k: int = 5
     privacy_llm_review: bool = True  # LLM identifier extraction + second-read review on top of the scanner
 
+    # Local LLM for the agents (Ollama's OpenAI-compatible API). A model id "local:<name>" in MODEL_DEFAULT /
+    # MODEL_DRAFTING goes to this server; LOCAL_LLM_AGENTS routes only the listed agents ("*" = all).
+    local_llm_base_url: str = "http://127.0.0.1:11434/v1"
+    local_llm_model: str = "hf.co/Qwen/Qwen3-14B-GGUF:Q5_K_M"
+    local_llm_agents: str = ""  # e.g. "intake_agent,drafting_agent,privacy_guard" keeps the survivor's words local
+
     # Local ML server (ml/awaazbench/serve.py). Empty URL = every model below is off.
     ml_server_url: str = ""
     ml_timeout_s: float = 20.0
