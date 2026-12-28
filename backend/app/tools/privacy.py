@@ -16,6 +16,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app import ml_client
 from app.agents.runner import DATA_GUARD, wrap_data
 from app.config import get_settings
 from app.events import bus
@@ -75,8 +76,39 @@ async def _emit(session_id: str, kind: str, run_id: str, data: dict[str, Any]) -
     await bus.publish(session_id, kind, agent=AGENT, node=NODE, run_id=run_id, data=data)
 
 
+def tagger_on() -> bool:
+    return get_settings().pii_backend in ("tagger", "hybrid")
+
+
+async def local_identifiers(session_id: str, record: dict[str, Any], transcript_text: str) -> list[dict[str, str]]:
+    """Identifiers found by the local tagger; nothing leaves this machine. [] if the ML server is unavailable."""
+    run_id = f"r_{uuid.uuid4().hex[:10]}"
+    t0 = time.perf_counter()
+    await _emit(session_id, "tool.start", run_id, {"tool": "local_tagger", "args": {"fields": sorted(record)}})
+    texts = [str(v) for v in record.values() if isinstance(v, str) and v.strip()] + [transcript_text]
+    found = await ml_client.identifiers(texts)
+    allowed = " ".join(str(record.get(k) or "") for k in ("city_area", "country")).lower()
+    items = [i for i in found or [] if not (i["value"].lower() in allowed and i["kind"] != "contact")]
+    await _emit(session_id, "tool.end", run_id, {"tool": "local_tagger",
+                                                  "result": {"count": len(items), "available": found is not None},
+                                                  "duration_ms": int((time.perf_counter() - t0) * 1000)})
+    return items
+
+
 async def extract_identifiers(session_id: str, record: dict[str, Any], transcript_text: str = "") -> list[dict[str, str]]:
-    """Best effort: on failure the scanner still has the slot entities and its pattern rules."""
+    """Best effort: on failure the scanner still has the slot entities and its pattern rules.
+
+    PII_BACKEND=tagger uses only the local tagger (the case is not sent to the hosted model for this step),
+    hybrid uses both, regex keeps the hosted extraction alone.
+    """
+    local = await local_identifiers(session_id, record, transcript_text) if tagger_on() else []
+    if get_settings().pii_backend == "tagger":
+        return local
+    hosted = await _hosted_identifiers(session_id, record, transcript_text)
+    return local + [i for i in hosted if i not in local]
+
+
+async def _hosted_identifiers(session_id: str, record: dict[str, Any], transcript_text: str = "") -> list[dict[str, str]]:
     if not enabled():
         return []
     run_id = f"r_{uuid.uuid4().hex[:10]}"
@@ -118,12 +150,32 @@ async def review_public_text(session_id: str, text: str) -> dict[str, Any]:
     return out
 
 
+async def tagger_findings(text: str) -> list[dict[str, Any]] | None:
+    """Identifiers the local tagger still finds in a public text (dates are allowed in public text)."""
+    spans = await ml_client.tag([text])
+    if spans is None:
+        return None
+    return [{"type": "local_tagger", "label": s["label"], "match": s["text"], "start": s["start"], "end": s["end"]}
+            for s in spans[0] if s["label"] != "DATE"]
+
+
 async def full_check(session_id: str, text: str, entities: list[Any]) -> ScanResult:
-    """Scanner first (cheap, deterministic); the LLM review only runs on text the scanner already passed."""
+    """Scanner first (cheap, deterministic), then the local tagger if enabled, then the LLM review.
+
+    Each layer can only make the check stricter. With PII_BACKEND=tagger and the LLM review off, the
+    whole check runs on this machine; if the tagger is enabled but unavailable, the text is not
+    confirmed clean (fail closed), the same rule as the LLM review.
+    """
     ents = [Entity(**e) if isinstance(e, dict) else e for e in entities]
     res = scan(text, ents)
     if not res.clean:
         return res
+    if tagger_on():
+        found = await tagger_findings(text)
+        if found is None:
+            return ScanResult(clean=False, findings=[{"type": "local_tagger", "match": "local tagger unavailable"}])
+        if found:
+            return ScanResult(clean=False, findings=found)
     review = await review_public_text(session_id, text)
     if review["clean"]:
         return res

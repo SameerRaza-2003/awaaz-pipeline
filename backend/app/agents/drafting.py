@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from app.agents.runner import AgentSpec, RunContext, make_tool
 from app.agents.schemas import DraftingDone
 from app.tools.pii import Entity, scan
-from app.tools.privacy import review_public_text
+from app.tools.privacy import review_public_text, tagger_findings, tagger_on
 
 MAX_ATTEMPTS = 3
 MIN_TEXT = 40
@@ -86,6 +86,18 @@ async def _save_drafts(ctx: RunContext, police_text: str, public_text: str) -> d
             "findings": res.findings,
             "attempts_left": MAX_ATTEMPTS - ctx.state["save_attempts"],
         }
+    if tagger_on():
+        # Local tagger: fails closed like the review, and its findings go back to the agent to rewrite.
+        found = await tagger_findings(public_text)
+        if found is None or found:
+            ctx.state["drafts"]["public_clean"] = False
+            ctx.state["drafts"]["pii_findings"] = found or [{"type": "local_tagger", "match": "local tagger unavailable"}]
+            return {
+                "saved": False,
+                "error": "the local privacy tagger found identifying details; remove or generalise them",
+                "identifying_details": [f["match"] for f in found] if found else ["local tagger unavailable"],
+                "attempts_left": MAX_ATTEMPTS - ctx.state["save_attempts"],
+            }
     # Second, independent read by the privacy reviewer: it can only make the check stricter.
     review = await review_public_text(ctx.session_id, public_text)
     if not review["clean"]:
