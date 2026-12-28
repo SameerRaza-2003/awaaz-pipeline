@@ -15,3 +15,8 @@ data/pilot*/
 # converted third-party data inherits the source terms; rebuild with: python -m awaazbench.real
 data/awaazbench/real/
 results/*/smoke*.json
+
+# seeded records contain SafeCity text (rebuild with generate --source safecity); raw rejection logs are local
+data/awaazbench/seeded_*
+data/awaazbench/*.rejects.jsonl
+data/*.log
