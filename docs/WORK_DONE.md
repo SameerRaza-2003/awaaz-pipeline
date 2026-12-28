@@ -225,15 +225,25 @@ locally instead.
   The **hosted LLM is a strong baseline**. The tagger's goal is to match or beat it while running
   locally in milliseconds, with no case text leaving the machine.
 
-- **First tagger run so far** (xlm-roberta-base, dev split):
+- **First tagger result** (xlm-roberta-base, all sources, 5 epochs):
 
   | Epoch | Dev privacy recall | Dev strict F1 |
   |---|---|---|
   | 1 | 0.879 | 0.794 |
   | 2 | 0.908 | 0.797 |
   | 3 | 0.912 | 0.816 |
+  | 4 | 0.919 | 0.803 |
+  | 5 | 0.912 | 0.808 |
 
-  These are dev numbers. The test numbers come at the end of the run.
+  | Test set | Strict F1 | Privacy recall | Leak rate |
+  |---|---|---|---|
+  | **Test** | 0.812 | **0.920** | **8.0%** (deepseek zero-shot: 11.5%) |
+  | Adversarial | 0.783 | 0.908 | 9.2% (deepseek: 0.891 recall) |
+  | Real Urdu news, held out (PERSON / ORG) | 0.509 | 0.664 | 33.6% |
+
+  The local tagger **leaks fewer identifiers than the hosted production model**, without the case
+  leaving the machine. Its strict F1 is lower because some of its boundaries are slightly off even
+  when the identifier is covered. Seeds, other models and ablations are still running.
 
 ### 3.2 Local rewriter (`ml/awaazbench/rewriter.py`)
 
@@ -362,13 +372,15 @@ weights are fine-tuned, not only the new layer.
 | Total run time | about 20 minutes, most of the extra being tokenisation of the 24.5k examples |
 | Seed | 42; the main configuration is repeated with seeds 1 and 2 to measure variance |
 
-**Step 6: choosing the checkpoint on dev.** After every epoch a callback:
+**Step 6: watching dev.** After every epoch a callback:
 
 1. runs the model on the 757 **dev** records;
 2. merges token predictions back into character spans;
 3. scores them with the same metrics used for test.
 
-Dev is the only data used for choices.
+The tagger keeps the **final** epoch: the number of epochs (5) is fixed in advance, and every tagger
+run uses the same rule. The dev curve is recorded to show training has converged, and it is the only
+data used to compare settings. Test is never used for any choice.
 
 **Step 7: the final test, done once.** After training, the model is scored on:
 
@@ -568,7 +580,7 @@ The full pipeline, start to finish:
 | 6 | Duplicate pairs | `python -m awaazbench.dupes` | ✅ done |
 | 7 | Finalise: dedupe, near-duplicate removal, stats | `python -m awaazbench.finalize` | ✅ done |
 | 8 | Baselines: regex, regex + known names, 2 hosted LLMs | `run_experiments.sh baselines` | ✅ done (see 3.1) |
-| 9 | Tagger: 5 models, 3 seeds, source ablations, learning curve, cross-lingual | `run_experiments.sh tagger` | ⏳ **running** (run 1 of 16, epoch 4 of 5) |
+| 9 | Tagger: 5 models, 3 seeds, source ablations, learning curve, cross-lingual | `run_experiments.sh tagger` | ⏳ **running** (run 1 of 16 done; run 2, xlmr-large, in progress) |
 | 10 | Classifier: TF-IDF, multi-task, seeds, single-task, data ablations, mDeBERTa | `run_experiments.sh classifier` | ⏳ queued |
 | 11 | Matching: hash, BM25, 3 zero-shot encoders, 2 fine-tuned encoders, 2 rerankers | `run_experiments.sh matching` | ⏳ queued |
 | 12 | Duplicates: hash, 3 zero-shot encoders, fine-tuned e5 | `run_experiments.sh dupes` | ⏳ queued |
