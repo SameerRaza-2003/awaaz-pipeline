@@ -65,6 +65,11 @@ def train(a) -> None:
     from trl import SFTConfig, SFTTrainer
 
     recs = records("train")
+    if a.clean_targets:
+        # only pairs whose gold summary the tagger does not flag (scripts/filter_rewriter_targets.py)
+        ids = set(json.loads((DATA / "rewriter_clean_ids.json").read_text())["ids"])
+        recs = [r for r in recs if r["id"] in ids]
+        print(f"clean targets: {len(recs)} training pairs after the tagger screen")
     if a.train_size:
         recs = random.Random(0).sample(recs, min(a.train_size, len(recs)))
     ds = Dataset.from_list([{"prompt": messages(r["text"]), "completion": [{"role": "assistant", "content": r["summary"]}]}
@@ -92,6 +97,7 @@ def train(a) -> None:
     trainer.model.save_pretrained(str(out / "adapter"))
     tok.save_pretrained(str(out / "adapter"))
     (out / "train_info.json").write_text(json.dumps({"base": a.base, "qlora": a.qlora, "rank": a.rank,
+                                                    "clean_targets": a.clean_targets,
                                                     "n_train": len(recs), "epochs": a.epochs,
                                                     "train_seconds": round(time.time() - t0),
                                                     "log": trainer.state.log_history}, indent=2))
@@ -237,6 +243,7 @@ def main() -> None:
     t.add_argument("--lr", type=float, default=2e-4)
     t.add_argument("--batch", type=int, default=4)
     t.add_argument("--train-size", type=int, default=0)
+    t.add_argument("--clean-targets", action="store_true", help="train only on summaries the tagger does not flag")
     e = sub.add_parser("eval")
     e.add_argument("--system", required=True, help="local:<run> | base:<hf model> | hosted:<openrouter model>")
     e.add_argument("--run", required=True)

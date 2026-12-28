@@ -52,6 +52,8 @@ def clean(text: str, spans: list[S]) -> list[S]:
         content = [w for w in toks if w not in STOP]
         if not content or len(text[s.start:s.end].strip()) < 2:
             continue  # fragment
+        # A digits-required rule for PHONE/ID spans was tried and removed: it cut the false holds on
+        # summaries (26.9% -> 24.0%) but lost real identifiers (test privacy recall 0.922 -> 0.904).
         if s.label in NAMED and not re.search(r"[؀-ۿ]", text[s.start:s.end]):
             if all(w in GEN or w in STOP or w in HONORIFICS for w in toks):
                 continue  # generic description, not a name

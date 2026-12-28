@@ -210,6 +210,7 @@ def main() -> None:
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--save", action="store_true", help="keep the trained weights in ml/models/")
+    p.add_argument("--fp32", action="store_true", help="full precision (DeBERTa-v3 diverges to NaN in bf16)")
     a = p.parse_args()
 
     random.seed(a.seed)
@@ -233,7 +234,7 @@ def main() -> None:
     args = TrainingArguments(
         output_dir=str(out_dir), num_train_epochs=a.epochs, learning_rate=a.lr,
         per_device_train_batch_size=a.batch, per_device_eval_batch_size=32, warmup_steps=0.1,  # ratio
-        weight_decay=0.01, bf16=torch.cuda.is_available(), save_strategy="epoch", save_total_limit=1,
+        weight_decay=0.01, bf16=torch.cuda.is_available() and not a.fp32, save_strategy="epoch", save_total_limit=1,
         logging_steps=100, report_to=[], seed=a.seed, dataloader_num_workers=0,
     )
     log: list[dict] = []
