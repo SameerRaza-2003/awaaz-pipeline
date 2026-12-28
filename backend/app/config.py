@@ -31,13 +31,26 @@ class Settings(BaseSettings):
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     model_default: str = "deepseek/deepseek-v4-flash"
     model_drafting: str = ""
-    embedding_provider: Literal["openrouter", "fastembed", "hash"] = "openrouter"
+    embedding_provider: Literal["local", "openrouter", "fastembed", "hash"] = "openrouter"
     embedding_model: str = "baai/bge-m3"
     match_threshold: float = 0.50
     match_margin: float = 0.05  # also keep only communities within this distance of the best score (0 = off)
     match_threshold_hash: float = 0.2  # the offline hashing embedder scores lower
     match_top_k: int = 5
     privacy_llm_review: bool = True  # LLM identifier extraction + second-read review on top of the scanner
+
+    # Local ML server (ml/awaazbench/serve.py). Empty URL = every model below is off.
+    ml_server_url: str = ""
+    ml_timeout_s: float = 20.0
+    # regex: scanner only | tagger: local tagger instead of the hosted extraction | hybrid: tagger + hosted extraction
+    pii_backend: Literal["regex", "tagger", "hybrid"] = "regex"
+    # hosted: Drafting Agent on the hosted model | local: police text from the record, public text from the local rewriter
+    drafting_backend: Literal["hosted", "local"] = "hosted"
+    classify_reports: bool = False  # fill harassment type / urgency with the local classifier when intake did not
+    match_threshold_local: float = 0.50  # tuned on the AwaazBench dev split for the fine-tuned encoder
+    matching_rerank: bool = False  # rerank the top communities with the local cross-encoder
+    match_threshold_rerank: float = 0.50
+    duplicate_threshold_local: float = 0.80
 
     call_provider: Literal["twilio", "macrodroid"] = "twilio"
     sms_provider: Literal["twilio", "macrodroid"] = "twilio"
