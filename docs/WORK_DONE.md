@@ -560,7 +560,7 @@ found something; each fix is measured.
   - duplicates 0.61;
   - classifier confidence **0.90**, chosen on *real* SafeCity dev stories
     (`scripts/calibrate_classifier.py`). Fill-in accuracy is 93.6% at 94% coverage on dev, and
-    **94.4% at 95.4% coverage on real test**, against 90.8% with no threshold. The model is
+    **94.5% at 95.4% coverage on real test**, against 92.3% with no threshold. The model is
     over-confident, so 0.5 filtered almost nothing.
 - **Bugs found by running the real server** (`HF_HUB_OFFLINE=1`, all six models):
   - **Lazy loading.** The first rewrite took 26 s, past the backend's 20 s timeout, so the first
