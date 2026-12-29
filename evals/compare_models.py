@@ -81,7 +81,8 @@ async def run_model(model: str, cases: dict, parts: tuple[str, ...] = ("tools", 
                     checks.update({f"{k}[{lang}]": v for k, v in (await E.eval_tool_calls(lang)).items()})
                     pipeline_costs.append(sum(r["cost"] for r in await agent_runs()) - before)
                 tool_repeats.append(checks)
-                print(f"   tools repeat {rep + 1}: {sum(checks.values())}/{len(checks)}", flush=True)
+                scored = [v for v in checks.values() if v is not None]
+                print(f"   tools repeat {rep + 1}: {sum(scored)}/{len(scored)} (not applicable: {len(checks) - len(scored)})", flush=True)
             pii = await E.eval_pii(cases["pii"]) if "pii" in parts else None
             intake = await E.eval_intake(cases["dialogues"]) if "intake" in parts else None
             runs = await agent_runs()
