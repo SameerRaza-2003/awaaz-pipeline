@@ -36,6 +36,17 @@ def _chars(text: str, spans) -> set[int]:
     return {i for s in spans for i in range(s.start, s.end) if not text[i].isspace()}
 
 
+def protected_flags(text: str, gold: list[S], pred: list[S]) -> list[bool]:
+    """Per gold identifier: is it protected (>= COVER of its characters covered by any prediction)? The same rule as
+    evaluate(), kept per identifier so paired significance tests can compare two systems on the same identifiers."""
+    covered = _chars(text, pred)
+    out = []
+    for g in gold:
+        need = _chars(text, [g])
+        out.append(not need or len(need & covered) / len(need) >= COVER)
+    return out
+
+
 def evaluate(items: list[tuple[str, list[S], list[S]]], labels: tuple[str, ...] | None = None) -> dict:
     """items: (text, gold spans, predicted spans). Returns strict and privacy metrics."""
     tp, fp, fn = Counter(), Counter(), Counter()
