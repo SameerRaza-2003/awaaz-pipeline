@@ -1,6 +1,7 @@
 "use client";
 
-import { AudioLines, LogOut, UserRound } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
+import { Mark } from "@/components/Mark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -30,9 +31,7 @@ function DownBanner() {
 function Wordmark({ sub }: { sub?: string }) {
   return (
     <Link href="/" className="mr-2 flex min-h-11 items-center gap-2 sm:mr-6" aria-label="Awaaz home">
-      <span className="grid h-8 w-8 place-items-center rounded-md bg-accent text-on-fill" aria-hidden>
-        <AudioLines size={18} strokeWidth={2} />
-      </span>
+      <Mark size={30} className="-mr-0.5 text-accent" />
       <span className="font-heading text-title font-semibold leading-none tracking-tight">Awaaz</span>
       {sub && <span className="ml-1 border-l border-line pl-3 text-small font-semibold text-ink-2">{sub}</span>}
     </Link>
