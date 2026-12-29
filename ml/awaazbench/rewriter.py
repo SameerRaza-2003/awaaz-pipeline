@@ -69,7 +69,10 @@ def train(a) -> None:
         # only pairs whose gold summary the tagger does not flag (scripts/filter_rewriter_targets.py)
         ids = set(json.loads((DATA / "rewriter_clean_ids.json").read_text())["ids"])
         recs = [r for r in recs if r["id"] in ids]
-        print(f"clean targets: {len(recs)} training pairs after the tagger screen")
+        fixed_path = DATA / "rewriter_targets.jsonl"  # targets with unsupported cities removed
+        fixed = {d["id"]: d["summary"] for d in map(json.loads, fixed_path.open(encoding="utf8"))} if fixed_path.exists() else {}
+        recs = [{**r, "summary": fixed.get(r["id"], r["summary"])} for r in recs]
+        print(f"clean targets: {len(recs)} training pairs after the screens, {sum(r['id'] in fixed for r in recs)} repaired")
     if a.train_size:
         recs = random.Random(0).sample(recs, min(a.train_size, len(recs)))
     ds = Dataset.from_list([{"prompt": messages(r["text"]), "completion": [{"role": "assistant", "content": r["summary"]}]}

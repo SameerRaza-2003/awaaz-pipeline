@@ -81,6 +81,27 @@ def ungrounded_cities(text: str, summary: str) -> list[str]:
             out.append(city)
     return out
 
+
+_REGION = r"(?:,?\s*(?:Pakistan|Punjab|Sindh|Balochistan|Khyber Pakhtunkhwa|KPK|KP))*"
+
+
+def strip_cities(summary: str, cities: list[str]) -> str | None:
+    """Remove unsupported city mentions from a summary ("in Lahore", "a Karachi-based firm", "a Lahore
+    university"). Returns None when a mention is left that the patterns cannot remove cleanly."""
+    s = summary
+    for c in cities:
+        # sentence-initial "In Lahore, a woman ..." -> "A woman ..."
+        s = re.sub(rf"(^|[.!?]\s+)(?:In|From|At)\s+{c}{_REGION},\s+(\w)", lambda m: m.group(1) + m.group(2).upper(), s)
+        s = re.sub(rf",?\s+(?:in|from|at|near|around|across|within|of)\s+(?:the\s+(?:city|outskirts|suburbs)\s+of\s+)?"
+                   rf"{c}{_REGION}\b", "", s)
+        s = re.sub(rf"\b{c}-based\s+", "", s)
+        s = re.sub(rf"\b{c}(?:'s)?\s+(?=[a-z])", "", s)
+        s = re.sub(rf"^{c}{_REGION},?\s+", "", s)
+    s = re.sub(r"\s{2,}", " ", s).replace(" ,", ",").replace(" .", ".")
+    if any(re.search(rf"\b{c}\b", s) for c in cities):
+        return None
+    return s
+
 # Labels whose value is a fixed string the generator handed over; the tag must contain it.
 EXACT = {"PHONE", "CNIC", "EMAIL", "HANDLE", "VEHICLE", "ID_NUMBER"}
 
