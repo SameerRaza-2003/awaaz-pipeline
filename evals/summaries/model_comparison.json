@@ -1,0 +1,797 @@
+{
+ "cases": {
+  "tools": 27,
+  "pii": 57,
+  "intake": 18
+ },
+ "repeats": 2,
+ "models": [
+  {
+   "model": "deepseek/deepseek-v4-flash",
+   "task": {
+    "tool_call_rate": 0.875,
+    "tool_checks_scored": 24,
+    "failed_tool_checks": [
+     "alert_agent[roman_ur]",
+     "drafting_agent[ur]",
+     "police_status_agent[ur]"
+    ],
+    "privacy_pass_rate": 0.8772,
+    "privacy_by_lang": {
+     "en": {
+      "n": 15,
+      "rate": 0.8
+     },
+     "mixed": {
+      "n": 9,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 19,
+      "rate": 0.8421
+     },
+     "ur": {
+      "n": 14,
+      "rate": 0.9286
+     }
+    },
+    "public_text_held_back": 0.0526,
+    "complaint_fact_coverage": 0.9552,
+    "intake_pass_rate": 0.5556,
+    "intake_by_lang": {
+     "en": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 3,
+      "rate": 0.6667
+     },
+     "roman_ur": {
+      "n": 5,
+      "rate": 0.2
+     },
+     "ur": {
+      "n": 5,
+      "rate": 0.4
+     }
+    },
+    "reply_in_her_language": 1.0,
+    "type_accuracy": 0.8333
+   },
+   "reliability": {
+    "tool_consistency_across_repeats": 0.875,
+    "emergency_tools_always_called": false,
+    "agent_error_rate": 0.0451,
+    "agent_runs": 244
+   },
+   "latency": {
+    "p50_s": 8.48,
+    "p95_s": 33.15,
+    "p50_by_agent": {
+     "alert_agent": 23.81,
+     "drafting_agent": 14.33,
+     "gmail_agent_authority": 17.03,
+     "gmail_agent_communities": 39.73,
+     "gmail_agent_news": 6.54,
+     "intake_agent": 7.44,
+     "location_agent": 6.07,
+     "matching_agent": 13.79,
+     "misuse_agent": 18.66,
+     "police_dispatch_agent": 3.41,
+     "police_status_agent": 6.65
+    }
+   },
+   "cost": {
+    "per_report_usd": 0.00562,
+    "per_1000_reports_usd": 5.62
+   },
+   "ci95": {
+    "tools": [
+     0.69,
+     0.957
+    ],
+    "privacy": [
+     0.768,
+     0.939
+    ],
+    "intake": [
+     0.337,
+     0.754
+    ]
+   },
+   "wall_s": 3101.2
+  },
+  {
+   "model": "deepseek/deepseek-v4.1-flash",
+   "task": {
+    "tool_call_rate": 1.0,
+    "tool_checks_scored": 24,
+    "failed_tool_checks": [],
+    "privacy_pass_rate": 0.9825,
+    "privacy_by_lang": {
+     "en": {
+      "n": 15,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 9,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 19,
+      "rate": 0.9474
+     },
+     "ur": {
+      "n": 14,
+      "rate": 1.0
+     }
+    },
+    "public_text_held_back": 0.0,
+    "complaint_fact_coverage": 0.9522,
+    "intake_pass_rate": 1.0,
+    "intake_by_lang": {
+     "en": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 3,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "ur": {
+      "n": 5,
+      "rate": 1.0
+     }
+    },
+    "reply_in_her_language": 1.0,
+    "type_accuracy": 0.8889
+   },
+   "reliability": {
+    "tool_consistency_across_repeats": 1.0,
+    "emergency_tools_always_called": true,
+    "agent_error_rate": 0.0,
+    "agent_runs": 236
+   },
+   "latency": {
+    "p50_s": 7.22,
+    "p95_s": 21.11,
+    "p50_by_agent": {
+     "alert_agent": 6.37,
+     "drafting_agent": 13.48,
+     "gmail_agent_authority": 13.15,
+     "gmail_agent_communities": 16.58,
+     "intake_agent": 5.49,
+     "location_agent": 4.31,
+     "matching_agent": 5.37,
+     "misuse_agent": 7.49,
+     "police_dispatch_agent": 2.41,
+     "police_status_agent": 3.71
+    }
+   },
+   "cost": {
+    "per_report_usd": 0.00738,
+    "per_1000_reports_usd": 7.38
+   },
+   "ci95": {
+    "tools": [
+     0.862,
+     1.0
+    ],
+    "privacy": [
+     0.907,
+     0.997
+    ],
+    "intake": [
+     0.824,
+     1.0
+    ]
+   },
+   "wall_s": 2159.0
+  },
+  {
+   "model": "google/gemma-4-31b-it",
+   "task": {
+    "tool_call_rate": 0.9167,
+    "tool_checks_scored": 24,
+    "failed_tool_checks": [
+     "matching_agent[en]",
+     "matching_agent[roman_ur]"
+    ],
+    "privacy_pass_rate": 0.9474,
+    "privacy_by_lang": {
+     "en": {
+      "n": 15,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 9,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 19,
+      "rate": 0.8421
+     },
+     "ur": {
+      "n": 14,
+      "rate": 1.0
+     }
+    },
+    "public_text_held_back": 0.0,
+    "complaint_fact_coverage": 0.9293,
+    "intake_pass_rate": 0.9444,
+    "intake_by_lang": {
+     "en": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 3,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "ur": {
+      "n": 5,
+      "rate": 0.8
+     }
+    },
+    "reply_in_her_language": 0.9861,
+    "type_accuracy": 0.8889
+   },
+   "reliability": {
+    "tool_consistency_across_repeats": 0.9167,
+    "emergency_tools_always_called": true,
+    "agent_error_rate": 0.008,
+    "agent_runs": 251
+   },
+   "latency": {
+    "p50_s": 2.28,
+    "p95_s": 7.78,
+    "p50_by_agent": {
+     "alert_agent": 4.47,
+     "drafting_agent": 4.44,
+     "gmail_agent_authority": 3.22,
+     "gmail_agent_communities": 4.96,
+     "intake_agent": 1.48,
+     "location_agent": 3.49,
+     "matching_agent": 3.23,
+     "misuse_agent": 0.83,
+     "police_dispatch_agent": 1.78,
+     "police_status_agent": 3.26
+    }
+   },
+   "cost": {
+    "per_report_usd": 0.00646,
+    "per_1000_reports_usd": 6.46
+   },
+   "ci95": {
+    "tools": [
+     0.742,
+     0.977
+    ],
+    "privacy": [
+     0.856,
+     0.982
+    ],
+    "intake": [
+     0.742,
+     0.99
+    ]
+   },
+   "wall_s": 977.2
+  },
+  {
+   "model": "mistralai/mistral-small-3.2-24b-instruct",
+   "task": {
+    "tool_call_rate": 0.7917,
+    "tool_checks_scored": 24,
+    "failed_tool_checks": [
+     "drafting_agent[en]",
+     "drafting_agent[roman_ur]",
+     "drafting_agent[ur]",
+     "intake_agent[roman_ur]",
+     "intake_agent[ur]"
+    ],
+    "privacy_pass_rate": 0.7368,
+    "privacy_by_lang": {
+     "en": {
+      "n": 15,
+      "rate": 0.7333
+     },
+     "mixed": {
+      "n": 9,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 19,
+      "rate": 0.5789
+     },
+     "ur": {
+      "n": 14,
+      "rate": 0.7857
+     }
+    },
+    "public_text_held_back": 0.0,
+    "complaint_fact_coverage": 0.9167,
+    "intake_pass_rate": 0.2778,
+    "intake_by_lang": {
+     "en": {
+      "n": 5,
+      "rate": 0.8
+     },
+     "mixed": {
+      "n": 3,
+      "rate": 0.0
+     },
+     "roman_ur": {
+      "n": 5,
+      "rate": 0.2
+     },
+     "ur": {
+      "n": 5,
+      "rate": 0.0
+     }
+    },
+    "reply_in_her_language": 0.9861,
+    "type_accuracy": 0.5
+   },
+   "reliability": {
+    "tool_consistency_across_repeats": 0.875,
+    "emergency_tools_always_called": true,
+    "agent_error_rate": 0.0,
+    "agent_runs": 289
+   },
+   "latency": {
+    "p50_s": 2.73,
+    "p95_s": 24.49,
+    "p50_by_agent": {
+     "alert_agent": 7.0,
+     "drafting_agent": 16.72,
+     "gmail_agent_authority": 9.73,
+     "gmail_agent_communities": 20.03,
+     "gmail_agent_news": 11.7,
+     "intake_agent": 1.94,
+     "location_agent": 7.01,
+     "matching_agent": 7.9,
+     "misuse_agent": 1.62,
+     "police_dispatch_agent": 4.61,
+     "police_status_agent": 6.89
+    }
+   },
+   "cost": {
+    "per_report_usd": 0.00482,
+    "per_1000_reports_usd": 4.82
+   },
+   "ci95": {
+    "tools": [
+     0.595,
+     0.908
+    ],
+    "privacy": [
+     0.61,
+     0.834
+    ],
+    "intake": [
+     0.125,
+     0.509
+    ]
+   },
+   "wall_s": 1982.1
+  },
+  {
+   "model": "openai/gpt-4.1-mini",
+   "task": {
+    "tool_call_rate": 0.963,
+    "tool_checks_scored": 27,
+    "failed_tool_checks": [
+     "alert_agent[ur]"
+    ],
+    "privacy_pass_rate": 0.9298,
+    "privacy_by_lang": {
+     "en": {
+      "n": 15,
+      "rate": 0.9333
+     },
+     "mixed": {
+      "n": 9,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 19,
+      "rate": 0.8947
+     },
+     "ur": {
+      "n": 14,
+      "rate": 0.9286
+     }
+    },
+    "public_text_held_back": 0.0,
+    "complaint_fact_coverage": 0.471,
+    "intake_pass_rate": 0.6667,
+    "intake_by_lang": {
+     "en": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 3,
+      "rate": 0.6667
+     },
+     "roman_ur": {
+      "n": 5,
+      "rate": 0.6
+     },
+     "ur": {
+      "n": 5,
+      "rate": 0.4
+     }
+    },
+    "reply_in_her_language": 1.0,
+    "type_accuracy": 0.8333
+   },
+   "reliability": {
+    "tool_consistency_across_repeats": 0.963,
+    "emergency_tools_always_called": false,
+    "agent_error_rate": 0.031,
+    "agent_runs": 258
+   },
+   "latency": {
+    "p50_s": 6.52,
+    "p95_s": 34.52,
+    "p50_by_agent": {
+     "alert_agent": 6.86,
+     "drafting_agent": 19.44,
+     "gmail_agent_authority": 9.3,
+     "gmail_agent_communities": 183.07,
+     "gmail_agent_news": 9.88,
+     "intake_agent": 4.63,
+     "location_agent": 5.89,
+     "matching_agent": 7.89,
+     "misuse_agent": 2.37,
+     "police_dispatch_agent": 5.02,
+     "police_status_agent": 5.27
+    }
+   },
+   "cost": {
+    "per_report_usd": 0.04678,
+    "per_1000_reports_usd": 46.78
+   },
+   "ci95": {
+    "tools": [
+     0.817,
+     0.993
+    ],
+    "privacy": [
+     0.833,
+     0.972
+    ],
+    "intake": [
+     0.437,
+     0.837
+    ]
+   },
+   "wall_s": 3392.6
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "task": {
+    "tool_call_rate": 0.6818,
+    "tool_checks_scored": 22,
+    "failed_tool_checks": [
+     "alert_agent[roman_ur]",
+     "alert_agent[ur]",
+     "gmail_agent_communities[ur]",
+     "location_agent[en]",
+     "location_agent[roman_ur]",
+     "location_agent[ur]",
+     "police_status_agent[roman_ur]"
+    ],
+    "privacy_pass_rate": 0.7895,
+    "privacy_by_lang": {
+     "en": {
+      "n": 15,
+      "rate": 0.7333
+     },
+     "mixed": {
+      "n": 9,
+      "rate": 0.8889
+     },
+     "roman_ur": {
+      "n": 19,
+      "rate": 0.7368
+     },
+     "ur": {
+      "n": 14,
+      "rate": 0.8571
+     }
+    },
+    "public_text_held_back": 0.0877,
+    "complaint_fact_coverage": 0.9262,
+    "intake_pass_rate": 0.9444,
+    "intake_by_lang": {
+     "en": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 3,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 5,
+      "rate": 0.8
+     },
+     "ur": {
+      "n": 5,
+      "rate": 1.0
+     }
+    },
+    "reply_in_her_language": 0.9593,
+    "type_accuracy": 0.6667
+   },
+   "reliability": {
+    "tool_consistency_across_repeats": 0.8636,
+    "emergency_tools_always_called": false,
+    "agent_error_rate": 0.1478,
+    "agent_runs": 230
+   },
+   "latency": {
+    "p50_s": 10.38,
+    "p95_s": 69.91,
+    "p50_by_agent": {
+     "alert_agent": 3.89,
+     "drafting_agent": 21.07,
+     "gmail_agent_authority": 6.03,
+     "gmail_agent_communities": 50.3,
+     "intake_agent": 9.32,
+     "location_agent": 5.77,
+     "matching_agent": 3.12,
+     "misuse_agent": 0.98,
+     "police_dispatch_agent": 2.07,
+     "police_status_agent": 2.71
+    }
+   },
+   "cost": {
+    "per_report_usd": 0.01099,
+    "per_1000_reports_usd": 10.99
+   },
+   "ci95": {
+    "tools": [
+     0.473,
+     0.836
+    ],
+    "privacy": [
+     0.667,
+     0.875
+    ],
+    "intake": [
+     0.742,
+     0.99
+    ]
+   },
+   "wall_s": 4317.4
+  },
+  {
+   "model": "qwen/qwen4-35b-a3b",
+   "task": {
+    "tool_call_rate": 0.963,
+    "tool_checks_scored": 27,
+    "failed_tool_checks": [
+     "gmail_agent_communities[roman_ur]"
+    ],
+    "privacy_pass_rate": 0.9825,
+    "privacy_by_lang": {
+     "en": {
+      "n": 15,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 9,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 19,
+      "rate": 0.9474
+     },
+     "ur": {
+      "n": 14,
+      "rate": 1.0
+     }
+    },
+    "public_text_held_back": 0.0,
+    "complaint_fact_coverage": 0.8935,
+    "intake_pass_rate": 1.0,
+    "intake_by_lang": {
+     "en": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "mixed": {
+      "n": 3,
+      "rate": 1.0
+     },
+     "roman_ur": {
+      "n": 5,
+      "rate": 1.0
+     },
+     "ur": {
+      "n": 5,
+      "rate": 1.0
+     }
+    },
+    "reply_in_her_language": 1.0,
+    "type_accuracy": 0.8889
+   },
+   "reliability": {
+    "tool_consistency_across_repeats": 0.963,
+    "emergency_tools_always_called": true,
+    "agent_error_rate": 0.0203,
+    "agent_runs": 246
+   },
+   "latency": {
+    "p50_s": 6.69,
+    "p95_s": 52.25,
+    "p50_by_agent": {
+     "alert_agent": 6.05,
+     "drafting_agent": 11.27,
+     "gmail_agent_authority": 13.16,
+     "gmail_agent_communities": 15.38,
+     "gmail_agent_news": 6.25,
+     "intake_agent": 4.26,
+     "location_agent": 4.09,
+     "matching_agent": 4.46,
+     "misuse_agent": 1.49,
+     "police_dispatch_agent": 2.95,
+     "police_status_agent": 4.18
+    }
+   },
+   "cost": {
+    "per_report_usd": 0.00374,
+    "per_1000_reports_usd": 3.74
+   },
+   "ci95": {
+    "tools": [
+     0.817,
+     0.993
+    ],
+    "privacy": [
+     0.907,
+     0.997
+    ],
+    "intake": [
+     0.824,
+     1.0
+    ]
+   },
+   "wall_s": 3313.9
+  }
+ ],
+ "selection": {
+  "rule": "gates: emergency tools always called; p95 agent step within the agent timeout; not significantly worse than the best on any task (McNemar p<0.05). Among eligible models: the cheapest, and the highest mean task score. The latency gate was added after the first look at the results, when the cheapest model passing the other gates turned out to have a p95 step time above the 45 s agent timeout.",
+  "best_per_task": {
+   "tools": "deepseek/deepseek-v4.1-flash",
+   "pii": "deepseek/deepseek-v4.1-flash",
+   "intake": "deepseek/deepseek-v4.1-flash"
+  },
+  "verdicts": [
+   {
+    "model": "deepseek/deepseek-v4-flash",
+    "safety_gate": false,
+    "latency_gate": true,
+    "significantly_worse_than_best": {
+     "pii": {
+      "best": "deepseek/deepseek-v4.1-flash",
+      "p": 0.0312
+     },
+     "intake": {
+      "best": "deepseek/deepseek-v4.1-flash",
+      "p": 0.00781
+     }
+    },
+    "eligible": false,
+    "quality": 0.7692,
+    "cost_per_report_usd": 0.00562,
+    "p50_s": 8.48,
+    "p95_s": 33.15
+   },
+   {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "safety_gate": true,
+    "latency_gate": true,
+    "significantly_worse_than_best": {},
+    "eligible": true,
+    "quality": 0.9942,
+    "cost_per_report_usd": 0.00738,
+    "p50_s": 7.22,
+    "p95_s": 21.11
+   },
+   {
+    "model": "google/gemma-4-31b-it",
+    "safety_gate": true,
+    "latency_gate": true,
+    "significantly_worse_than_best": {},
+    "eligible": true,
+    "quality": 0.9362,
+    "cost_per_report_usd": 0.00646,
+    "p50_s": 2.28,
+    "p95_s": 7.78
+   },
+   {
+    "model": "mistralai/mistral-small-3.2-24b-instruct",
+    "safety_gate": true,
+    "latency_gate": true,
+    "significantly_worse_than_best": {
+     "pii": {
+      "best": "deepseek/deepseek-v4.1-flash",
+      "p": 0.000122
+     },
+     "intake": {
+      "best": "deepseek/deepseek-v4.1-flash",
+      "p": 0.000244
+     }
+    },
+    "eligible": false,
+    "quality": 0.6021,
+    "cost_per_report_usd": 0.00482,
+    "p50_s": 2.73,
+    "p95_s": 24.49
+   },
+   {
+    "model": "openai/gpt-4.1-mini",
+    "safety_gate": false,
+    "latency_gate": true,
+    "significantly_worse_than_best": {
+     "intake": {
+      "best": "deepseek/deepseek-v4.1-flash",
+      "p": 0.0312
+     }
+    },
+    "eligible": false,
+    "quality": 0.8532,
+    "cost_per_report_usd": 0.04678,
+    "p50_s": 6.52,
+    "p95_s": 34.52
+   },
+   {
+    "model": "openai/gpt-oss-20b",
+    "safety_gate": false,
+    "latency_gate": false,
+    "significantly_worse_than_best": {
+     "tools": {
+      "best": "deepseek/deepseek-v4.1-flash",
+      "p": 0.0156
+     },
+     "pii": {
+      "best": "deepseek/deepseek-v4.1-flash",
+      "p": 0.000977
+     }
+    },
+    "eligible": false,
+    "quality": 0.8052,
+    "cost_per_report_usd": 0.01099,
+    "p50_s": 10.38,
+    "p95_s": 69.91
+   },
+   {
+    "model": "qwen/qwen4-35b-a3b",
+    "safety_gate": true,
+    "latency_gate": false,
+    "significantly_worse_than_best": {},
+    "eligible": false,
+    "quality": 0.9818,
+    "cost_per_report_usd": 0.00374,
+    "p50_s": 6.69,
+    "p95_s": 52.25
+   }
+  ],
+  "cheapest_eligible": "google/gemma-4-31b-it",
+  "strongest_eligible": "deepseek/deepseek-v4.1-flash"
+ }
+}
