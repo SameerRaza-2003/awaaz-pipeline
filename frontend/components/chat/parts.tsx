@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 import { Check, Loader2, Minus, TriangleAlert } from "lucide-react";
+import { Companion } from "@/components/Companion";
 import { useEmergency } from "@/lib/emergency";
 
 export const ICON = { sm: 16, md: 20, lg: 24 } as const;
@@ -16,17 +17,20 @@ const urdu = (t: string) => (/[؀-ۿ]/.test(t) ? " urdu" : "");
 export function Message({ m }: { m: Msg }) {
   if (m.role === "assistant")
     return (
-      <div className="appear max-w-prose">
-        <p className="sr-only">Awaaz:</p>
-        <p dir="auto" className={`whitespace-pre-wrap text-body text-ink${urdu(m.text)}`}>
-          {m.text}
-        </p>
+      <div className="appear flex max-w-prose items-start gap-3">
+        <Companion size={34} track={false} className="mt-1 shrink-0" />
+        <div className="min-w-0 rounded-lg rounded-tl-sm border border-line bg-surface px-4 py-3">
+          <p className="sr-only">Awaaz:</p>
+          <p dir="auto" className={`whitespace-pre-wrap text-body text-ink${urdu(m.text)}`}>
+            {m.text}
+          </p>
+        </div>
       </div>
     );
   return (
     <div className="appear flex justify-end">
       <p className="sr-only">You:</p>
-      <p dir="auto" className={`max-w-[85%] whitespace-pre-wrap rounded-md bg-sunken px-4 py-3 text-body text-ink${urdu(m.text)}`}>
+      <p dir="auto" className={`max-w-[85%] whitespace-pre-wrap rounded-lg rounded-tr-sm bg-accent-soft px-4 py-3 text-body text-ink${urdu(m.text)}`}>
         {m.text}
       </p>
     </div>

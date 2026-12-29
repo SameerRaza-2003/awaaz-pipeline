@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, MapPinOff, Phone, UserRoundX } from "lucide-react";
+import { Companion } from "@/components/Companion";
 import { EmergencyNumbers, ICON, STROKE } from "./parts";
 import { useEmergency } from "@/lib/emergency";
 
@@ -45,9 +46,11 @@ type Props = HelpProps & {
 export function Gate(p: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-1 flex-col justify-center px-5 pb-6 pt-8 sm:px-8">
+      <div className="glow flex flex-1 flex-col justify-center px-5 pb-6 pt-8 sm:px-8">
+        <Companion mood={helpActive(p) ? "serious" : "idle"} size={112} className="mb-6" />
         <p className="label">Private and anonymous</p>
         <h1 className="mt-3 text-display font-semibold sm:text-hero">Are you in danger right now?</h1>
+        <p className="mt-3 max-w-md text-body text-ink-2">Take a breath. Answer when you are ready; nothing is sent until you choose.</p>
       </div>
 
       <div className="border-t border-line bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-8">

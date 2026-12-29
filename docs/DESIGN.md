@@ -2,11 +2,30 @@
 
 ## Mood
 
-Steady, quiet, direct. Warm paper and ink, like a well-made printed leaflet from an organisation you can trust. The
-interface speaks in short plain sentences and never raises its voice except for danger.
+Warm, modern, direct. Warm paper and ink with a plum accent, and a companion who keeps her company. The interface
+speaks in short plain sentences and never raises its voice except for danger.
 
-It should **not** feel like: a wellness app (pastels, soft illustrations, affirmations), a startup landing page
-(gradients, glow, feature grids), a corporate dashboard (cold blue, dense chrome), or anything cute.
+It should **not** feel like: a wellness app (affirmations, pastel everything), a corporate dashboard (cold blue, dense
+chrome), or a toy. Warmth comes from the companion and soft background colour, never at the cost of how fast the
+emergency path reads.
+
+## The companion
+
+A hand-drawn young South Asian woman in a dupatta (`components/Companion.tsx`, pure SVG, no library). Her face says
+what the app is doing; the words beside her always say the same thing, so she is decorative to screen readers.
+
+| Mood | When |
+|---|---|
+| `idle` | nothing is happening; eyes and head follow the pointer, she blinks |
+| `listening` | the report interview; she nods as the survivor types |
+| `thinking` | an agent is working (dots above her head) |
+| `serious` | an emergency is active: concerned brows, no smile, no pointer tracking |
+| `relieved` | marked safe, or the report went out |
+| `hello` | she waves: welcome screen, and when tapped there for the next tip |
+
+Where: the welcome hero (large, with a speech bubble of tips), the danger question, the session header and beside each
+Awaaz message. **Discreet mode removes her everywhere**, so the page looks like nothing in particular. Under
+`prefers-reduced-motion` she stays still. She never sits between the survivor and the emergency button.
 
 Two registers, one family:
 
@@ -64,8 +83,12 @@ One accent is reserved for danger. Ordinary primary actions are ink, not colour.
 | `--hold-soft` | `#F6EAD3` | `#30250F` | |
 | `--info` | `#2C5682` | `#8DB4E8` | running (instrumentation only), focus ring |
 | `--info-soft` | `#E4ECF5` | `#18233A` | |
+| `--accent` | `#5E3F78` | `#C9A8E3` | brand plum: wordmark, links in focus, eyebrow chips, the companion's kameez |
+| `--accent-ink` | `#4F3366` | `#DCC3EF` | accent text, the italic second line of the hero |
+| `--accent-soft` | `#EEE6F3` | `#2A2232` | her messages' avatar backdrop, the survivor's own chat bubbles, icon tiles |
+| `--glow-a`, `--glow-b` | `#EAD9F2`, `#F8E3C4` | `#2C2136`, `#2F2414` | the static radial glow behind the hero and the danger question |
 
-Rules: never use red for decoration or for non-emergency actions. Every coloured state also has an icon or a word.
+Rules: never use red for decoration or for non-emergency actions. Plum is never used for danger or for "safe". Every coloured state also has an icon or a word.
 Dark mode is designed separately (warm near-black, lighter tonal text colours), not inverted.
 
 ## Space, shape, depth
@@ -73,7 +96,9 @@ Dark mode is designed separately (warm near-black, lighter tonal text colours), 
 - Spacing: 4 px base (Tailwind scale). Rhythm tiers 8 / 16 / 24 / 40 / 64.
 - Radius: `--radius-sm` 6 px (chips, tags), `--radius` 10 px (buttons, inputs, panels), `--radius-lg` 16 px (sheets).
   Pills only for status chips.
-- Depth: borders and dividers, not shadows. One shadow token, `--shadow-overlay`, for the drawer and sheets only.
+- Depth: mostly borders and dividers. `--shadow-overlay` for the drawer and sheets; `.card` (one border, one soft
+  shadow) for raised panels; `.btn-lift` gives the two main calls to action on the welcome screen a coloured shadow.
+  The survivor header is frosted glass (`.glass`), solid paper where blur is unsupported.
 - Prefer one surface with dividers over cards inside cards.
 - Z-index: `--z-sticky` 10, `--z-header` 20, `--z-overlay` 40, `--z-toast` 50.
 - Touch targets: 48 px minimum on survivor screens, 40 px on police screens (pointer use).
@@ -81,13 +106,14 @@ Dark mode is designed separately (warm near-black, lighter tonal text colours), 
 ## Icons
 
 Lucide only, outline, stroke 1.75, sizes 16 / 20 / 24 (`--icon-sm/md/lg`). Icons beside text are `aria-hidden`.
-No emoji anywhere.
+No emoji anywhere. The one exception is the WhatsApp button's hand-drawn glyph, in the same stroke style.
 
 ## Motion
 
-Only to communicate a state change: alert sending, location pinging, agent running, panel opening. Durations 150 / 200
-/ 250 ms (`--dur-fast`, `--dur`, `--dur-slow`), ease-out `cubic-bezier(0.2, 0, 0, 1)`. No springs, no bounce, no scroll
-reveals, no hover scaling. Everything is disabled under `prefers-reduced-motion`.
+Interface motion communicates a state change: alert sending, location pinging, agent running, panel opening. Durations
+150 / 200 / 250 ms (`--dur-fast`, `--dur`, `--dur-slow`), ease-out `cubic-bezier(0.2, 0, 0, 1)`. No springs, no
+bounce, no scroll reveals, no hover scaling. The companion alone has idle life (breathing, blinking, following the
+pointer). Everything, the companion included, is still under `prefers-reduced-motion`.
 
 ## Copy
 
