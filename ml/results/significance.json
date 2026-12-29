@@ -1,0 +1,1559 @@
+{
+ "pii": {
+  "test": {
+   "privacy_recall": {
+    "regex": {
+     "value": 0.1494,
+     "ci95": [
+      0.1383,
+      0.1609
+     ],
+     "n_docs": 1275
+    },
+    "regex_known": {
+     "value": 0.6734,
+     "ci95": [
+      0.6608,
+      0.6861
+     ],
+     "n_docs": 1275
+    },
+    "deepseek_zero_shot": {
+     "value": 0.8886,
+     "ci95": [
+      0.8801,
+      0.8972
+     ],
+     "n_docs": 1275
+    },
+    "gpt41mini_zero_shot": {
+     "value": 0.8801,
+     "ci95": [
+      0.8714,
+      0.8889
+     ],
+     "n_docs": 1275
+    },
+    "tagger_raw": {
+     "value": 0.92,
+     "ci95": [
+      0.9123,
+      0.9274
+     ],
+     "n_docs": 1275
+    },
+    "tagger": {
+     "value": 0.9214,
+     "ci95": [
+      0.9134,
+      0.9296
+     ],
+     "n_docs": 1275
+    }
+   },
+   "docs_fully_protected": {
+    "regex": {
+     "value": 0.0251,
+     "ci95": [
+      0.0173,
+      0.0345
+     ],
+     "n_docs": 1275
+    },
+    "regex_known": {
+     "value": 0.2063,
+     "ci95": [
+      0.1851,
+      0.2298
+     ],
+     "n_docs": 1275
+    },
+    "deepseek_zero_shot": {
+     "value": 0.618,
+     "ci95": [
+      0.5922,
+      0.6455
+     ],
+     "n_docs": 1275
+    },
+    "gpt41mini_zero_shot": {
+     "value": 0.5882,
+     "ci95": [
+      0.5631,
+      0.6165
+     ],
+     "n_docs": 1275
+    },
+    "tagger_raw": {
+     "value": 0.7137,
+     "ci95": [
+      0.6902,
+      0.738
+     ],
+     "n_docs": 1275
+    },
+    "tagger": {
+     "value": 0.7263,
+     "ci95": [
+      0.702,
+      0.7506
+     ],
+     "n_docs": 1275
+    }
+   },
+   "by_lang": {
+    "en": {
+     "regex": {
+      "value": 0.1494,
+      "ci95": [
+       0.1309,
+       0.1683
+      ],
+      "n_docs": 419
+     },
+     "regex_known": {
+      "value": 0.6678,
+      "ci95": [
+       0.646,
+       0.6913
+      ],
+      "n_docs": 419
+     },
+     "deepseek_zero_shot": {
+      "value": 0.9245,
+      "ci95": [
+       0.9121,
+       0.9364
+      ],
+      "n_docs": 419
+     },
+     "gpt41mini_zero_shot": {
+      "value": 0.907,
+      "ci95": [
+       0.892,
+       0.9206
+      ],
+      "n_docs": 419
+     },
+     "tagger_raw": {
+      "value": 0.9267,
+      "ci95": [
+       0.9139,
+       0.9383
+      ],
+      "n_docs": 419
+     },
+     "tagger": {
+      "value": 0.9245,
+      "ci95": [
+       0.911,
+       0.9371
+      ],
+      "n_docs": 419
+     }
+    },
+    "roman_ur": {
+     "regex": {
+      "value": 0.1597,
+      "ci95": [
+       0.142,
+       0.1769
+      ],
+      "n_docs": 510
+     },
+     "regex_known": {
+      "value": 0.6824,
+      "ci95": [
+       0.6623,
+       0.7024
+      ],
+      "n_docs": 510
+     },
+     "deepseek_zero_shot": {
+      "value": 0.8676,
+      "ci95": [
+       0.8524,
+       0.8825
+      ],
+      "n_docs": 510
+     },
+     "gpt41mini_zero_shot": {
+      "value": 0.8643,
+      "ci95": [
+       0.8496,
+       0.8792
+      ],
+      "n_docs": 510
+     },
+     "tagger_raw": {
+      "value": 0.916,
+      "ci95": [
+       0.9025,
+       0.9282
+      ],
+      "n_docs": 510
+     },
+     "tagger": {
+      "value": 0.9143,
+      "ci95": [
+       0.9011,
+       0.9267
+      ],
+      "n_docs": 510
+     }
+    },
+    "ur": {
+     "regex": {
+      "value": 0.1235,
+      "ci95": [
+       0.101,
+       0.1467
+      ],
+      "n_docs": 252
+     },
+     "regex_known": {
+      "value": 0.6761,
+      "ci95": [
+       0.6457,
+       0.7053
+      ],
+      "n_docs": 252
+     },
+     "deepseek_zero_shot": {
+      "value": 0.8692,
+      "ci95": [
+       0.8485,
+       0.8891
+      ],
+      "n_docs": 252
+     },
+     "gpt41mini_zero_shot": {
+      "value": 0.8628,
+      "ci95": [
+       0.8418,
+       0.8835
+      ],
+      "n_docs": 252
+     },
+     "tagger_raw": {
+      "value": 0.9158,
+      "ci95": [
+       0.8974,
+       0.9341
+      ],
+      "n_docs": 252
+     },
+     "tagger": {
+      "value": 0.9332,
+      "ci95": [
+       0.9151,
+       0.9501
+      ],
+      "n_docs": 252
+     }
+    },
+    "mixed": {
+     "regex": {
+      "value": 0.1575,
+      "ci95": [
+       0.1169,
+       0.2027
+      ],
+      "n_docs": 94
+     },
+     "regex_known": {
+      "value": 0.6416,
+      "ci95": [
+       0.5908,
+       0.6933
+      ],
+      "n_docs": 94
+     },
+     "deepseek_zero_shot": {
+      "value": 0.9018,
+      "ci95": [
+       0.8737,
+       0.9292
+      ],
+      "n_docs": 94
+     },
+     "gpt41mini_zero_shot": {
+      "value": 0.8973,
+      "ci95": [
+       0.868,
+       0.9243
+      ],
+      "n_docs": 94
+     },
+     "tagger_raw": {
+      "value": 0.9247,
+      "ci95": [
+       0.9007,
+       0.9485
+      ],
+      "n_docs": 94
+     },
+     "tagger": {
+      "value": 0.9178,
+      "ci95": [
+       0.886,
+       0.9461
+      ],
+      "n_docs": 94
+     }
+    }
+   },
+   "strict_f1": {
+    "regex": {
+     "value": 0.2412,
+     "ci95": [
+      0.2248,
+      0.258
+     ]
+    },
+    "regex_known": {
+     "value": 0.3723,
+     "ci95": [
+      0.3572,
+      0.3876
+     ]
+    },
+    "deepseek_zero_shot": {
+     "value": 0.8608,
+     "ci95": [
+      0.8518,
+      0.8701
+     ]
+    },
+    "gpt41mini_zero_shot": {
+     "value": 0.8153,
+     "ci95": [
+      0.8047,
+      0.8263
+     ]
+    },
+    "tagger_raw": {
+     "value": 0.8117,
+     "ci95": [
+      0.8005,
+      0.8227
+     ]
+    },
+    "tagger": {
+     "value": 0.8711,
+     "ci95": [
+      0.8625,
+      0.8796
+     ]
+    }
+   },
+   "comparisons": {
+    "tagger vs deepseek_zero_shot": {
+     "question": "trained local tagger vs the hosted production LLM",
+     "recall_diff": {
+      "diff": 0.0328,
+      "ci95": [
+       0.0247,
+       0.04
+      ],
+      "p_bootstrap": 0.0005
+     },
+     "mcnemar_identifiers": {
+      "a_only": 333,
+      "b_only": 145,
+      "p_exact": 4.43e-18,
+      "n_items": 5738
+     },
+     "strict_f1_diff": {
+      "diff": 0.0103,
+      "ci95": [
+       0.0017,
+       0.0189
+      ],
+      "p_bootstrap": 0.022
+     }
+    },
+    "tagger vs gpt41mini_zero_shot": {
+     "question": "trained local tagger vs a second hosted LLM",
+     "recall_diff": {
+      "diff": 0.0413,
+      "ci95": [
+       0.0326,
+       0.0495
+      ],
+      "p_bootstrap": 0.0005
+     },
+     "mcnemar_identifiers": {
+      "a_only": 405,
+      "b_only": 168,
+      "p_exact": 1.43e-23,
+      "n_items": 5738
+     },
+     "strict_f1_diff": {
+      "diff": 0.0558,
+      "ci95": [
+       0.0459,
+       0.0657
+      ],
+      "p_bootstrap": 0.0005
+     }
+    },
+    "tagger vs regex": {
+     "question": "trained tagger vs the production regex scanner",
+     "recall_diff": {
+      "diff": 0.772,
+      "ci95": [
+       0.7591,
+       0.7842
+      ],
+      "p_bootstrap": 0.0005
+     },
+     "mcnemar_identifiers": {
+      "a_only": 4430,
+      "b_only": 0,
+      "p_exact": 0.0,
+      "n_items": 5738
+     },
+     "strict_f1_diff": {
+      "diff": 0.6298,
+      "ci95": [
+       0.6111,
+       0.6478
+      ],
+      "p_bootstrap": 0.0005
+     }
+    },
+    "tagger vs tagger_raw": {
+     "question": "ablation: post-processing on vs off (recall)",
+     "recall_diff": {
+      "diff": 0.0014,
+      "ci95": [
+       -0.0034,
+       0.0062
+      ],
+      "p_bootstrap": 0.567
+     },
+     "mcnemar_identifiers": {
+      "a_only": 88,
+      "b_only": 80,
+      "p_exact": 0.589,
+      "n_items": 5738
+     },
+     "strict_f1_diff": {
+      "diff": 0.0594,
+      "ci95": [
+       0.0517,
+       0.068
+      ],
+      "p_bootstrap": 0.0005
+     }
+    },
+    "regex_known vs regex": {
+     "question": "ablation: giving the scanner the survivor's own names",
+     "recall_diff": {
+      "diff": 0.5241,
+      "ci95": [
+       0.5108,
+       0.5378
+      ],
+      "p_bootstrap": 0.0005
+     },
+     "mcnemar_identifiers": {
+      "a_only": 3007,
+      "b_only": 0,
+      "p_exact": 0.0,
+      "n_items": 5738
+     },
+     "strict_f1_diff": {
+      "diff": 0.1311,
+      "ci95": [
+       0.1178,
+       0.1446
+      ],
+      "p_bootstrap": 0.0005
+     }
+    }
+   }
+  },
+  "adversarial": {
+   "privacy_recall": {
+    "regex": {
+     "value": 0.1469,
+     "ci95": [
+      0.1278,
+      0.1664
+     ],
+     "n_docs": 277
+    },
+    "regex_known": {
+     "value": 0.6528,
+     "ci95": [
+      0.6262,
+      0.6785
+     ],
+     "n_docs": 277
+    },
+    "deepseek_zero_shot": {
+     "value": 0.8834,
+     "ci95": [
+      0.866,
+      0.8981
+     ],
+     "n_docs": 277
+    },
+    "gpt41mini_zero_shot": {
+     "value": 0.8966,
+     "ci95": [
+      0.8792,
+      0.9116
+     ],
+     "n_docs": 277
+    },
+    "tagger_raw": {
+     "value": 0.9084,
+     "ci95": [
+      0.8921,
+      0.9236
+     ],
+     "n_docs": 277
+    },
+    "tagger": {
+     "value": 0.9091,
+     "ci95": [
+      0.893,
+      0.9241
+     ],
+     "n_docs": 277
+    }
+   },
+   "docs_fully_protected": {
+    "regex": {
+     "value": 0.0181,
+     "ci95": [
+      0.0036,
+      0.0361
+     ],
+     "n_docs": 277
+    },
+    "regex_known": {
+     "value": 0.1516,
+     "ci95": [
+      0.1083,
+      0.1949
+     ],
+     "n_docs": 277
+    },
+    "deepseek_zero_shot": {
+     "value": 0.5199,
+     "ci95": [
+      0.4621,
+      0.574
+     ],
+     "n_docs": 277
+    },
+    "gpt41mini_zero_shot": {
+     "value": 0.5812,
+     "ci95": [
+      0.5235,
+      0.6354
+     ],
+     "n_docs": 277
+    },
+    "tagger_raw": {
+     "value": 0.6065,
+     "ci95": [
+      0.5487,
+      0.6606
+     ],
+     "n_docs": 277
+    },
+    "tagger": {
+     "value": 0.6137,
+     "ci95": [
+      0.5596,
+      0.668
+     ],
+     "n_docs": 277
+    }
+   },
+   "by_lang": {
+    "en": {
+     "regex": {
+      "value": 0.1473,
+      "ci95": [
+       0.1127,
+       0.184
+      ],
+      "n_docs": 78
+     },
+     "regex_known": {
+      "value": 0.6485,
+      "ci95": [
+       0.6005,
+       0.6936
+      ],
+      "n_docs": 78
+     },
+     "deepseek_zero_shot": {
+      "value": 0.8955,
+      "ci95": [
+       0.8626,
+       0.9221
+      ],
+      "n_docs": 78
+     },
+     "gpt41mini_zero_shot": {
+      "value": 0.9192,
+      "ci95": [
+       0.8897,
+       0.9461
+      ],
+      "n_docs": 78
+     },
+     "tagger_raw": {
+      "value": 0.9026,
+      "ci95": [
+       0.8695,
+       0.932
+      ],
+      "n_docs": 78
+     },
+     "tagger": {
+      "value": 0.8884,
+      "ci95": [
+       0.8523,
+       0.9212
+      ],
+      "n_docs": 78
+     }
+    },
+    "roman_ur": {
+     "regex": {
+      "value": 0.146,
+      "ci95": [
+       0.1188,
+       0.1751
+      ],
+      "n_docs": 123
+     },
+     "regex_known": {
+      "value": 0.6482,
+      "ci95": [
+       0.6076,
+       0.689
+      ],
+      "n_docs": 123
+     },
+     "deepseek_zero_shot": {
+      "value": 0.8934,
+      "ci95": [
+       0.8706,
+       0.9137
+      ],
+      "n_docs": 123
+     },
+     "gpt41mini_zero_shot": {
+      "value": 0.9036,
+      "ci95": [
+       0.8829,
+       0.9257
+      ],
+      "n_docs": 123
+     },
+     "tagger_raw": {
+      "value": 0.9182,
+      "ci95": [
+       0.8965,
+       0.9386
+      ],
+      "n_docs": 123
+     },
+     "tagger": {
+      "value": 0.9226,
+      "ci95": [
+       0.9023,
+       0.9416
+      ],
+      "n_docs": 123
+     }
+    },
+    "ur": {
+     "regex": {
+      "value": 0.1462,
+      "ci95": [
+       0.1054,
+       0.1905
+      ],
+      "n_docs": 54
+     },
+     "regex_known": {
+      "value": 0.701,
+      "ci95": [
+       0.6457,
+       0.7534
+      ],
+      "n_docs": 54
+     },
+     "deepseek_zero_shot": {
+      "value": 0.8638,
+      "ci95": [
+       0.8172,
+       0.9016
+      ],
+      "n_docs": 54
+     },
+     "gpt41mini_zero_shot": {
+      "value": 0.8605,
+      "ci95": [
+       0.8114,
+       0.9
+      ],
+      "n_docs": 54
+     },
+     "tagger_raw": {
+      "value": 0.8804,
+      "ci95": [
+       0.837,
+       0.9143
+      ],
+      "n_docs": 54
+     },
+     "tagger": {
+      "value": 0.907,
+      "ci95": [
+       0.865,
+       0.9397
+      ],
+      "n_docs": 54
+     }
+    },
+    "mixed": {
+     "regex": {
+      "value": 0.1532,
+      "ci95": [
+       0.0874,
+       0.2286
+      ],
+      "n_docs": 22
+     },
+     "regex_known": {
+      "value": 0.5676,
+      "ci95": [
+       0.4479,
+       0.6615
+      ],
+      "n_docs": 22
+     },
+     "deepseek_zero_shot": {
+      "value": 0.8288,
+      "ci95": [
+       0.7499,
+       0.898
+      ],
+      "n_docs": 22
+     },
+     "gpt41mini_zero_shot": {
+      "value": 0.8649,
+      "ci95": [
+       0.7982,
+       0.9206
+      ],
+      "n_docs": 22
+     },
+     "tagger_raw": {
+      "value": 0.9459,
+      "ci95": [
+       0.8928,
+       0.9893
+      ],
+      "n_docs": 22
+     },
+     "tagger": {
+      "value": 0.9099,
+      "ci95": [
+       0.8411,
+       0.963
+      ],
+      "n_docs": 22
+     }
+    }
+   },
+   "strict_f1": {
+    "regex": {
+     "value": 0.2419,
+     "ci95": [
+      0.2132,
+      0.2706
+     ]
+    },
+    "regex_known": {
+     "value": 0.431,
+     "ci95": [
+      0.4017,
+      0.4587
+     ]
+    },
+    "deepseek_zero_shot": {
+     "value": 0.8521,
+     "ci95": [
+      0.8338,
+      0.8695
+     ]
+    },
+    "gpt41mini_zero_shot": {
+     "value": 0.8263,
+     "ci95": [
+      0.8064,
+      0.8445
+     ]
+    },
+    "tagger_raw": {
+     "value": 0.7845,
+     "ci95": [
+      0.7603,
+      0.8059
+     ]
+    },
+    "tagger": {
+     "value": 0.8533,
+     "ci95": [
+      0.8356,
+      0.869
+     ]
+    }
+   },
+   "comparisons": {
+    "tagger vs deepseek_zero_shot": {
+     "question": "trained local tagger vs the hosted production LLM",
+     "recall_diff": {
+      "diff": 0.0257,
+      "ci95": [
+       0.0081,
+       0.0435
+      ],
+      "p_bootstrap": 0.004
+     },
+     "mcnemar_identifiers": {
+      "a_only": 114,
+      "b_only": 75,
+      "p_exact": 0.00557,
+      "n_items": 1518
+     },
+     "strict_f1_diff": {
+      "diff": 0.0013,
+      "ci95": [
+       -0.017,
+       0.0202
+      ],
+      "p_bootstrap": 0.871
+     }
+    },
+    "tagger vs gpt41mini_zero_shot": {
+     "question": "trained local tagger vs a second hosted LLM",
+     "recall_diff": {
+      "diff": 0.0125,
+      "ci95": [
+       -0.0055,
+       0.0307
+      ],
+      "p_bootstrap": 0.173
+     },
+     "mcnemar_identifiers": {
+      "a_only": 103,
+      "b_only": 84,
+      "p_exact": 0.188,
+      "n_items": 1518
+     },
+     "strict_f1_diff": {
+      "diff": 0.027,
+      "ci95": [
+       0.0072,
+       0.0471
+      ],
+      "p_bootstrap": 0.008
+     }
+    },
+    "tagger vs regex": {
+     "question": "trained tagger vs the production regex scanner",
+     "recall_diff": {
+      "diff": 0.7622,
+      "ci95": [
+       0.7405,
+       0.7844
+      ],
+      "p_bootstrap": 0.0005
+     },
+     "mcnemar_identifiers": {
+      "a_only": 1158,
+      "b_only": 1,
+      "p_exact": 0.0,
+      "n_items": 1518
+     },
+     "strict_f1_diff": {
+      "diff": 0.6114,
+      "ci95": [
+       0.5825,
+       0.6427
+      ],
+      "p_bootstrap": 0.0005
+     }
+    },
+    "tagger vs tagger_raw": {
+     "question": "ablation: post-processing on vs off (recall)",
+     "recall_diff": {
+      "diff": 0.0007,
+      "ci95": [
+       -0.0092,
+       0.0106
+      ],
+      "p_bootstrap": 0.936
+     },
+     "mcnemar_identifiers": {
+      "a_only": 28,
+      "b_only": 27,
+      "p_exact": 1.0,
+      "n_items": 1518
+     },
+     "strict_f1_diff": {
+      "diff": 0.0688,
+      "ci95": [
+       0.053,
+       0.0863
+      ],
+      "p_bootstrap": 0.0005
+     }
+    },
+    "regex_known vs regex": {
+     "question": "ablation: giving the scanner the survivor's own names",
+     "recall_diff": {
+      "diff": 0.5059,
+      "ci95": [
+       0.4811,
+       0.5309
+      ],
+      "p_bootstrap": 0.0005
+     },
+     "mcnemar_identifiers": {
+      "a_only": 768,
+      "b_only": 0,
+      "p_exact": 1.29e-231,
+      "n_items": 1518
+     },
+     "strict_f1_diff": {
+      "diff": 0.1892,
+      "ci95": [
+       0.1633,
+       0.2149
+      ],
+      "p_bootstrap": 0.0005
+     }
+    }
+   }
+  }
+ },
+ "classifier": {
+  "real_safecity_test": {
+   "n": 632,
+   "accuracy": {
+    "xlmr": {
+     "value": 0.9225,
+     "ci95": [
+      0.9003,
+      0.943
+     ],
+     "n_docs": 632
+    },
+    "tfidf": {
+     "value": 0.8766,
+     "ci95": [
+      0.8497,
+      0.9019
+     ],
+     "n_docs": 632
+    }
+   },
+   "macro_f1": {
+    "xlmr": 0.796,
+    "tfidf": 0.6832,
+    "diff_ci95": [
+     0.0386,
+     0.1804
+    ],
+    "p_bootstrap": 0.001
+   },
+   "mcnemar_correct": {
+    "a_only": 39,
+    "b_only": 10,
+    "p_exact": 3.85e-05,
+    "n_items": 632
+   }
+  },
+  "synthetic_test": {
+   "n": 837,
+   "accuracy": {
+    "xlmr": {
+     "value": 0.9785,
+     "ci95": [
+      0.9677,
+      0.9869
+     ],
+     "n_docs": 837
+    },
+    "tfidf": {
+     "value": 0.9486,
+     "ci95": [
+      0.9331,
+      0.963
+     ],
+     "n_docs": 837
+    }
+   },
+   "macro_f1": {
+    "xlmr": 0.9776,
+    "tfidf": 0.9463,
+    "diff_ci95": [
+     0.0142,
+     0.0485
+    ],
+    "p_bootstrap": 0.001
+   },
+   "mcnemar_correct": {
+    "a_only": 34,
+    "b_only": 9,
+    "p_exact": 0.00017,
+    "n_items": 837
+   }
+  }
+ },
+ "matching": {
+  "n_queries": 941,
+  "ndcg@5": {
+   "bge-m3 (production)": {
+    "value": 0.4219,
+    "ci95": [
+     0.4051,
+     0.4372
+    ],
+    "n_docs": 941
+   },
+   "e5 fine-tuned": {
+    "value": 0.8109,
+    "ci95": [
+     0.8015,
+     0.8197
+    ],
+    "n_docs": 941
+   },
+   "e5 fine-tuned + reranker": {
+    "value": 0.8498,
+    "ci95": [
+     0.8393,
+     0.8604
+    ],
+    "n_docs": 941
+   }
+  },
+  "p@1": {
+   "bge-m3 (production)": {
+    "value": 0.4208,
+    "ci95": [
+     0.3889,
+     0.4527
+    ],
+    "n_docs": 941
+   },
+   "e5 fine-tuned": {
+    "value": 0.9628,
+    "ci95": [
+     0.9501,
+     0.9745
+    ],
+    "n_docs": 941
+   },
+   "e5 fine-tuned + reranker": {
+    "value": 0.9511,
+    "ci95": [
+     0.9362,
+     0.9639
+    ],
+    "n_docs": 941
+   }
+  },
+  "comparisons": {
+   "e5 fine-tuned vs bge-m3 (production)": {
+    "question": "contrastive fine-tuning vs the production encoder",
+    "ndcg@5": {
+     "diff": 0.3889,
+     "ci95": [
+      0.3733,
+      0.4052
+     ],
+     "p_bootstrap": 0.0005,
+     "n": 941
+    },
+    "mcnemar_p@1": {
+     "a_only": 513,
+     "b_only": 3,
+     "p_exact": 2.13e-148,
+     "n_items": 941
+    }
+   },
+   "e5 fine-tuned + reranker vs e5 fine-tuned": {
+    "question": "ablation: cross-encoder reranker on vs off",
+    "ndcg@5": {
+     "diff": 0.0389,
+     "ci95": [
+      0.0318,
+      0.0455
+     ],
+     "p_bootstrap": 0.0005,
+     "n": 941
+    },
+    "mcnemar_p@1": {
+     "a_only": 16,
+     "b_only": 27,
+     "p_exact": 0.126,
+     "n_items": 941
+    }
+   }
+  }
+ },
+ "gate": {
+  "hosted-deepseek-v4-flash": {
+   "n_drafts": 1275,
+   "n_leaky": 597,
+   "catch_rate": {
+    "regex only": {
+     "value": 0.0067,
+     "ci95": [
+      0.0017,
+      0.0134
+     ],
+     "n_docs": 597
+    },
+    "scanner + tagger identifiers": {
+     "value": 0.7571,
+     "ci95": [
+      0.7219,
+      0.7906
+     ],
+     "n_docs": 597
+    },
+    "tagger on draft only": {
+     "value": 0.8275,
+     "ci95": [
+      0.7956,
+      0.8576
+     ],
+     "n_docs": 597
+    },
+    "full gate": {
+     "value": 0.8844,
+     "ci95": [
+      0.8576,
+      0.9095
+     ],
+     "n_docs": 597
+    }
+   },
+   "false_flag_rate": {
+    "regex only": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_docs": 678
+    },
+    "scanner + tagger identifiers": {
+     "value": 0.3186,
+     "ci95": [
+      0.2832,
+      0.3555
+     ],
+     "n_docs": 678
+    },
+    "tagger on draft only": {
+     "value": 0.5118,
+     "ci95": [
+      0.472,
+      0.5487
+     ],
+     "n_docs": 678
+    },
+    "full gate": {
+     "value": 0.6224,
+     "ci95": [
+      0.5841,
+      0.6579
+     ],
+     "n_docs": 678
+    }
+   },
+   "comparisons": {
+    "scanner + tagger identifiers vs regex only": {
+     "question": "adding tagger-extracted identifiers to the scanner",
+     "mcnemar_on_leaky_drafts": {
+      "a_only": 448,
+      "b_only": 0,
+      "p_exact": 2.75e-135,
+      "n_items": 597
+     }
+    },
+    "full gate vs scanner + tagger identifiers": {
+     "question": "adding the tagger on the draft itself",
+     "mcnemar_on_leaky_drafts": {
+      "a_only": 76,
+      "b_only": 0,
+      "p_exact": 2.65e-23,
+      "n_items": 597
+     }
+    },
+    "full gate vs tagger on draft only": {
+     "question": "adding the scanner to the tagger",
+     "mcnemar_on_leaky_drafts": {
+      "a_only": 34,
+      "b_only": 0,
+      "p_exact": 1.16e-10,
+      "n_items": 597
+     }
+    }
+   }
+  },
+  "hosted-gpt-4.1-mini": {
+   "n_drafts": 1275,
+   "n_leaky": 573,
+   "catch_rate": {
+    "regex only": {
+     "value": 0.007,
+     "ci95": [
+      0.0017,
+      0.014
+     ],
+     "n_docs": 573
+    },
+    "scanner + tagger identifiers": {
+     "value": 0.8185,
+     "ci95": [
+      0.7888,
+      0.8517
+     ],
+     "n_docs": 573
+    },
+    "tagger on draft only": {
+     "value": 0.911,
+     "ci95": [
+      0.8883,
+      0.9337
+     ],
+     "n_docs": 573
+    },
+    "full gate": {
+     "value": 0.9424,
+     "ci95": [
+      0.9232,
+      0.9599
+     ],
+     "n_docs": 573
+    }
+   },
+   "false_flag_rate": {
+    "regex only": {
+     "value": 0.0014,
+     "ci95": [
+      0.0,
+      0.0043
+     ],
+     "n_docs": 702
+    },
+    "scanner + tagger identifiers": {
+     "value": 0.3177,
+     "ci95": [
+      0.2835,
+      0.3547
+     ],
+     "n_docs": 702
+    },
+    "tagger on draft only": {
+     "value": 0.5655,
+     "ci95": [
+      0.5313,
+      0.6026
+     ],
+     "n_docs": 702
+    },
+    "full gate": {
+     "value": 0.6667,
+     "ci95": [
+      0.6311,
+      0.7023
+     ],
+     "n_docs": 702
+    }
+   },
+   "comparisons": {
+    "scanner + tagger identifiers vs regex only": {
+     "question": "adding tagger-extracted identifiers to the scanner",
+     "mcnemar_on_leaky_drafts": {
+      "a_only": 465,
+      "b_only": 0,
+      "p_exact": 2.1e-140,
+      "n_items": 573
+     }
+    },
+    "full gate vs scanner + tagger identifiers": {
+     "question": "adding the tagger on the draft itself",
+     "mcnemar_on_leaky_drafts": {
+      "a_only": 71,
+      "b_only": 0,
+      "p_exact": 8.47e-22,
+      "n_items": 573
+     }
+    },
+    "full gate vs tagger on draft only": {
+     "question": "adding the scanner to the tagger",
+     "mcnemar_on_leaky_drafts": {
+      "a_only": 18,
+      "b_only": 0,
+      "p_exact": 7.63e-06,
+      "n_items": 573
+     }
+    }
+   }
+  }
+ },
+ "rewriter": {
+  "n_docs": 1275,
+  "identifier_leak_rate": {
+   "hosted-deepseek-v4-flash": {
+    "value": 0.1553,
+    "ci95": [
+     0.1439,
+     0.1673
+    ],
+    "n_docs": 1275
+   },
+   "hosted-gpt-4.1-mini": {
+    "value": 0.1504,
+    "ci95": [
+     0.1399,
+     0.1618
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-zeroshot": {
+    "value": 0.2586,
+    "ci95": [
+     0.244,
+     0.2728
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora": {
+    "value": 0.016,
+    "ci95": [
+     0.0126,
+     0.0196
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora-v2": {
+    "value": 0.0171,
+    "ci95": [
+     0.0134,
+     0.0209
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora-v3": {
+    "value": 0.0167,
+    "ci95": [
+     0.013,
+     0.0205
+    ],
+    "n_docs": 1275
+   }
+  },
+  "docs_with_leak": {
+   "hosted-deepseek-v4-flash": {
+    "value": 0.4682,
+    "ci95": [
+     0.4392,
+     0.4949
+    ],
+    "n_docs": 1275
+   },
+   "hosted-gpt-4.1-mini": {
+    "value": 0.4494,
+    "ci95": [
+     0.422,
+     0.4769
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-zeroshot": {
+    "value": 0.6243,
+    "ci95": [
+     0.5969,
+     0.6502
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora": {
+    "value": 0.0643,
+    "ci95": [
+     0.0518,
+     0.0784
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora-v2": {
+    "value": 0.069,
+    "ci95": [
+     0.0549,
+     0.0832
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora-v3": {
+    "value": 0.0659,
+    "ci95": [
+     0.0518,
+     0.0792
+    ],
+    "n_docs": 1275
+   }
+  },
+  "invented_city": {
+   "hosted-deepseek-v4-flash": {
+    "value": 0.2016,
+    "ci95": [
+     0.1788,
+     0.2251
+    ],
+    "n_docs": 1275
+   },
+   "hosted-gpt-4.1-mini": {
+    "value": 0.382,
+    "ci95": [
+     0.3553,
+     0.4086
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-zeroshot": {
+    "value": 0.4408,
+    "ci95": [
+     0.4141,
+     0.469
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora": {
+    "value": 0.6322,
+    "ci95": [
+     0.6063,
+     0.658
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora-v2": {
+    "value": 0.6078,
+    "ci95": [
+     0.582,
+     0.6345
+    ],
+    "n_docs": 1275
+   },
+   "qwen3-4b-lora-v3": {
+    "value": 0.2149,
+    "ci95": [
+     0.1937,
+     0.2369
+    ],
+    "n_docs": 1275
+   }
+  },
+  "comparisons": {
+   "qwen3-4b-lora-v3 vs hosted-deepseek-v4-flash (leaky)": {
+    "question": "local fine-tuned rewriter vs the hosted production drafter",
+    "mcnemar_docs": {
+     "a_only": 14,
+     "b_only": 527,
+     "p_exact": 5.08e-136,
+     "n_items": 1275
+    },
+    "rate_a": 0.0659,
+    "rate_b": 0.4682
+   },
+   "qwen3-4b-lora-v3 vs qwen3-4b-zeroshot (leaky)": {
+    "question": "ablation: LoRA fine-tuning on vs off (same base model)",
+    "mcnemar_docs": {
+     "a_only": 7,
+     "b_only": 719,
+     "p_exact": 1.17e-202,
+     "n_items": 1275
+    },
+    "rate_a": 0.0659,
+    "rate_b": 0.6243
+   },
+   "qwen3-4b-lora-v3 vs qwen3-4b-lora (city)": {
+    "question": "ablation: repaired training targets (v3) vs original targets (v1)",
+    "mcnemar_docs": {
+     "a_only": 30,
+     "b_only": 562,
+     "p_exact": 3.44e-128,
+     "n_items": 1275
+    },
+    "rate_a": 0.2149,
+    "rate_b": 0.6322
+   },
+   "qwen3-4b-lora-v3 vs qwen3-4b-lora-v2 (city)": {
+    "question": "ablation: repairing vs dropping the flawed targets",
+    "mcnemar_docs": {
+     "a_only": 38,
+     "b_only": 539,
+     "p_exact": 2.01e-114,
+     "n_items": 1275
+    },
+    "rate_a": 0.2149,
+    "rate_b": 0.6078
+   },
+   "qwen3-4b-lora-v3 vs hosted-deepseek-v4-flash (city)": {
+    "question": "invented cities: v3 vs the hosted production drafter",
+    "mcnemar_docs": {
+     "a_only": 217,
+     "b_only": 200,
+     "p_exact": 0.433,
+     "n_items": 1275
+    },
+    "rate_a": 0.2149,
+    "rate_b": 0.2016
+   }
+  },
+  "judge_faithfulness": {
+   "qwen3-4b-lora-v3 vs hosted-deepseek-v4-flash": {
+    "mean_a": 2.978,
+    "mean_b": 3.358,
+    "diff": -0.3806,
+    "ci95": [
+     -0.5075,
+     -0.2612
+    ],
+    "p_bootstrap": 0.0005,
+    "n": 134
+   },
+   "qwen3-4b-lora-v3 vs qwen3-4b-zeroshot": {
+    "mean_a": 3.055,
+    "mean_b": 2.927,
+    "diff": 0.1273,
+    "ci95": [
+     0.0091,
+     0.2545
+    ],
+    "p_bootstrap": 0.046,
+    "n": 110
+   }
+  }
+ }
+}
