@@ -48,8 +48,10 @@ def leak_check(text: str, terms: list[str]) -> list[str]:
 
 async def setup_env(model: str, tmp: str) -> None:
     os.environ.update({"DATA_DIR": tmp, "OUTBOUND_MODE": "dry_run", "MODEL_DEFAULT": model, "MODEL_DRAFTING": "", "PURGE_TRANSCRIPT": "false"})
-    from app import crypto, db, embeddings
+    from app import audit, crypto, db, embeddings  # noqa: F401  (table modules must load before create_all)
+    from app.abuse import cases, limits  # noqa: F401
     from app.config import get_settings
+    from app.oversight import reports  # noqa: F401
     from app.police import db as pdb
     from app.seed import seed
 
@@ -203,7 +205,7 @@ async def runs_summary() -> dict:
 async def eval_model(model: str, quick: bool) -> dict:
     from cases import DIALOGUES, pii_cases
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # Windows keeps the SQLite file open briefly
         await setup_env(model, tmp)
         try:
             t0 = time.time()
@@ -272,7 +274,7 @@ def main() -> None:
     results = []
     for m in [x.strip() for x in a.models.split(",") if x.strip()]:
         res = asyncio.run(eval_model(m, a.quick))
-        (out_dir / f"{m.replace('/', '__')}.json").write_text(json.dumps(res, indent=2, default=str))
+        (out_dir / f"{re.sub(r'[^A-Za-z0-9._-]', '__', m)}.json").write_text(json.dumps(res, indent=2, default=str))
         results.append(res)
     print("\n| model | (a) tools | (b) PII | (c) intake | pipeline $ | p50 s | pass |")
     print("|---|---|---|---|---|---|---|")

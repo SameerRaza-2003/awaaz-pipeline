@@ -1,0 +1,18 @@
+{
+  "ft:dup-e5-ft": {
+    "ranking": {
+      "ndcg@5": 0.4558,
+      "mrr": 0.6284,
+      "recall@5": 0.5636,
+      "p@1": 0.4867
+    },
+    "selection_tuned_on_dev": {
+      "threshold": 0.1864,
+      "precision": 0.3585,
+      "recall": 0.2949,
+      "f1": 0.3236,
+      "no_match_rate": 0.0053
+    },
+    "ms_per_query": 3.45
+  }
+}

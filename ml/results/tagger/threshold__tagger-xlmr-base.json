@@ -1,0 +1,106 @@
+{
+ "model": "models/tagger-xlmr-base/final",
+ "chosen_on_dev": 0.9,
+ "dev_curve": [
+  {
+   "o_threshold": null,
+   "strict_f1": 0.8597,
+   "privacy_recall": 0.9224,
+   "char_precision": 0.9491,
+   "privacy_f2": 0.9276,
+   "summary_hold_rate": 0.3554
+  },
+  {
+   "o_threshold": 0.6,
+   "strict_f1": 0.8549,
+   "privacy_recall": 0.9281,
+   "char_precision": 0.9415,
+   "privacy_f2": 0.9308,
+   "summary_hold_rate": 0.4201
+  },
+  {
+   "o_threshold": 0.7,
+   "strict_f1": 0.8494,
+   "privacy_recall": 0.9321,
+   "char_precision": 0.9324,
+   "privacy_f2": 0.9321,
+   "summary_hold_rate": 0.4703
+  },
+  {
+   "o_threshold": 0.8,
+   "strict_f1": 0.8391,
+   "privacy_recall": 0.937,
+   "char_precision": 0.9196,
+   "privacy_f2": 0.9335,
+   "summary_hold_rate": 0.5337
+  },
+  {
+   "o_threshold": 0.9,
+   "strict_f1": 0.8205,
+   "privacy_recall": 0.9455,
+   "char_precision": 0.8946,
+   "privacy_f2": 0.9348,
+   "summary_hold_rate": 0.638
+  },
+  {
+   "o_threshold": 0.95,
+   "strict_f1": 0.798,
+   "privacy_recall": 0.9534,
+   "char_precision": 0.8668,
+   "privacy_f2": 0.9347,
+   "summary_hold_rate": 0.7332
+  },
+  {
+   "o_threshold": 0.98,
+   "strict_f1": 0.7578,
+   "privacy_recall": 0.9608,
+   "char_precision": 0.8171,
+   "privacy_f2": 0.9282,
+   "summary_hold_rate": 0.8454
+  }
+ ],
+ "reported_once": {
+  "argmax": {
+   "test": {
+    "strict_f1": 0.8708,
+    "privacy_recall": 0.9216,
+    "char_precision": 0.9558,
+    "privacy_f2": 0.9282
+   },
+   "adversarial": {
+    "strict_f1": 0.8514,
+    "privacy_recall": 0.9111,
+    "char_precision": 0.9515,
+    "privacy_f2": 0.9189
+   },
+   "urdu_news_real": {
+    "strict_f1": 0.5851,
+    "privacy_recall": 0.7143,
+    "char_precision": 0.7072,
+    "privacy_f2": 0.7129
+   },
+   "test_summary_hold_rate": 0.269
+  },
+  "o_threshold=0.9": {
+   "test": {
+    "strict_f1": 0.8318,
+    "privacy_recall": 0.9352,
+    "char_precision": 0.9081,
+    "privacy_f2": 0.9296
+   },
+   "adversarial": {
+    "strict_f1": 0.8129,
+    "privacy_recall": 0.9289,
+    "char_precision": 0.8965,
+    "privacy_f2": 0.9222
+   },
+   "urdu_news_real": {
+    "strict_f1": 0.5307,
+    "privacy_recall": 0.8138,
+    "char_precision": 0.5768,
+    "privacy_f2": 0.752
+   },
+   "test_summary_hold_rate": 0.5624
+  }
+ }
+}

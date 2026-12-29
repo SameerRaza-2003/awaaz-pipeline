@@ -1,0 +1,18 @@
+{
+  "ft:holdout-e5-ft": {
+    "ranking": {
+      "ndcg@5": 0.9543,
+      "mrr": 0.9245,
+      "recall@5": 1.0,
+      "p@1": 0.8583
+    },
+    "selection_tuned_on_dev": {
+      "threshold": 0.1913,
+      "precision": 0.7841,
+      "recall": 0.8613,
+      "f1": 0.8209,
+      "no_match_rate": 0.0
+    },
+    "ms_per_query": 9.24
+  }
+}

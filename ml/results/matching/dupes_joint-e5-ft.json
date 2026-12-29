@@ -1,0 +1,11 @@
+{
+  "ft:joint-e5-ft": {
+    "roc_auc": 0.9192,
+    "pr_auc": 0.9086,
+    "threshold_tuned_on_dev": 0.815,
+    "f1": 0.8321,
+    "false_link_rate_near_miss": 0.1,
+    "false_link_rate_same_type_city": 0.1289,
+    "recall_same": 0.872
+  }
+}

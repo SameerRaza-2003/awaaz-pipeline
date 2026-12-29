@@ -1,0 +1,473 @@
+{
+  "run": "cls-xlmr-base-seed1",
+  "args": {
+    "run": "cls-xlmr-base-seed1",
+    "model": "xlm-roberta-base",
+    "baseline": null,
+    "tasks": [
+      "type",
+      "urgency"
+    ],
+    "sources": [
+      "synthetic",
+      "seeded",
+      "safecity"
+    ],
+    "train_size": 0,
+    "epochs": 4,
+    "lr": 3e-05,
+    "batch": 16,
+    "max_len": 384,
+    "seed": 1,
+    "save": false
+  },
+  "n_train": 16136,
+  "train_seconds": 387,
+  "dev_curve": [
+    {
+      "epoch": 1,
+      "dev_type_macro_f1": 0.891,
+      "dev_urgency_macro_f1": 0.8586
+    },
+    {
+      "epoch": 2,
+      "dev_type_macro_f1": 0.9275,
+      "dev_urgency_macro_f1": 0.9138
+    },
+    {
+      "epoch": 3,
+      "dev_type_macro_f1": 0.9346,
+      "dev_urgency_macro_f1": 0.9012
+    },
+    {
+      "epoch": 4,
+      "dev_type_macro_f1": 0.9376,
+      "dev_urgency_macro_f1": 0.9168
+    }
+  ],
+  "test": {
+    "test_synthetic": {
+      "type": {
+        "n": 837,
+        "accuracy": 0.9677,
+        "macro_f1": 0.9671,
+        "per_class_f1": {
+          "workplace": 0.9889,
+          "street/public": 0.9534,
+          "online": 0.9815,
+          "campus": 0.9496,
+          "transport": 0.9427,
+          "domestic": 0.9762,
+          "other": 0.9771
+        },
+        "per_class_recall": {
+          "workplace": 0.9944,
+          "street/public": 0.9301,
+          "online": 0.9708,
+          "campus": 0.9912,
+          "transport": 0.9386,
+          "domestic": 0.9647,
+          "other": 0.9846
+        },
+        "confusion": [
+          [
+            178,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            133,
+            0,
+            3,
+            5,
+            1,
+            0
+          ],
+          [
+            2,
+            0,
+            133,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            113,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            3,
+            0,
+            4,
+            107,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            82,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            64
+          ]
+        ],
+        "ms_per_doc_gpu": 1.185
+      },
+      "urgency": {
+        "n": 837,
+        "accuracy": 0.9474,
+        "macro_f1": 0.945,
+        "per_class_f1": {
+          "past": 0.9608,
+          "ongoing": 0.9329,
+          "immediate": 0.9412
+        },
+        "per_class_recall": {
+          "past": 0.9246,
+          "ongoing": 0.9596,
+          "immediate": 0.9922
+        },
+        "confusion": [
+          [
+            380,
+            28,
+            3
+          ],
+          [
+            0,
+            285,
+            12
+          ],
+          [
+            0,
+            1,
+            128
+          ]
+        ],
+        "ms_per_doc_gpu": 1.185
+      }
+    },
+    "test_seeded": {
+      "type": {
+        "n": 240,
+        "accuracy": 0.8375,
+        "macro_f1": 0.6709,
+        "per_class_f1": {
+          "workplace": 0.0,
+          "street/public": 0.8667,
+          "campus": 0.7179,
+          "transport": 0.8556,
+          "domestic": 0.9143
+        },
+        "per_class_recall": {
+          "workplace": 0.0,
+          "street/public": 0.9381,
+          "campus": 0.7778,
+          "transport": 0.7843,
+          "domestic": 0.8421
+        },
+        "confusion": [
+          [
+            0,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            91,
+            1,
+            2,
+            2,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            14,
+            1,
+            0,
+            0
+          ],
+          [
+            3,
+            17,
+            0,
+            2,
+            80,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            2,
+            0,
+            16,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ms_per_doc_gpu": 0.938
+      }
+    },
+    "test_safecity_real": {
+      "type": {
+        "n": 632,
+        "accuracy": 0.9146,
+        "macro_f1": 0.7818,
+        "per_class_f1": {
+          "workplace": 0.3077,
+          "street/public": 0.8978,
+          "campus": 0.8302,
+          "transport": 0.9583,
+          "domestic": 0.9149
+        },
+        "per_class_recall": {
+          "workplace": 0.25,
+          "street/public": 0.9224,
+          "campus": 0.8148,
+          "transport": 0.9379,
+          "domestic": 0.9556
+        },
+        "confusion": [
+          [
+            2,
+            4,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            202,
+            2,
+            5,
+            6,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            8,
+            0,
+            44,
+            0,
+            2,
+            0
+          ],
+          [
+            2,
+            16,
+            0,
+            1,
+            287,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0,
+            43,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ms_per_doc_gpu": 0.717
+      }
+    },
+    "adversarial": {
+      "type": {
+        "n": 277,
+        "accuracy": 0.9603,
+        "macro_f1": 0.9566,
+        "per_class_f1": {
+          "workplace": 0.9859,
+          "street/public": 0.9512,
+          "online": 0.9351,
+          "campus": 0.9485,
+          "transport": 0.9524,
+          "domestic": 1.0,
+          "other": 0.9231
+        },
+        "per_class_recall": {
+          "workplace": 1.0,
+          "street/public": 0.975,
+          "online": 0.878,
+          "campus": 0.9787,
+          "transport": 0.9091,
+          "domestic": 1.0,
+          "other": 0.9474
+        },
+        "confusion": [
+          [
+            70,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            39,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            36,
+            3,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            46,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            1,
+            30,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            27,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            18
+          ]
+        ],
+        "ms_per_doc_gpu": 1.189
+      },
+      "urgency": {
+        "n": 277,
+        "accuracy": 0.9206,
+        "macro_f1": 0.9177,
+        "per_class_f1": {
+          "past": 0.9416,
+          "ongoing": 0.8727,
+          "immediate": 0.9388
+        },
+        "per_class_recall": {
+          "past": 0.9073,
+          "ongoing": 0.9231,
+          "immediate": 0.9583
+        },
+        "confusion": [
+          [
+            137,
+            14,
+            0
+          ],
+          [
+            2,
+            72,
+            4
+          ],
+          [
+            1,
+            1,
+            46
+          ]
+        ],
+        "ms_per_doc_gpu": 1.189
+      }
+    }
+  },
+  "ms_per_doc_cpu": 103.2
+}

@@ -1,0 +1,412 @@
+{
+  "duplicate_ids_removed": {
+    "train.jsonl": 0,
+    "seeded_train.jsonl": 0,
+    "dev.jsonl": 0,
+    "seeded_dev.jsonl": 0,
+    "test.jsonl": 0,
+    "seeded_test.jsonl": 0,
+    "adversarial.jsonl": 0
+  },
+  "near_duplicates_removed": {
+    "dev.jsonl": {
+      "removed": 54,
+      "max_similarity_p99": 0.9332
+    },
+    "seeded_dev.jsonl": {
+      "removed": 20,
+      "max_similarity_p99": 0.9237
+    },
+    "test.jsonl": {
+      "removed": 122,
+      "max_similarity_p99": 0.9397
+    },
+    "seeded_test.jsonl": {
+      "removed": 36,
+      "max_similarity_p99": 0.9389
+    },
+    "adversarial.jsonl": {
+      "removed": 65,
+      "max_similarity_p99": 0.9407
+    }
+  },
+  "splits": {
+    "train": {
+      "records": 6973,
+      "lang": {
+        "roman_ur": 2757,
+        "en": 2558,
+        "ur": 1293,
+        "mixed": 365
+      },
+      "harassment_type": {
+        "domestic": 710,
+        "transport": 912,
+        "workplace": 1412,
+        "street/public": 1189,
+        "campus": 945,
+        "online": 1242,
+        "other": 563
+      },
+      "urgency": {
+        "past": 3484,
+        "ongoing": 2431,
+        "immediate": 1058
+      },
+      "generator": {
+        "deepseek/deepseek-v4.1-flash": 3180,
+        "mistralai/mistral-small-3.2-24b-instruct": 2255,
+        "meta-llama/llama-4-scout": 1538
+      },
+      "spans": 39277,
+      "span_labels": {
+        "PERSON": 12125,
+        "QUASI_ID": 5141,
+        "LOCATION": 4480,
+        "ORG": 4442,
+        "PHONE": 3509,
+        "DATE": 2712,
+        "HANDLE": 1963,
+        "VEHICLE": 1294,
+        "EMAIL": 1187,
+        "ADDRESS": 963,
+        "ID_NUMBER": 882,
+        "CNIC": 579
+      },
+      "records_without_spans": 138,
+      "mean_words": 109.9,
+      "spans_added_by_annotator": 1271
+    },
+    "seeded_train": {
+      "records": 1962,
+      "lang": {
+        "en": 910,
+        "ur": 291,
+        "roman_ur": 699,
+        "mixed": 62
+      },
+      "harassment_type": {
+        "domestic": 83,
+        "unknown": 1021,
+        "street/public": 340,
+        "transport": 443,
+        "campus": 66,
+        "workplace": 9
+      },
+      "urgency": {
+        "past": 1962
+      },
+      "generator": {
+        "deepseek/deepseek-v4.1-flash": 1028,
+        "mistralai/mistral-small-3.2-24b-instruct": 636,
+        "meta-llama/llama-4-scout": 298
+      },
+      "spans": 9064,
+      "span_labels": {
+        "PERSON": 2391,
+        "LOCATION": 2062,
+        "ORG": 930,
+        "QUASI_ID": 920,
+        "PHONE": 743,
+        "VEHICLE": 646,
+        "DATE": 597,
+        "HANDLE": 235,
+        "ADDRESS": 195,
+        "ID_NUMBER": 137,
+        "EMAIL": 127,
+        "CNIC": 81
+      },
+      "records_without_spans": 14,
+      "mean_words": 78.1,
+      "spans_added_by_annotator": 226
+    },
+    "dev": {
+      "records": 498,
+      "lang": {
+        "mixed": 24,
+        "en": 208,
+        "roman_ur": 152,
+        "ur": 114
+      },
+      "harassment_type": {
+        "street/public": 76,
+        "transport": 64,
+        "campus": 71,
+        "workplace": 102,
+        "online": 101,
+        "other": 41,
+        "domestic": 43
+      },
+      "urgency": {
+        "ongoing": 173,
+        "immediate": 69,
+        "past": 256
+      },
+      "generator": {
+        "deepseek/deepseek-v4.1-flash": 269,
+        "meta-llama/llama-4-scout": 101,
+        "mistralai/mistral-small-3.2-24b-instruct": 128
+      },
+      "spans": 2851,
+      "span_labels": {
+        "PERSON": 833,
+        "QUASI_ID": 366,
+        "ORG": 351,
+        "LOCATION": 335,
+        "PHONE": 276,
+        "DATE": 199,
+        "HANDLE": 139,
+        "EMAIL": 96,
+        "VEHICLE": 94,
+        "ADDRESS": 66,
+        "ID_NUMBER": 62,
+        "CNIC": 34
+      },
+      "records_without_spans": 7,
+      "mean_words": 105.4,
+      "spans_added_by_annotator": 93
+    },
+    "seeded_dev": {
+      "records": 259,
+      "lang": {
+        "en": 123,
+        "roman_ur": 78,
+        "ur": 49,
+        "mixed": 9
+      },
+      "harassment_type": {
+        "unknown": 130,
+        "campus": 8,
+        "street/public": 42,
+        "transport": 67,
+        "domestic": 9,
+        "workplace": 3
+      },
+      "urgency": {
+        "past": 259
+      },
+      "generator": {
+        "deepseek/deepseek-v4.1-flash": 138,
+        "meta-llama/llama-4-scout": 56,
+        "mistralai/mistral-small-3.2-24b-instruct": 65
+      },
+      "spans": 1183,
+      "span_labels": {
+        "LOCATION": 283,
+        "PERSON": 278,
+        "QUASI_ID": 129,
+        "ORG": 127,
+        "DATE": 110,
+        "VEHICLE": 89,
+        "PHONE": 87,
+        "HANDLE": 22,
+        "ADDRESS": 15,
+        "ID_NUMBER": 15,
+        "EMAIL": 14,
+        "CNIC": 14
+      },
+      "records_without_spans": 3,
+      "mean_words": 75.7,
+      "spans_added_by_annotator": 43
+    },
+    "test": {
+      "records": 837,
+      "lang": {
+        "ur": 176,
+        "en": 242,
+        "roman_ur": 348,
+        "mixed": 71
+      },
+      "harassment_type": {
+        "transport": 114,
+        "domestic": 85,
+        "other": 65,
+        "online": 137,
+        "street/public": 143,
+        "workplace": 179,
+        "campus": 114
+      },
+      "urgency": {
+        "past": 411,
+        "immediate": 129,
+        "ongoing": 297
+      },
+      "generator": {
+        "anthropic/claude-haiku-5.5": 269,
+        "google/gemini-3.1-flash-lite": 568
+      },
+      "spans": 3994,
+      "span_labels": {
+        "PERSON": 1058,
+        "QUASI_ID": 688,
+        "ORG": 459,
+        "LOCATION": 457,
+        "DATE": 350,
+        "PHONE": 316,
+        "VEHICLE": 160,
+        "HANDLE": 158,
+        "ADDRESS": 110,
+        "EMAIL": 107,
+        "ID_NUMBER": 90,
+        "CNIC": 41
+      },
+      "records_without_spans": 14,
+      "mean_words": 122.9,
+      "spans_added_by_annotator": 246
+    },
+    "seeded_test": {
+      "records": 438,
+      "lang": {
+        "roman_ur": 162,
+        "en": 177,
+        "mixed": 23,
+        "ur": 76
+      },
+      "harassment_type": {
+        "street/public": 97,
+        "transport": 102,
+        "domestic": 19,
+        "unknown": 198,
+        "campus": 18,
+        "workplace": 4
+      },
+      "urgency": {
+        "past": 438
+      },
+      "generator": {
+        "google/gemini-3.1-flash-lite": 388,
+        "anthropic/claude-haiku-5.5": 50
+      },
+      "spans": 1744,
+      "span_labels": {
+        "LOCATION": 376,
+        "PERSON": 357,
+        "QUASI_ID": 222,
+        "ORG": 205,
+        "VEHICLE": 172,
+        "DATE": 137,
+        "PHONE": 131,
+        "HANDLE": 40,
+        "ID_NUMBER": 36,
+        "ADDRESS": 29,
+        "EMAIL": 23,
+        "CNIC": 16
+      },
+      "records_without_spans": 8,
+      "mean_words": 82.9,
+      "spans_added_by_annotator": 119
+    },
+    "adversarial": {
+      "records": 277,
+      "lang": {
+        "mixed": 22,
+        "ur": 54,
+        "en": 78,
+        "roman_ur": 123
+      },
+      "harassment_type": {
+        "domestic": 27,
+        "workplace": 70,
+        "campus": 47,
+        "online": 41,
+        "street/public": 40,
+        "other": 19,
+        "transport": 33
+      },
+      "urgency": {
+        "immediate": 48,
+        "past": 151,
+        "ongoing": 78
+      },
+      "generator": {
+        "google/gemini-3.1-flash-lite": 185,
+        "anthropic/claude-haiku-5.5": 92
+      },
+      "spans": 1518,
+      "span_labels": {
+        "PERSON": 397,
+        "QUASI_ID": 248,
+        "LOCATION": 185,
+        "DATE": 151,
+        "ORG": 147,
+        "PHONE": 146,
+        "VEHICLE": 55,
+        "HANDLE": 52,
+        "ID_NUMBER": 42,
+        "EMAIL": 38,
+        "ADDRESS": 35,
+        "CNIC": 22
+      },
+      "records_without_spans": 3,
+      "mean_words": 130.2,
+      "spans_added_by_annotator": 98
+    }
+  },
+  "generation": {
+    "anthropic/claude-haiku-5.5": {
+      "accepted": 411,
+      "rejected_attempts": 689,
+      "acceptance_per_attempt": 0.3736,
+      "top_rejection_reasons": {
+        "llm": 426,
+        "lang": 43,
+        "missing DATE": 37,
+        "missing LOCATION": 34,
+        "missing ORG": 34,
+        "missing PERSON": 28
+      }
+    },
+    "deepseek/deepseek-v4.1-flash": {
+      "accepted": 4615,
+      "rejected_attempts": 1089,
+      "acceptance_per_attempt": 0.8091,
+      "top_rejection_reasons": {
+        "summary leaks": 274,
+        "lang": 200,
+        "summary leaks token": 156,
+        "duplicated surface": 151,
+        "summary too short": 82,
+        "missing DATE": 49
+      }
+    },
+    "google/gemini-3.1-flash-lite": {
+      "accepted": 1141,
+      "rejected_attempts": 279,
+      "acceptance_per_attempt": 0.8035,
+      "top_rejection_reasons": {
+        "lang": 55,
+        "markup": 47,
+        "PHONE value changed": 39,
+        "summary leaks token": 26,
+        "summary leaks a quasi-identifier": 24,
+        "missing ORG": 21
+      }
+    },
+    "meta-llama/llama-4-scout": {
+      "accepted": 1993,
+      "rejected_attempts": 4303,
+      "acceptance_per_attempt": 0.3166,
+      "top_rejection_reasons": {
+        "llm": 2531,
+        "summary leaks": 520,
+        "lang": 344,
+        "markup": 169,
+        "duplicated surface": 162,
+        "summary leaks token": 75
+      }
+    },
+    "mistralai/mistral-small-3.2-24b-instruct": {
+      "accepted": 3084,
+      "rejected_attempts": 3933,
+      "acceptance_per_attempt": 0.4395,
+      "top_rejection_reasons": {
+        "summary leaks": 1084,
+        "markup": 907,
+        "lang": 418,
+        "summary leaks a number or handle": 166,
+        "missing LOCATION": 155,
+        "summary leaks token": 132
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "hash": {
+    "ranking": {
+      "ndcg@5": 0.6504,
+      "mrr": 0.6113,
+      "recall@5": 0.7854,
+      "p@1": 0.4528
+    },
+    "selection_tuned_on_dev": {
+      "threshold": 0.1666,
+      "precision": 0.4074,
+      "recall": 0.3613,
+      "f1": 0.383,
+      "no_match_rate": 0.3031
+    },
+    "ms_per_query": 0.07
+  },
+  "bm25": {
+    "ranking": {
+      "ndcg@5": 0.6727,
+      "mrr": 0.6269,
+      "recall@5": 0.7913,
+      "p@1": 0.4803
+    },
+    "selection_tuned_on_dev": {
+      "threshold": 0.957,
+      "precision": 0.4577,
+      "recall": 0.4745,
+      "f1": 0.4659,
+      "no_match_rate": 0.0
+    },
+    "ms_per_query": 0.05
+  },
+  "st:BAAI/bge-m3": {
+    "ranking": {
+      "ndcg@5": 0.7575,
+      "mrr": 0.6537,
+      "recall@5": 0.9134,
+      "p@1": 0.4724
+    },
+    "selection_tuned_on_dev": {
+      "threshold": 0.559,
+      "precision": 0.345,
+      "recall": 0.6861,
+      "f1": 0.4591,
+      "no_match_rate": 0.0906
+    },
+    "ms_per_query": 19.44,
+    "selection_production_threshold_0.50": {
+      "threshold": 0.5,
+      "precision": 0.2812,
+      "recall": 0.8066,
+      "f1": 0.417,
+      "no_match_rate": 0.0
+    }
+  },
+  "st:intfloat/multilingual-e5-base": {
+    "ranking": {
+      "ndcg@5": 0.6828,
+      "mrr": 0.5993,
+      "recall@5": 0.811,
+      "p@1": 0.4213
+    },
+    "selection_tuned_on_dev": {
+      "threshold": 0.7884,
+      "precision": 0.2327,
+      "recall": 0.5876,
+      "f1": 0.3333,
+      "no_match_rate": 0.1102
+    },
+    "ms_per_query": 16.71
+  }
+}

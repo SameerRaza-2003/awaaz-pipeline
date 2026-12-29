@@ -1,0 +1,29 @@
+# trained weights and run outputs are large; keep them out of git
+checkpoints/
+models/
+runs/
+wandb/
+*.safetensors
+*.gguf
+
+# downloaded third-party datasets (see scripts/download_real_data.py for sources and terms)
+data/raw/
+
+# pilot runs
+data/pilot*/
+
+# converted third-party data inherits the source terms; rebuild with: python -m awaazbench.real
+data/awaazbench/real/
+results/*/smoke*.json
+
+# seeded records contain SafeCity text (rebuild with generate --source safecity); raw rejection logs are local
+data/awaazbench/seeded_*
+data/awaazbench/*.rejects.jsonl
+data/*.log
+data/check/
+
+# rewriter outputs and judge notes quote SafeCity-seeded test reports; their aggregates are in results/REPORT.md
+results/rewriter/outputs/
+results/rewriter/judge.json
+results/*.log
+data/awaazbench/rewriter_targets.jsonl

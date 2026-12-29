@@ -1,0 +1,449 @@
+{
+  "run": "cls-tfidf",
+  "args": {
+    "run": "cls-tfidf",
+    "model": "xlm-roberta-base",
+    "baseline": "tfidf",
+    "tasks": [
+      "type",
+      "urgency"
+    ],
+    "sources": [
+      "synthetic",
+      "seeded",
+      "safecity"
+    ],
+    "train_size": 0,
+    "epochs": 4,
+    "lr": 3e-05,
+    "batch": 16,
+    "max_len": 384,
+    "seed": 42,
+    "save": false
+  },
+  "n_train": 16136,
+  "test": {
+    "test_synthetic": {
+      "type": {
+        "n": 837,
+        "accuracy": 0.9486,
+        "macro_f1": 0.9463,
+        "per_class_f1": {
+          "workplace": 0.9722,
+          "street/public": 0.9362,
+          "online": 0.9635,
+          "campus": 0.9397,
+          "transport": 0.9292,
+          "domestic": 0.9302,
+          "other": 0.9531
+        },
+        "per_class_recall": {
+          "workplace": 0.9777,
+          "street/public": 0.9231,
+          "online": 0.9635,
+          "campus": 0.9561,
+          "transport": 0.9211,
+          "domestic": 0.9412,
+          "other": 0.9385
+        },
+        "confusion": [
+          [
+            175,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            132,
+            0,
+            1,
+            7,
+            1,
+            1
+          ],
+          [
+            3,
+            0,
+            132,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            2,
+            2,
+            109,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            4,
+            0,
+            4,
+            105,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0,
+            80,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            3,
+            61
+          ]
+        ],
+        "ms_per_doc_cpu": 0.771
+      },
+      "urgency": {
+        "n": 837,
+        "accuracy": 0.9008,
+        "macro_f1": 0.8976,
+        "per_class_f1": {
+          "past": 0.9201,
+          "ongoing": 0.8806,
+          "immediate": 0.8921
+        },
+        "per_class_recall": {
+          "past": 0.8686,
+          "ongoing": 0.9192,
+          "immediate": 0.9612
+        },
+        "confusion": [
+          [
+            357,
+            46,
+            8
+          ],
+          [
+            7,
+            273,
+            17
+          ],
+          [
+            1,
+            4,
+            124
+          ]
+        ],
+        "ms_per_doc_cpu": 0.774
+      }
+    },
+    "test_seeded": {
+      "type": {
+        "n": 240,
+        "accuracy": 0.8292,
+        "macro_f1": 0.7054,
+        "per_class_f1": {
+          "workplace": 0.25,
+          "street/public": 0.844,
+          "campus": 0.7568,
+          "transport": 0.8525,
+          "domestic": 0.8235
+        },
+        "per_class_recall": {
+          "workplace": 0.25,
+          "street/public": 0.9485,
+          "campus": 0.7778,
+          "transport": 0.7647,
+          "domestic": 0.7368
+        },
+        "confusion": [
+          [
+            1,
+            2,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            92,
+            0,
+            1,
+            3,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            0,
+            14,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            20,
+            0,
+            1,
+            78,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            2,
+            0,
+            14,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ms_per_doc_cpu": 0.568
+      }
+    },
+    "test_safecity_real": {
+      "type": {
+        "n": 632,
+        "accuracy": 0.8766,
+        "macro_f1": 0.6832,
+        "per_class_f1": {
+          "workplace": 0.0,
+          "street/public": 0.868,
+          "campus": 0.75,
+          "transport": 0.9256,
+          "domestic": 0.8723
+        },
+        "per_class_recall": {
+          "workplace": 0.0,
+          "street/public": 0.8858,
+          "campus": 0.7222,
+          "transport": 0.915,
+          "domestic": 0.9111
+        },
+        "confusion": [
+          [
+            0,
+            4,
+            0,
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            194,
+            2,
+            4,
+            13,
+            5,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            9,
+            0,
+            39,
+            4,
+            2,
+            0
+          ],
+          [
+            3,
+            19,
+            0,
+            3,
+            280,
+            1,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            1,
+            1,
+            41,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ms_per_doc_cpu": 0.164
+      }
+    },
+    "adversarial": {
+      "type": {
+        "n": 277,
+        "accuracy": 0.9134,
+        "macro_f1": 0.9034,
+        "per_class_f1": {
+          "workplace": 0.9353,
+          "street/public": 0.8974,
+          "online": 0.9,
+          "campus": 0.9293,
+          "transport": 0.9231,
+          "domestic": 0.9153,
+          "other": 0.8235
+        },
+        "per_class_recall": {
+          "workplace": 0.9286,
+          "street/public": 0.875,
+          "online": 0.878,
+          "campus": 0.9787,
+          "transport": 0.9091,
+          "domestic": 1.0,
+          "other": 0.7368
+        },
+        "confusion": [
+          [
+            65,
+            1,
+            2,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            35,
+            1,
+            2,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            36,
+            2,
+            0,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            46,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            30,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            27,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0,
+            3,
+            14
+          ]
+        ],
+        "ms_per_doc_cpu": 0.784
+      },
+      "urgency": {
+        "n": 277,
+        "accuracy": 0.8881,
+        "macro_f1": 0.8826,
+        "per_class_f1": {
+          "past": 0.9167,
+          "ongoing": 0.8293,
+          "immediate": 0.902
+        },
+        "per_class_recall": {
+          "past": 0.8742,
+          "ongoing": 0.8718,
+          "immediate": 0.9583
+        },
+        "confusion": [
+          [
+            132,
+            17,
+            2
+          ],
+          [
+            4,
+            68,
+            6
+          ],
+          [
+            1,
+            1,
+            46
+          ]
+        ],
+        "ms_per_doc_cpu": 0.739
+      }
+    }
+  }
+}

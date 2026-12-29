@@ -17,6 +17,25 @@ class EmbeddingProvider(Protocol):
     async def embed(self, texts: list[str]) -> list[list[float]]: ...
 
 
+class LocalEmbeddings:
+    """Fine-tuned encoder served by the local ML server (ml/awaazbench/serve.py)."""
+
+    def __init__(self) -> None:
+        from app import ml_client
+
+        if not ml_client.enabled():
+            raise RuntimeError("ML_SERVER_URL not set")
+        self.client = ml_client
+        self.name = "local:pending"
+
+    async def embed(self, texts: list[str], kind: str = "query") -> list[list[float]]:
+        out = await self.client.embed(texts, kind)
+        if out is None:
+            raise RuntimeError("local ML server unavailable")
+        self.name, vecs = out
+        return vecs
+
+
 class OpenRouterEmbeddings:
     def __init__(self) -> None:
         s = get_settings()
@@ -81,10 +100,13 @@ def get_provider() -> EmbeddingProvider:
     if _cached is not None:
         return _cached
     choice = get_settings().embedding_provider
-    order = {"openrouter": ["openrouter", "fastembed", "hash"], "fastembed": ["fastembed", "hash"], "hash": ["hash"]}[choice]
+    order = {"local": ["local", "openrouter", "fastembed", "hash"], "openrouter": ["openrouter", "fastembed", "hash"],
+             "fastembed": ["fastembed", "hash"], "hash": ["hash"]}[choice]
     for name in order:
         try:
-            if name == "openrouter":
+            if name == "local":
+                _cached = LocalEmbeddings()
+            elif name == "openrouter":
                 _cached = OpenRouterEmbeddings()
             elif name == "fastembed":
                 _cached = FastEmbedEmbeddings()
@@ -102,11 +124,18 @@ def reset_provider() -> None:
     _cached = None
 
 
-async def embed_with_fallback(texts: list[str]) -> tuple[str, list[list[float]]]:
-    """Embed with the configured provider; on failure drop to the hashing provider."""
+async def embed_with_fallback(texts: list[str], kind: str = "query") -> tuple[str, list[list[float]]]:
+    """Embed with the configured provider; on failure drop to the hashing provider.
+
+    kind is "query" (a case), "passage" (a community description) or "duplicate" (a story compared with other
+    stories, served by the separate duplicate encoder); only the local encoder uses it.
+    """
     global _cached
     p = get_provider()
     try:
+        if isinstance(p, LocalEmbeddings):
+            vecs = await p.embed(texts, kind)
+            return p.name, vecs
         return p.name, await p.embed(texts)
     except Exception:  # noqa: BLE001
         _cached = HashEmbeddings()

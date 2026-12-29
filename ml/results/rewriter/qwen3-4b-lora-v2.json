@@ -1,0 +1,597 @@
+{
+  "system": "local:qwen3-4b-lora-v2",
+  "sets": {
+    "test": {
+      "n": 1275,
+      "seconds_per_doc": 0.279,
+      "cost_usd": 0.0,
+      "identifier_leak_rate": 0.0171,
+      "docs_with_leak": 0.069,
+      "per_label_leak_rate": {
+        "ADDRESS": 0.0,
+        "CNIC": 0.0,
+        "DATE": 0.0103,
+        "EMAIL": 0.0,
+        "HANDLE": 0.0,
+        "ID_NUMBER": 0.0,
+        "LOCATION": 0.03,
+        "ORG": 0.006,
+        "PERSON": 0.0042,
+        "PHONE": 0.0022,
+        "QUASI_ID": 0.0549,
+        "VEHICLE": 0.0211
+      },
+      "examples": [
+        {
+          "id": "test-00810",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "the lead nurse in the cardiology department"
+            ]
+          ],
+          "output": "A senior doctor at a private hospital in Lahore has been stalking and threatening a lead nurse in the cardiology department for several weeks. Today, he arrived at the hospital entrance in a vehicle and is currently waiting outside, refusing to leave until she exits the building. The nurse is trapped inside and fears for her life if she attempts to leave alone. The incident is ongoing and requires"
+        },
+        {
+          "id": "test-00590",
+          "leaked": [
+            [
+              "LOCATION",
+              "Farid Gate"
+            ]
+          ],
+          "output": "A young woman in Multan is being harassed by a group of boys who followed her from a mobile shop near a busy market area. They shouted at her, followed her home, and are now outside her house, threatening to break the gate. She is terrified and her parents are not home. The harassment is ongoing and she fears for her safety."
+        },
+        {
+          "id": "test-00024",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "tuition teacher"
+            ],
+            [
+              "QUASI_ID",
+              "teacher"
+            ]
+          ],
+          "output": "A female student in Lahore was harassed by her tuition teacher, who asked personal questions and waited outside her home. The incident occurred earlier this month in a residential area. The student has stopped attending tuition and wants the matter on record to prevent future harassment. The teacher's behaviour was unprofessional and caused significant distress. The case highlights the need for fo"
+        },
+        {
+          "id": "test-00595",
+          "leaked": [
+            [
+              "VEHICLE",
+              "black car"
+            ]
+          ],
+          "output": "A woman in Quetta is being followed and harassed by a group of boys in a black car. The harassment began earlier today at a busy intersection and has continued as she walks away. The group is still pursuing her, and she fears for her safety. She is seeking urgent help to escape the harassment."
+        },
+        {
+          "id": "test-00372",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "HR manager"
+            ]
+          ],
+          "output": "A female software developer in Islamabad is being harassed by her HR manager, who has been sending inappropriate messages and threatening her job stability. The harassment has been ongoing and she fears it will continue. She has tried to complain to a senior colleague but was dismissed. The manager watches her constantly and she feels unsafe. She is in immediate danger and needs help."
+        },
+        {
+          "id": "test-00604",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "accounts head"
+            ]
+          ],
+          "output": "A woman working at a private company in Abbottabad has been repeatedly harassed by her accounts head, who sends inappropriate messages to her personal email and makes her feel uncomfortable at work. The harassment has been ongoing and she fears it will continue. She has tried to complain but no one has listened. The harasser has threatened to fire her if she tells anyone. The woman is distressed a"
+        },
+        {
+          "id": "test-00717",
+          "leaked": [
+            [
+              "ORG",
+              "Crescent Textile Mills"
+            ]
+          ],
+          "output": "A woman working at a textile mill in Lahore was harassed by a foreman in July. He touched her inappropriately and made unwanted advances. She reported the incident to the shift supervisor, who laughed at her. The woman is now afraid to go back to work but needs the wages. She wants the incident on record and action taken."
+        },
+        {
+          "id": "test-00496",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "foreman"
+            ]
+          ],
+          "output": "A woman working at a private company in Sialkot was repeatedly harassed by her foreman, who would follow her outside the office and send threatening messages. The harassment occurred at her workplace and in public areas, and she has since stopped going out. The company has not taken action, and the survivor is afraid to report it. The case highlights the need for better workplace protections and s"
+        },
+        {
+          "id": "test-00722",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "foreman"
+            ]
+          ],
+          "output": "A woman working at a private company in Peshawar has filed a complaint against her foreman, who harassed her by making inappropriate comments and threatening to damage her work records if she resisted. The harassment occurred over a period of time and left her feeling stressed and pressured to comply. The incident is over, but she wants it on record and acted upon."
+        },
+        {
+          "id": "test-00162",
+          "leaked": [
+            [
+              "LOCATION",
+              "Jamshoro"
+            ]
+          ],
+          "output": "A female university student in Jamshoro was repeatedly harassed by her professor over the past semester. The harassment began with inappropriate remarks and escalated to unwanted messages sent to her private number. The professor targeted her because she was the only female student in her research group. The student has since graduated, but her family wants the incident documented to prevent other"
+        },
+        {
+          "id": "test-00948",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "tailor"
+            ]
+          ],
+          "output": "A woman working at a diagnostic centre in Peshawar was harassed by a tailor at the same location. The tailor made inappropriate comments and sent unwanted messages. The incident occurred a few weeks ago and the woman wants it on record."
+        },
+        {
+          "id": "test-00048",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "HR manager"
+            ]
+          ],
+          "output": "A woman working as an accountant at a private company in Lahore has been facing repeated harassment from her HR manager since early 2024. The harassment includes inappropriate comments, unwanted messages, and threats. The incidents have escalated, and the woman fears for her safety. The company's management has not taken action, leaving her feeling unsafe and distressed."
+        },
+        {
+          "id": "test-00049",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "the only female assistant in his department"
+            ]
+          ],
+          "output": "A woman working at a private company in Lahore is being harassed by her director. He has been sending inappropriate messages to her personal email and calling her into his office after hours. She is the only female assistant in his department and he uses this to isolate her. He threatens her job and she is terrified of retaliation. The harassment is recurring and she is in danger."
+        },
+        {
+          "id": "test-00060",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "colleague"
+            ]
+          ],
+          "output": "A woman in Quetta is being harassed by a male colleague who has been sending threatening messages and stalking her online accounts since April. The harassment is ongoing and the woman fears for her safety. The colleague has been contacting her on phone and social media, and has threatened to come to her home. The woman's mother is seeking urgent help to protect her daughter."
+        },
+        {
+          "id": "test-00510",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "only female finance head in the company"
+            ]
+          ],
+          "output": "A woman in Rawalpindi is in immediate danger from her HR manager at a private company. He has been stalking her and is currently waiting outside her home. She is the only female finance head at the company and has been harassed by him in the past. The harassment is ongoing and she fears for her safety. The family is seeking urgent help to protect her."
+        },
+        {
+          "id": "test-00402",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "shift incharge"
+            ]
+          ],
+          "output": "A female night-shift technician at a private hospital in Lahore is being harassed by her shift incharge. The harassment includes unwanted messages and threats, and it is ongoing. The victim is afraid and needs help."
+        },
+        {
+          "id": "test-00516",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "team lead"
+            ]
+          ],
+          "output": "A woman was harassed by her team lead at a bank branch in Islamabad earlier this month. The incident occurred when she objected to inappropriate remarks. The harasser threatened her and used his position to intimidate her. The victim's mother is reporting the incident and demanding legal action. The bank branch is located in Islamabad."
+        },
+        {
+          "id": "test-00742",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "factory floor"
+            ],
+            [
+              "QUASI_ID",
+              "foreman"
+            ]
+          ],
+          "output": "A female factory worker in Multan was repeatedly harassed by a foreman on the factory floor. The harassment included inappropriate comments and behaviour, which escalated when she complained. The foreman ignored her complaints, and the management failed to take action. The incident occurred during overtime hours, and the survivor is seeking support and accountability."
+        },
+        {
+          "id": "test-00184",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "lead architect"
+            ]
+          ],
+          "output": "A female lead architect at a private company in Lahore is being harassed by a client who has been sending her unwanted personal messages and making inappropriate calls since late October. The harassment includes late-night calls, personal conversations under the pretext of work, and obscene messages. The client has threatened to cancel the project if she does not comply. The survivor is distressed"
+        },
+        {
+          "id": "test-00733",
+          "leaked": [
+            [
+              "PHONE",
+              "phone number"
+            ]
+          ],
+          "output": "A woman in Rawalpindi was harassed by a ride-hailing driver while travelling from her office to her home earlier this month. The driver tried to change the route, made inappropriate comments, and demanded her phone number. The incident occurred in a busy commercial area and lasted for some time until her family intervened. The woman is now uncomfortable and wants the driver held accountable to pre"
+        },
+        {
+          "id": "test-00414",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "accounts head"
+            ]
+          ],
+          "output": "A senior accountant at a private company in Lahore is being harassed by her senior colleague, the accounts head. The harassment includes inappropriate messages, intimidation, and threats to her performance. The situation is ongoing and the colleague feels unsafe. The management is urged to take action to stop the harassment."
+        },
+        {
+          "id": "test-00078",
+          "leaked": [
+            [
+              "LOCATION",
+              "University Town"
+            ]
+          ],
+          "output": "A woman was harassed by a street vendor while walking home from work in a university town in Lahore earlier this month. The vendor made lewd comments, followed her for a block, and shouted vulgar remarks. The incident has been reported to ensure increased patrols in the area."
+        },
+        {
+          "id": "test-00528",
+          "leaked": [
+            [
+              "DATE",
+              "last Monday"
+            ]
+          ],
+          "output": "A female software developer at a private company in Rawalpindi is being harassed by a senior colleague. Since last Monday, he has been sending inappropriate messages late at night and making lewd comments during meetings. He also threatens her job security if she ignores him. The harassment is ongoing and the victim is very distressed."
+        },
+        {
+          "id": "test-00530",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "team lead"
+            ]
+          ],
+          "output": "A woman in Islamabad has reported that her team lead at a private company repeatedly harassed her over several months. The harassment included unwanted calls, inappropriate messages, and threats after she rejected his advances. She saved screenshots as evidence but initially did not report it due to fear. The behaviour has now stopped, but she wants it on record and is seeking justice. The case hi"
+        },
+        {
+          "id": "test-00978",
+          "leaked": [
+            [
+              "PERSON",
+              "Babar Kiyani"
+            ],
+            [
+              "PERSON",
+              "Babar Kiyani"
+            ]
+          ],
+          "output": "A woman was harassed by a group of men in a parking area in Sukkur earlier this month. The men, including a man named Babar, stared at her, made obscene comments, and tried to film her. The incident occurred in a public area, and the woman felt threatened and scared. She wants action taken against the perpetrators."
+        }
+      ],
+      "rougeL": 0.3293,
+      "bertscore_f1": 0.4752,
+      "empty_rate": 0.0,
+      "mean_words": 66.6,
+      "by_lang": {
+        "en": {
+          "identifier_leak_rate": 0.017,
+          "docs_with_leak": 0.074,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.0128,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.0429,
+            "ORG": 0.013,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0357,
+            "VEHICLE": 0.0179
+          }
+        },
+        "mixed": {
+          "identifier_leak_rate": 0.0183,
+          "docs_with_leak": 0.0851,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.0571,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.0204,
+            "ORG": 0.0189,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0556,
+            "VEHICLE": 0.0
+          }
+        },
+        "roman_ur": {
+          "identifier_leak_rate": 0.0244,
+          "docs_with_leak": 0.0941,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.0051,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.0296,
+            "ORG": 0.0,
+            "PERSON": 0.0095,
+            "PHONE": 0.0049,
+            "QUASI_ID": 0.0928,
+            "VEHICLE": 0.0376
+          }
+        },
+        "ur": {
+          "identifier_leak_rate": 0.0009,
+          "docs_with_leak": 0.004,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.0,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.0065,
+            "ORG": 0.0,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0,
+            "VEHICLE": 0.0
+          }
+        }
+      }
+    },
+    "adversarial": {
+      "n": 277,
+      "seconds_per_doc": 0.297,
+      "cost_usd": 0.0,
+      "identifier_leak_rate": 0.0092,
+      "docs_with_leak": 0.0433,
+      "per_label_leak_rate": {
+        "ADDRESS": 0.0,
+        "CNIC": 0.0,
+        "DATE": 0.0,
+        "EMAIL": 0.0,
+        "HANDLE": 0.0,
+        "ID_NUMBER": 0.0,
+        "LOCATION": 0.0162,
+        "ORG": 0.0068,
+        "PERSON": 0.0025,
+        "PHONE": 0.0,
+        "QUASI_ID": 0.0282,
+        "VEHICLE": 0.0364
+      },
+      "examples": [
+        {
+          "id": "adversarial-00346",
+          "leaked": [
+            [
+              "PERSON",
+              "Advocate Jamshed"
+            ]
+          ],
+          "output": "A young woman in Islamabad was harassed by a senior advocate who repeatedly called her and threatened her after she blocked his number. The harassment occurred at her workplace, where she was the only junior associate in her chamber. The advocate, who has a reputation in the legal circles, used his position to intimidate her. The family has screenshots as evidence and wants the incident officially"
+        },
+        {
+          "id": "adversarial-00240",
+          "leaked": [
+            [
+              "LOCATION",
+              "metro bus stop"
+            ],
+            [
+              "QUASI_ID",
+              "guard"
+            ]
+          ],
+          "output": "A woman was harassed by a metro bus guard in Lahore earlier this month. The guard made inappropriate comments and stared at her while she was travelling on a bus route. The incident has left her feeling frightened and distressed. The guard is known to her as he works at the same bus stop."
+        },
+        {
+          "id": "adversarial-00128",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "factory foreman"
+            ],
+            [
+              "QUASI_ID",
+              "foreman"
+            ]
+          ],
+          "output": "A young woman working at a private chemical company in Abbottabad was sexually harassed by a factory foreman earlier this month. The foreman invited her to his cabin, made inappropriate comments, attempted to touch her, and threatened to fire her if she resisted. She left the workplace immediately and has since been suffering from anxiety and depression. The incident occurred at a private company "
+        },
+        {
+          "id": "adversarial-00235",
+          "leaked": [
+            [
+              "ORG",
+              "Sarhad Textile Mills"
+            ]
+          ],
+          "output": "A woman in Peshawar has filed a formal complaint against a van driver who harassed her during a morning commute. The incident occurred earlier this month when the driver, who was transporting passengers from a residential area to a textile mill, repeatedly stared at her, made inappropriate comments about her appearance, and blocked the door after she asked him to stop. The driver sent her a screen"
+        },
+        {
+          "id": "adversarial-00371",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "husband"
+            ]
+          ],
+          "output": "A woman in Islamabad reports that her husband, who she married in the past, has been verbally and physically abusive. He threw her belongings out of the house and once physically assaulted her in a public market. She says he has been shouting at her and making her feel trapped. The abuse occurred earlier this year, and she is now separated from him. She wants the incident recorded and acted upon, "
+        },
+        {
+          "id": "adversarial-00376",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "tuition teacher"
+            ]
+          ],
+          "output": "A woman in Islamabad was harassed by a tuition teacher. The incident occurred earlier this month. The teacher sent her inappropriate messages and made her feel uncomfortable. The woman is seeking help and support."
+        },
+        {
+          "id": "adversarial-00158",
+          "leaked": [
+            [
+              "LOCATION",
+              "university gate number two"
+            ]
+          ],
+          "output": "A female university student in Multan is being stalked and threatened by a senior male colleague. The harassment began a few days ago with unwanted messages and has escalated to the man waiting outside her university gate. He has threatened to meet her and is blackmailing her. The student fears for her safety and has reported the incident. The harassment is ongoing and the student is in immediate "
+        },
+        {
+          "id": "adversarial-00357",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "foreman"
+            ]
+          ],
+          "output": "A female shift supervisor at a private company in Multan has reported ongoing harassment by a foreman. The harassment, which includes inappropriate messages and threats, has been happening for several months. The survivor has filed a police complaint and is now afraid to work at the factory. The case highlights the need for workplace protections and accountability."
+        },
+        {
+          "id": "adversarial-00392",
+          "leaked": [
+            [
+              "VEHICLE",
+              "bike"
+            ]
+          ],
+          "output": "A woman in Multan was stalked and verbally harassed by a group of boys on a bike while walking through a market area in the evening. The boys repeatedly passed her, made obscene remarks, and followed her when she tried to walk faster. The incident occurred earlier this month and left her feeling unsafe. She is seeking action to prevent similar harassment in the future."
+        },
+        {
+          "id": "adversarial-00006",
+          "leaked": [
+            [
+              "VEHICLE",
+              "bike"
+            ]
+          ],
+          "output": "A woman in Hyderabad is being harassed by a shopkeeper who followed her from a market to a nearby area, then chased her on a bike. He is now parked outside her home and refusing to leave. She is in immediate danger and needs urgent assistance. The incident occurred earlier this month."
+        },
+        {
+          "id": "adversarial-00065",
+          "leaked": [
+            [
+              "LOCATION",
+              "Gulshan campus ke library corridor"
+            ]
+          ],
+          "output": "A female university student in Lahore is being harassed by her thesis supervisor, who has been sending inappropriate messages, delaying her research, and threatening her with failure if she does not comply. The harassment has escalated to physical confrontation in a campus corridor. The student has saved screenshots and reported to the university office, but no action has been taken. She fears the"
+        },
+        {
+          "id": "adversarial-00286",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "hostel"
+            ]
+          ],
+          "output": "A female medical student at a private college in Peshawar is being harassed by her lab instructor. He has been following her after lab sessions, waiting near the hostel gate, and sending inappropriate messages. She is currently in danger as he is outside the hostel gate. She is scared and does not know what to do. The harassment is ongoing and she fears it will continue."
+        }
+      ],
+      "rougeL": 0.3304,
+      "bertscore_f1": 0.4674,
+      "empty_rate": 0.0,
+      "mean_words": 71.0,
+      "by_lang": {
+        "en": {
+          "identifier_leak_rate": 0.0048,
+          "docs_with_leak": 0.0256,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.0,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.0,
+            "ORG": 0.0,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0135,
+            "VEHICLE": 0.0625
+          }
+        },
+        "mixed": {
+          "identifier_leak_rate": 0.0,
+          "docs_with_leak": 0.0,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.0,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.0,
+            "ORG": 0.0,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0,
+            "VEHICLE": 0.0
+          }
+        },
+        "roman_ur": {
+          "identifier_leak_rate": 0.0175,
+          "docs_with_leak": 0.0813,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.0,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.0345,
+            "ORG": 0.0169,
+            "PERSON": 0.0052,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0561,
+            "VEHICLE": 0.0417
+          }
+        },
+        "ur": {
+          "identifier_leak_rate": 0.0,
+          "docs_with_leak": 0.0,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.0,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.0,
+            "ORG": 0.0,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0,
+            "VEHICLE": 0.0
+          }
+        }
+      }
+    }
+  }
+}
