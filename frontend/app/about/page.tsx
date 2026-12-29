@@ -316,7 +316,7 @@ export default function About() {
           </h2>
           <p className="mt-2 text-body text-ink-2">
             Besides the agents, Awaaz runs four models we trained ourselves on AwaazBench, our dataset of about 11,000 harassment reports in English,
-            Roman Urdu and Urdu. They run on Awaaz&apos;s own server and are switched on in the model gateway. Results are on a test set that was never
+            Roman Urdu and Urdu. They run on Awaaz&apos;s own server and are switched on in the AI Control Center. Results are on a test set that was never
             used to build them.
           </p>
           <div className="mt-4 overflow-x-auto">

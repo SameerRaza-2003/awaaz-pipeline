@@ -202,7 +202,7 @@ Inside the real pipeline, switching on the trained tagger cuts public summaries 
 
 **Reporting in Urdu and Roman Urdu.** Awaaz follows the language she writes in, message by message: the interview, the fallback questions and the system replies all come in English, Roman Urdu or Urdu, and Urdu renders in Nastaliq. A guard keeps one question per reply in every language. The drafts for the authorities stay in English, and the review screen explains this in her language.
 
-**Model gateway.** At `/gateway`, staff choose live which model serves each task: the hosted LLM or a local LLM per agent, the regex scanner or the trained tagger, hosted or local drafting, the classifier, and the embeddings. There are presets (Original, Trained models, Private), live provider health and an audit log. The emergency agents always stay on the hosted model.
+**AI Control Center (model gateway).** At `/gateway`, staff choose live which model serves each task: the hosted LLM or a local LLM per agent, the regex scanner or the trained tagger, hosted or local drafting, the classifier, and the embeddings. There are presets (Original, Trained models, Private), live provider health and an audit log. The emergency agents always stay on the hosted model.
 
 Full write-ups:
 
@@ -355,13 +355,13 @@ make dev
     <td width="33%" valign="top"><b>Authorities dashboard</b><br>Open <code>/authorities</code> and sign in with <code>POLICE_DEMO_USER</code> and <code>POLICE_DEMO_PASSWORD</code>.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>Case review</b><br>Open <code>/review</code> and sign in with <code>REVIEWER_USER</code> and <code>REVIEWER_PASSWORD</code>. Change the default password anywhere but a local demo.</td>
+    <td colspan="3" valign="top"><b>Case review</b><br>Open <b>Reviewer dashboard</b> in the header (<code>/review</code>) and sign in with <code>REVIEWER_USER</code> and <code>REVIEWER_PASSWORD</code>. Change the default password anywhere but a local demo.</td>
   </tr>
   <tr>
     <td colspan="3" valign="top"><b>Higher authority oversight</b><br>Open <code>/oversight</code> and sign in with <code>OVERSIGHT_USER</code> and <code>OVERSIGHT_PASSWORD</code>. Set <code>HIGHER_AUTHORITY_EMAILS</code> to receive the reports by email; in sandbox mode, add the same addresses to <code>OUTBOUND_ALLOWLIST</code>.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>Model gateway</b><br>Open <code>/gateway</code> and sign in with the reviewer account to choose, live, which model serves each task.</td>
+    <td colspan="3" valign="top"><b>AI Control Center</b><br>Open it from the header (<code>/gateway</code>) and sign in with the reviewer account to choose, live, which model serves each task.</td>
   </tr>
 </table>
 

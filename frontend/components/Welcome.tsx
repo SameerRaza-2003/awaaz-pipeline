@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { EmergencyNumbers } from "@/components/chat/parts";
@@ -28,16 +27,6 @@ export function Welcome({ onContinue, onEmergency }: { onContinue: () => void; o
         />
 
         <div className="relative mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 pb-6 pt-8 sm:px-8 lg:pt-10">
-          <Link
-            href="/guide"
-            className="mb-8 flex items-center justify-between gap-3 rounded-md border border-line-strong bg-surface px-4 py-3 text-small hover:border-ink"
-          >
-            <span>
-              <span className="font-semibold">Judging Awaaz?</span>{" "}
-              <span className="text-ink-2">Start with the judges&apos; guide: test accounts and a step-by-step tour.</span>
-            </span>
-            <ArrowRight size={18} strokeWidth={1.75} className="shrink-0" aria-hidden />
-          </Link>
           <Image
             src="/solidarity.svg"
             alt=""

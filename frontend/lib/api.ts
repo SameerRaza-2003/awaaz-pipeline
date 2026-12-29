@@ -29,13 +29,6 @@ export type Health = {
     embedding_provider: string;
     trained_models: boolean;
   };
-  demo: {
-    default_contact: string | null;
-    default_discord: boolean;
-    sms_provider: string;
-    call_provider: string;
-    email_configured: boolean;
-  } | null;
 };
 
 export type Drafts = {
