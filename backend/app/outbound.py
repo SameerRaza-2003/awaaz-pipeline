@@ -7,6 +7,7 @@ import asyncio
 import re
 import smtplib
 import ssl
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import timedelta
@@ -119,9 +120,12 @@ class MacroDroidCaller:
     The macro is triggered by its webhook URL; `to` and `text` are passed along for macros that use them."""
 
     def place_call(self, to: str, say_text: str) -> str:
-        url = get_settings().macrodroid_call_endpoint
+        s = get_settings()
+        url = s.macrodroid_call_endpoint
         if not url:
             raise RuntimeError("MacroDroid is not configured (MACRODROID_URL + MACRODROID_CALL_ID)")
+        if s.sms_provider == "macrodroid":  # same phone: let the texts (and WhatsApp) finish first
+            time.sleep(max(0.0, _last_macrodroid_text + s.macrodroid_call_gap_s - time.monotonic()))
         r = httpx.get(url, params={"to": to, "text": say_text[:300]}, timeout=15)
         if r.status_code == 404:
             raise RuntimeError("MacroDroid trigger not found: check MACRODROID_CALL_ID matches the macro's webhook identifier")
@@ -129,11 +133,16 @@ class MacroDroidCaller:
         return f"macrodroid-{uuid.uuid4().hex[:8]}"
 
 
+_last_macrodroid_text = float("-inf")  # time.monotonic() of the last text sent through the phone
+
+
 def macrodroid_sms(to: str, body: str) -> str:
-    """Free SMS from the spare phone's SIM: a MacroDroid macro sends [lv=text] to [lv=to]."""
+    """Free SMS from the spare phone's SIM: a MacroDroid macro sends [lv=text] to [lv=to] (and may also WhatsApp it)."""
+    global _last_macrodroid_text
     url = get_settings().macrodroid_sms_endpoint
     if not url:
         raise RuntimeError("MacroDroid SMS is not configured (MACRODROID_URL + MACRODROID_SMS_ID)")
+    _last_macrodroid_text = time.monotonic()
     r = httpx.get(url, params={"to": to, "text": body[:600]}, timeout=15)
     if r.status_code == 404:
         raise RuntimeError("MacroDroid SMS trigger not found: check MACRODROID_SMS_ID matches the macro's webhook identifier")

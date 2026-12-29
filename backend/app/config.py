@@ -67,6 +67,9 @@ class Settings(BaseSettings):
     macrodroid_call_id: str = "awaaz_call"
     macrodroid_call_url: str = ""
     macrodroid_sms_id: str = "awaaz_sms"
+    # The SMS macro may also send WhatsApp, which needs the phone's screen. A call placed right after would take the
+    # screen over, so the call waits this long after the last text to the same phone (texts always go first).
+    macrodroid_call_gap_s: float = 8.0
 
     @property
     def macrodroid_sms_endpoint(self) -> str:

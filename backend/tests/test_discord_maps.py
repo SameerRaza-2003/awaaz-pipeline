@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 import httpx
 from sqlalchemy import select
@@ -144,6 +145,37 @@ async def test_macrodroid_sms(monkeypatch):
                                         payload={"body": "Help needed: https://www.google.com/maps?q=31.5,74.3"})
     assert res.status == "sent"
     assert hits[0][0].endswith("/awaaz sms") and hits[0][1] == {"to": "+923001234567", "text": "Help needed: https://www.google.com/maps?q=31.5,74.3"}
+
+
+async def test_macrodroid_call_waits_for_the_texts(monkeypatch):
+    """Same phone: a call right after a text waits the gap, so WhatsApp in the SMS macro is not cut off."""
+    monkeypatch.setenv("OUTBOUND_MODE", "live")
+    monkeypatch.setenv("SMS_PROVIDER", "macrodroid")
+    monkeypatch.setenv("CALL_PROVIDER", "macrodroid")
+    monkeypatch.setenv("MACRODROID_URL", "https://trigger.macrodroid.com/dev123/")
+    monkeypatch.setenv("MACRODROID_CALL_URL", "")
+    monkeypatch.setenv("MACRODROID_CALL_GAP_S", "0.3")
+    get_settings.cache_clear()
+    hits = []
+
+    class Resp:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(outbound.httpx, "get", lambda url, params, timeout: hits.append((url, time.monotonic())) or Resp())
+    outbound.send_sms("+923001234567", "Help needed")
+    outbound.place_call("+923001234567", "Awaaz alert")
+    (sms_url, sms_at), (call_url, call_at) = hits
+    assert sms_url.endswith("/awaaz_sms") and call_url.endswith("/awaaz_call")
+    assert call_at - sms_at >= 0.3
+
+    hits.clear()  # no recent text: the call goes at once
+    monkeypatch.setattr(outbound, "_last_macrodroid_text", float("-inf"))
+    t0 = time.monotonic()
+    outbound.place_call("+923001234567", "Awaaz alert")
+    assert hits[0][1] - t0 < 0.2
 
 
 async def test_default_contact_is_never_presented_as_her_own(monkeypatch):
