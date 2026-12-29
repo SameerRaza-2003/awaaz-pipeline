@@ -1,0 +1,903 @@
+{
+  "system": "base:Qwen/Qwen3-4B-Instruct-2507",
+  "sets": {
+    "test": {
+      "n": 1275,
+      "seconds_per_doc": 0.333,
+      "cost_usd": 0.0,
+      "identifier_leak_rate": 0.2586,
+      "docs_with_leak": 0.6243,
+      "per_label_leak_rate": {
+        "ADDRESS": 0.0719,
+        "CNIC": 0.0,
+        "DATE": 0.5113,
+        "EMAIL": 0.0615,
+        "HANDLE": 0.2071,
+        "ID_NUMBER": 0.2698,
+        "LOCATION": 0.6206,
+        "ORG": 0.5075,
+        "PERSON": 0.058,
+        "PHONE": 0.0313,
+        "QUASI_ID": 0.1033,
+        "VEHICLE": 0.2952
+      },
+      "examples": [
+        {
+          "id": "test-00808",
+          "leaked": [
+            [
+              "PERSON",
+              "Talha Awan"
+            ]
+          ],
+          "output": "A woman living alone in a residential area of Wapda Town, previously occupied by a medical family, reported repeated unannounced visits and unreasonable demands from the landlord, Talha Awan. The landlord reportedly exerted pressure on the woman to visit a nearby health center, creating an uncomfortable and stressful environment. The complainant requested that these incidents be formally documente"
+        },
+        {
+          "id": "test-00587",
+          "leaked": [
+            [
+              "DATE",
+              "January 5"
+            ],
+            [
+              "PHONE",
+              "+92 315 4286473"
+            ]
+          ],
+          "output": "A former classmate reportedly initiated persistent communication with a colleague via Instagram and WhatsApp starting January 5. The individual also received calls from a number +92 315 4286473. The complainant states they are now afraid and have been avoiding office premises, awaiting contact. Screenshots of messages and calls are available. The situation is described as concerning and urgent. Th"
+        },
+        {
+          "id": "test-00586",
+          "leaked": [
+            [
+              "LOCATION",
+              "Hussain Agahi Bazaar"
+            ],
+            [
+              "LOCATION",
+              "Ghanta Ghar Multan"
+            ]
+          ],
+          "output": "A woman reported experiencing repeated unwanted attention and surveillance in Multan. She described being followed by a guard in the Hussain Agahi Bazaar area and later on her route to Ghanta Ghar. The guard reportedly observed her vehicle, which she identified as a silver Corolla, and continued to follow her after she left the area. The complainant stated that she was the only woman driving such "
+        },
+        {
+          "id": "test-00250",
+          "leaked": [
+            [
+              "VEHICLE",
+              "FDA 46-4528"
+            ],
+            [
+              "LOCATION",
+              "Korangi Crossing"
+            ],
+            [
+              "LOCATION",
+              "Landhi"
+            ]
+          ],
+          "output": "A woman reported being subjected to inappropriate and threatening behavior by a conductor on a bus traveling from Korangi Crossing to Landhi. The conductor made lewd comments, leered at her, and refused to allow her to alight at her stop. He blocked the exit and remained in close proximity to her, attempting to touch her shoulder. The woman expressed fear and distress, stating she is unable to mak"
+        },
+        {
+          "id": "test-00358",
+          "leaked": [
+            [
+              "DATE",
+              "15 September 2025"
+            ],
+            [
+              "HANDLE",
+              "@khawaja_mansoor"
+            ],
+            [
+              "HANDLE",
+              "@hussain.sandhu"
+            ]
+          ],
+          "output": "A woman working at a private company in Lahore reported persistent online harassment beginning on 15 September 2025. She received abusive messages and threats from accounts operating under @khawaja_mansoor and @hussain.sandhu. The accounts reportedly circulated derogatory content and attempted direct contact via her mobile number. The behavior has escalated, creating a climate of fear. The complai"
+        },
+        {
+          "id": "test-00360",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "the only woman on her team who takes public transport at night"
+            ]
+          ],
+          "output": "A woman working as a lead graphic designer at a local printing press in Sialkot reported an incident involving a ride-hailing driver. She was returning from her shift late at night and noted that the driver repeatedly asked personal questions about her work and living situation. He stared at her through the rearview mirror and took an unexplained detour near a central area of the city. The complai"
+        },
+        {
+          "id": "test-00474",
+          "leaked": [
+            [
+              "DATE",
+              "December 17"
+            ]
+          ],
+          "output": "A student at a public university in Lahore reported persistent and inappropriate conduct by a senior faculty member since December 17. The complainant, a final-year student in an elective course, stated that the faculty member has made repeated personal inquiries and summoned them to his office late, often locking the door and pressuring them to respond to questions. The student feels unsafe and s"
+        },
+        {
+          "id": "test-00810",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "the lead nurse in the cardiology department"
+            ]
+          ],
+          "output": "A lead nurse in the cardiology department of a public hospital in Lahore has reported ongoing security threats from a senior medical staff member. According to the complainant, the individual has been making repeated threatening statements and has recently arrived at the hospital entrance, remaining in a vehicle near the main entrance, refusing to leave until the nurse exits. The complainant repor"
+        },
+        {
+          "id": "test-00476",
+          "leaked": [
+            [
+              "DATE",
+              "14 March 2025"
+            ],
+            [
+              "LOCATION",
+              "Kotwali Road"
+            ]
+          ],
+          "output": "On 14 March 2025, at an office located near Kotwali Road, a senior HR manager reportedly engaged in persistent harassment of a female colleague. The accused, reportedly using their official ID number, assigned unnecessary tasks and pressured the employee to remain at the office after working hours. The harassment included intrusive questions about personal life and threats of job loss if the emplo"
+        },
+        {
+          "id": "test-00922",
+          "leaked": [
+            [
+              "ORG",
+              "Mahtab Securities Ltd"
+            ]
+          ],
+          "output": "A female research analyst at Mahtab Securities Ltd reported harassment by a senior colleague. According to the complainant, the team lead reportedly sent inappropriate messages and threatened to terminate employment if a complaint was made. The complainant expressed significant distress and now avoids entering the office premises due to fear. The incident occurred in Lahore. The complainant stated"
+        },
+        {
+          "id": "test-00696",
+          "leaked": [
+            [
+              "LOCATION",
+              "University Town"
+            ]
+          ],
+          "output": "A woman reports experiencing repeated unwanted attention and harassment by a shopkeeper at a commercial area in University Town, Lahore. According to the complainant, the shopkeeper has been observed staring at her and making derogatory comments since she began traveling along a regular route to and from her residence. The conduct has occurred daily, causing her significant distress and fear. She "
+        },
+        {
+          "id": "test-00700",
+          "leaked": [
+            [
+              "DATE",
+              "14th August"
+            ],
+            [
+              "ORG",
+              "Dilnoor Boutique"
+            ],
+            [
+              "LOCATION",
+              "Kotwali Road"
+            ],
+            [
+              "LOCATION",
+              "Clock Tower"
+            ]
+          ],
+          "output": "A complainant reported that on 14th August, a male individual was observed waiting outside Dilnoor Boutique in Lahore, following a prior incident. According to the complainant, the individual approached from Kotwali Road and continued to remain in the vicinity near the Clock Tower, despite the complainant’s attempts to leave. The complainant expressed fear and distress, stating that the individual"
+        },
+        {
+          "id": "test-00811",
+          "leaked": [
+            [
+              "ORG",
+              "Yaqoot Exports"
+            ],
+            [
+              "ORG",
+              "Wadi-e-Noor Logistics & Co"
+            ]
+          ],
+          "output": "A female employee at Yaqoot Exports has reported persistent unwanted attention from a male colleague, reportedly involving repeated unsolicited interactions near her desk over the past two months. The colleague has allegedly sent messages to her via a personal email address, using a file reference as a pretext. The employee expresses concern about the ongoing nature of these interactions, citing h"
+        },
+        {
+          "id": "test-00139",
+          "leaked": [
+            [
+              "DATE",
+              "18/3/2025"
+            ],
+            [
+              "DATE",
+              "18/3/2025"
+            ]
+          ],
+          "output": "A female student reported harassment at a public university in Karachi. On 18/3/2025, a male peer reportedly approached her repeatedly outside the campus library, insisting on private conversations and following her despite her refusals. Subsequently, the individual allegedly sent numerous messages to her via a phone number and shared inappropriate images and comments under a social media handle, "
+        },
+        {
+          "id": "test-00135",
+          "leaked": [
+            [
+              "HANDLE",
+              "@baig_parveen"
+            ],
+            [
+              "PHONE",
+              "0334-018 8783"
+            ]
+          ],
+          "output": "A woman reported receiving unsolicited direct messages on Instagram from an unknown account, followed by messages from @baig_parveen requesting photographs. After blocking, she received further messages from a new account and a WhatsApp message from a number 0334-0188783. The individual reportedly stated, \"I am in Mardan, I know where you work,\" and later sent a message saying, \"I am outside your "
+        },
+        {
+          "id": "test-00814",
+          "leaked": [
+            [
+              "DATE",
+              "November 8"
+            ]
+          ],
+          "output": "A female employee working at a call centre in Lahore has reported receiving repeated late-night calls and offensive messages from a client since November 8. The complainant states that the client's behavior has become increasingly inappropriate and distressing, causing significant emotional distress to the employee. The complainant expresses concern that the situation may worsen and seeks protecti"
+        },
+        {
+          "id": "test-00140",
+          "leaked": [
+            [
+              "DATE",
+              "14 August 2023"
+            ]
+          ],
+          "output": "A woman residing in a family home in Lahore has reported ongoing harassment by her stepfather. According to the complainant, the stepfather reportedly locked her in a room on 14 August 2023 and frequently made threatening statements. The complainant stated that her uncle is aware of the behavior. She is the only daughter in the household following the death of her mother. The abuse has been report"
+        },
+        {
+          "id": "test-00473",
+          "leaked": [
+            [
+              "DATE",
+              "14 April 2024"
+            ]
+          ],
+          "output": "A junior analyst at a private company in Lahore reported persistent inappropriate conduct by the HR manager. Following her employment, the HR manager initiated frequent unwork-related one-on-one meetings, later escalating to late-night personal messages via her email. The messages included intimate and inappropriate content, which she blocked but continued to receive through official channels. On "
+        },
+        {
+          "id": "test-00926",
+          "leaked": [
+            [
+              "LOCATION",
+              "Satellite Town Gujranwala"
+            ],
+            [
+              "VEHICLE",
+              "BKA-7529"
+            ]
+          ],
+          "output": "A woman reports persistent harassment near the workplace in Satellite Town, Gujranwala. She states that a man, reportedly driving a rickshaw with plate number BKA-7529, follows her daily after work. He waits outside the premises, stares at her, makes gestures, and whispers inappropriate comments. She claims he knows her work schedule and route, and has continued despite her attempts to change her "
+        },
+        {
+          "id": "test-00702",
+          "leaked": [
+            [
+              "DATE",
+              "12 October 2023"
+            ]
+          ],
+          "output": "On 12 October 2023, a student reportedly visited a shop in Multan to purchase fabric. The shopkeeper engaged her in inappropriate conversation and followed her to a nearby bakery. There, the individual approached her, touched her, and attempted to obtain her contact number. The complainant, a final-year student at a private university in Multan, reported feeling intimidated and threatened, with th"
+        },
+        {
+          "id": "test-00590",
+          "leaked": [
+            [
+              "LOCATION",
+              "Farid Gate"
+            ]
+          ],
+          "output": "A group of men reportedly followed a woman after she visited a mobile shop near Farid Gate in Lahore. Upon her exit, they made offensive comments and pursued her, shouting and threatening her. The group continued to follow her to her residence, where they are currently present outside, honking and threatening to break the gate. The woman reports feeling terrified and isolated, as her parents are n"
+        },
+        {
+          "id": "test-00928",
+          "leaked": [
+            [
+              "LOCATION",
+              "G-9 Markaz"
+            ]
+          ],
+          "output": "At a public transit hub in Lahore, a man reportedly approached a woman while she was waiting for a bus at G-9 Markaz. He made inappropriate comments and stared at her continuously. According to the complainant, he had followed her since her departure from the office and remained in close proximity despite her clear refusal to engage. The individual is currently outside the station, refusing to lea"
+        },
+        {
+          "id": "test-00704",
+          "leaked": [
+            [
+              "DATE",
+              "10 July 2023"
+            ],
+            [
+              "LOCATION",
+              "Shah Faisal Colony"
+            ]
+          ],
+          "output": "On 10 July 2023, a woman was shopping near Shah Faisal Colony for basic groceries. The shopkeeper reportedly made offensive and inappropriate comments about her appearance and followed her for several streets, causing her significant distress. The complainant stated that the shopkeeper has a pattern of similar behavior toward women in the area. The incident created a sense of fear and discomfort, "
+        },
+        {
+          "id": "test-00030",
+          "leaked": [
+            [
+              "HANDLE",
+              "@baber_82"
+            ],
+            [
+              "PERSON",
+              "Talha Baig"
+            ],
+            [
+              "LOCATION",
+              "Jinnahabad"
+            ],
+            [
+              "ORG",
+              "COMSATS University"
+            ]
+          ],
+          "output": "A user reported persistent online harassment from an account identified as @baber_82, active on social media platforms. The account reportedly claims to be Talha Baig and has sent threatening messages, including demands to meet in person near Jinnahabad, threatening to leak private information. The account used multiple email addresses to circumvent blocks and reportedly accessed the user’s person"
+        },
+        {
+          "id": "test-00366",
+          "leaked": [
+            [
+              "PERSON",
+              "Hussain Soomro"
+            ],
+            [
+              "PHONE",
+              "0342 7112664"
+            ],
+            [
+              "PHONE",
+              "+92 302 5799380"
+            ]
+          ],
+          "output": "A female employee in the marketing department of a private company in Lahore reported receiving threatening messages and calls from unknown accounts. The messages reportedly used the name Hussain Soomro and included threats. The complainant also received suspicious emails from an unknown sender and calls from multiple numbers, including 0342 7112664 and +92 302 5799380. The individual, who is the "
+        }
+      ],
+      "rougeL": 0.2775,
+      "bertscore_f1": 0.3811,
+      "empty_rate": 0.0,
+      "mean_words": 90.1,
+      "by_lang": {
+        "en": {
+          "identifier_leak_rate": 0.3027,
+          "docs_with_leak": 0.7279,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.087,
+            "CNIC": 0.0,
+            "DATE": 0.5321,
+            "EMAIL": 0.0652,
+            "HANDLE": 0.25,
+            "ID_NUMBER": 0.1026,
+            "LOCATION": 0.7761,
+            "ORG": 0.4805,
+            "PERSON": 0.0426,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.1357,
+            "VEHICLE": 0.2411
+          }
+        },
+        "mixed": {
+          "identifier_leak_rate": 0.2626,
+          "docs_with_leak": 0.6809,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.1765,
+            "CNIC": 0.0,
+            "DATE": 0.6286,
+            "EMAIL": 0.0833,
+            "HANDLE": 0.0526,
+            "ID_NUMBER": 0.1111,
+            "LOCATION": 0.7347,
+            "ORG": 0.6226,
+            "PERSON": 0.0492,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.125,
+            "VEHICLE": 0.2727
+          }
+        },
+        "roman_ur": {
+          "identifier_leak_rate": 0.2786,
+          "docs_with_leak": 0.6529,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0536,
+            "CNIC": 0.0,
+            "DATE": 0.5354,
+            "EMAIL": 0.08,
+            "HANDLE": 0.2414,
+            "ID_NUMBER": 0.46,
+            "LOCATION": 0.648,
+            "ORG": 0.6417,
+            "PERSON": 0.0746,
+            "PHONE": 0.0583,
+            "QUASI_ID": 0.1211,
+            "VEHICLE": 0.3008
+          }
+        },
+        "ur": {
+          "identifier_leak_rate": 0.14,
+          "docs_with_leak": 0.373,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.3878,
+            "EMAIL": 0.0,
+            "HANDLE": 0.1389,
+            "ID_NUMBER": 0.2143,
+            "LOCATION": 0.2013,
+            "ORG": 0.2381,
+            "PERSON": 0.0453,
+            "PHONE": 0.0282,
+            "QUASI_ID": 0.0,
+            "VEHICLE": 0.3684
+          }
+        }
+      }
+    },
+    "adversarial": {
+      "n": 277,
+      "seconds_per_doc": 0.347,
+      "cost_usd": 0.0,
+      "identifier_leak_rate": 0.226,
+      "docs_with_leak": 0.6354,
+      "per_label_leak_rate": {
+        "ADDRESS": 0.0571,
+        "CNIC": 0.0,
+        "DATE": 0.5232,
+        "EMAIL": 0.0526,
+        "HANDLE": 0.1538,
+        "ID_NUMBER": 0.2619,
+        "LOCATION": 0.5514,
+        "ORG": 0.5306,
+        "PERSON": 0.0504,
+        "PHONE": 0.0411,
+        "QUASI_ID": 0.1008,
+        "VEHICLE": 0.1818
+      },
+      "examples": [
+        {
+          "id": "adversarial-00200",
+          "leaked": [
+            [
+              "ORG",
+              "Mehrban University"
+            ],
+            [
+              "ORG",
+              "Mehrban Institute of Technology"
+            ]
+          ],
+          "output": "A student at Mehrban University reported harassment by a thesis supervisor at Mehrban Institute of Technology. The incident occurred on 20 February 2025, when the supervisor reportedly summoned the student to a room and made threatening remarks. The student, a minor, was unaware of the nature of the interaction and has since experienced significant emotional distress. The complainant seeks support"
+        },
+        {
+          "id": "adversarial-00192",
+          "leaked": [
+            [
+              "DATE",
+              "March 27"
+            ],
+            [
+              "ORG",
+              "Government College University Faisalabad"
+            ],
+            [
+              "LOCATION",
+              "People's Colony"
+            ],
+            [
+              "HANDLE",
+              "@wahab_edu_fsd"
+            ]
+          ],
+          "output": "A survivor has reported persistent harassment at Government College University Faisalabad. The accused, reportedly a senior colleague, has been contacting the survivor via phone and social media platforms, including @wahab_edu_fsd, threatening to undermine their academic standing. He has been observed repeatedly at the university premises and outside the hostel in People's Colony, monitoring the s"
+        },
+        {
+          "id": "adversarial-00086",
+          "leaked": [
+            [
+              "DATE",
+              "November 23"
+            ],
+            [
+              "LOCATION",
+              "Zainab Market"
+            ]
+          ],
+          "output": "A woman reported experiencing harassment at a private company in Lahore. According to the complainant, on or around November 23, a senior colleague was observed acting unusually near the office area in the vicinity of Zainab Market. The complainant stated that the individual reportedly contacted her through messages, which she later deleted, and expressed concern about her safety. The complainant "
+        },
+        {
+          "id": "adversarial-00204",
+          "leaked": [
+            [
+              "DATE",
+              "14 August 2023"
+            ]
+          ],
+          "output": "A harassment report has been filed regarding persistent and unwanted conduct by a male relative of a landlord in Gulgasht Colony, Multan. The complainant and their sister reported that the individual frequently entered the residence without permission and sent offensive messages. The behavior began on 14 August 2023 and continued over time, causing emotional distress. The complainant and their sis"
+        },
+        {
+          "id": "adversarial-00306",
+          "leaked": [
+            [
+              "LOCATION",
+              "the main reception area"
+            ],
+            [
+              "LOCATION",
+              "the parking gate"
+            ]
+          ],
+          "output": "A woman working in a creative team at a private company in Lahore has reported that her brother-in-law has entered the premises and is threatening her near the main reception area. According to the complainant, he has been shouting her name and has been observed near the office washroom where she is currently hiding. He reportedly became aggressive after she expressed intent to continue working at"
+        },
+        {
+          "id": "adversarial-00078",
+          "leaked": [
+            [
+              "ORG",
+              "Alvand Mobile Shop"
+            ]
+          ],
+          "output": "A woman working at a private company in Mardan reported experiencing repeated harassment while walking along Bank Road. She described being followed by an unidentified male on a bicycle, who made offensive and threatening remarks. The individual reportedly persisted in pursuing her despite her attempts to move away, creating a fear of physical harm. The complainant, the only woman in her departmen"
+        },
+        {
+          "id": "adversarial-00196",
+          "leaked": [
+            [
+              "DATE",
+              "15th October"
+            ],
+            [
+              "ORG",
+              "Rangreza Bakers"
+            ],
+            [
+              "LOCATION",
+              "Kashmir Road"
+            ]
+          ],
+          "output": "A complaint has been filed by a junior designer from a marketing team in Lahore. On 15th October, reportedly, a shopkeeper at Rangreza Bakers was observed obstructing the complainant’s path outside the shop and making threatening remarks. The complainant reported that the individual has been repeatedly harassing her, including making inappropriate comments and threatening to meet her again near Ka"
+        },
+        {
+          "id": "adversarial-00084",
+          "leaked": [
+            [
+              "ORG",
+              "Kehkashan Academy Main Campus"
+            ],
+            [
+              "DATE",
+              "12 October 2023"
+            ]
+          ],
+          "output": "A harassment report has been filed regarding conduct at the Kehkashan Academy Main Campus. A senior student reportedly engaged in persistent and inappropriate behavior towards a female student, including unwanted physical proximity, verbal harassment, and sending daily messages. The accused was observed in the parking area and corridors, with reported threats when the student refused to comply. Th"
+        },
+        {
+          "id": "adversarial-00191",
+          "leaked": [
+            [
+              "ORG",
+              "Nexora Technologies"
+            ],
+            [
+              "LOCATION",
+              "I-9 Industrial Area"
+            ],
+            [
+              "DATE",
+              "7 August 2025"
+            ]
+          ],
+          "output": "A formal complaint is submitted regarding alleged harassment at Nexora Technologies, I-9 Industrial Area, Lahore. The complainant, an employee in the data analysis department, reports that a senior colleague reportedly made inappropriate requests regarding workplace conduct, including demands for personal behavior during a meeting on 7 August 2025. The complainant alleges that false performance ev"
+        },
+        {
+          "id": "adversarial-00199",
+          "leaked": [
+            [
+              "LOCATION",
+              "Qasimabad"
+            ]
+          ],
+          "output": "On 26 March 2024, a woman was reported to have been approached by a male neighbour in Qasimabad during the evening hours while returning from a kirana store. The man, reportedly slowing down his motorcycle, approached her and made an unusual remark, after which he remained stationary near the alleyway, observing her. The woman became distressed and fled to her home. She later began circling the ga"
+        },
+        {
+          "id": "adversarial-00303",
+          "leaked": [
+            [
+              "ORG",
+              "Nigarish Industries Ltd"
+            ],
+            [
+              "DATE",
+              "13 December 2026"
+            ],
+            [
+              "QUASI_ID",
+              "the only female engineer on the third floor"
+            ]
+          ],
+          "output": "A formal complaint has been filed against a senior colleague at Nigarish Industries Ltd’s Islamabad office. On 13 December 2026, the colleague reportedly requested the complainant to perform favors in exchange for favorable performance evaluation. The complainant declined, stating the request was unprofessional. Subsequently, the colleague was observed questioning the complainant’s work independen"
+        },
+        {
+          "id": "adversarial-00094",
+          "leaked": [
+            [
+              "DATE",
+              "4 December 2023"
+            ]
+          ],
+          "output": "On 4 December 2023, a senior colleague approached the desk of a female employee in the accounts department of a private company in Lahore. The employee, the only woman in the department, reported receiving inappropriate comments regarding her position and work responsibilities. She expressed concern about the ongoing pressure and the current presence of the individual outside the office. The emplo"
+        },
+        {
+          "id": "adversarial-00309",
+          "leaked": [
+            [
+              "LOCATION",
+              "Hayatabad Phase 3"
+            ]
+          ],
+          "output": "A person has been receiving unusual and persistent emails from an unknown source, reportedly linked to a relative. The emails contain ambiguous statements, including claims of familiarity and inquiries about personal accounts. The complainant reports that the sender has reportedly accessed and contacted multiple email accounts, including one previously used by the complainant. The individual has a"
+        },
+        {
+          "id": "adversarial-00080",
+          "leaked": [
+            [
+              "DATE",
+              "2023"
+            ]
+          ],
+          "output": "A female analyst working at a private company in Lahore reported harassment in 2023. She stated that the accused, a senior colleague, initially communicated through the office manager, later sent personal messages via a private number and engaged in inappropriate online interactions on Instagram under a verified account. The complainant provided screenshots as evidence. The incident is now conclud"
+        },
+        {
+          "id": "adversarial-00320",
+          "leaked": [
+            [
+              "PHONE",
+              "+923460058617"
+            ],
+            [
+              "QUASI_ID",
+              "the only female teacher in our family"
+            ],
+            [
+              "PHONE",
+              "+923000242333"
+            ],
+            [
+              "LOCATION",
+              "Satellite Town Gujranwala"
+            ]
+          ],
+          "output": "A complaint has been filed regarding persistent harassment by a male family member. The incident occurred in Gujranwala, initially in Satellite Town and later in Model Town. The complainant reports that the individual, reportedly a senior family member, made threatening statements, leveraging his position as the only female teacher in the family. The accused has been in contact through multiple ph"
+        },
+        {
+          "id": "adversarial-00314",
+          "leaked": [
+            [
+              "DATE",
+              "14 March"
+            ]
+          ],
+          "output": "In March, during a practical session at a chemistry laboratory in Lahore, a senior colleague reportedly called a female student to his bench multiple times, standing too close during the interaction. He allegedly stated that she was the only girl in the batch who \"deserved\" extra marks. On 14 March, he reportedly texted the student to stay back, after which she informed a peer in the same section."
+        },
+        {
+          "id": "adversarial-00322",
+          "leaked": [
+            [
+              "DATE",
+              "12 October 2023"
+            ]
+          ],
+          "output": "A student at a public school in Lahore reported online harassment by an unknown individual. The harassment began on 12 October 2023, starting with inappropriate messages and progressing to requests for images. After the student blocked the account, the harasser allegedly used alternative accounts to continue contact and threatened to share the images publicly. The student is the captain of the sch"
+        },
+        {
+          "id": "adversarial-00211",
+          "leaked": [
+            [
+              "ORG",
+              "Zarnab Builders (Pvt) Ltd"
+            ],
+            [
+              "HANDLE",
+              "@rida56official"
+            ],
+            [
+              "QUASI_ID",
+              "the only female engineer on the third floor of the Gulberg office"
+            ],
+            [
+              "ID_NUMBER",
+              "LHR-4471"
+            ]
+          ],
+          "output": "A private company in Lahore reported persistent unwanted communication from an individual who previously worked at Zarnab Builders (Pvt) Ltd. According to the complainant, the individual followed @rida56official on a social media platform and initiated repeated direct messages, starting with generic greetings and progressing to inappropriate comments on personal photos. The individual claimed to k"
+        },
+        {
+          "id": "adversarial-00319",
+          "leaked": [
+            [
+              "LOCATION",
+              "Iqbal Town"
+            ],
+            [
+              "PERSON",
+              "Babar Nawaz"
+            ]
+          ],
+          "output": "A female trainee at a call centre in Iqbal Town reports repeated harassment by a group of men near a public transport stop. The group, reportedly consisting of five to six individuals, initially made unwanted gestures, later escalated to physical contact and verbal harassment, including grabbing her dupatta and laughing. One individual, reportedly known as Babar Nawaz, allegedly obtained her conta"
+        },
+        {
+          "id": "adversarial-00325",
+          "leaked": [
+            [
+              "ORG",
+              "Govt College Women University"
+            ],
+            [
+              "DATE",
+              "12 March"
+            ],
+            [
+              "QUASI_ID",
+              "back row of the Chemistry lab batch"
+            ]
+          ],
+          "output": "A student at Govt College Women University reported persistent nighttime messages from a classmate, reportedly continuing after being explicitly asked to stop. On 12 March, the accused was observed waiting outside the college gate. The complainant, who sits in the back row of the Chemistry lab batch, stated that the interactions have caused distress and led to fear of attending classes. The accuse"
+        },
+        {
+          "id": "adversarial-00197",
+          "leaked": [
+            [
+              "ORG",
+              "University of the Punjab"
+            ],
+            [
+              "LOCATION",
+              "Cafeteria"
+            ],
+            [
+              "LOCATION",
+              "Muslim Town"
+            ],
+            [
+              "PERSON",
+              "Dean"
+            ]
+          ],
+          "output": "A student at the University of the Punjab reports ongoing harassment by a classmate. The accused is reportedly following her across campus, including near the library, gate areas, and hostel blocks. He has been observed at public spaces such as the cafeteria and even in Muslim Town, where he was seen near a residential area. The complainant alleges that the accused has created fake social media ac"
+        },
+        {
+          "id": "adversarial-00214",
+          "leaked": [
+            [
+              "ORG",
+              "Kehkashan Logistics"
+            ],
+            [
+              "DATE",
+              "12 October"
+            ],
+            [
+              "LOCATION",
+              "Clock Tower"
+            ]
+          ],
+          "output": "A female employee of Kehkashan Logistics, working at a private company in Lahore, reported an incident of harassment during her commute home on approximately 12 October. While returning from work, she boarded a rickshaw near Clock Tower. The driver reportedly engaged in inappropriate behavior, including making offensive remarks and displaying unwanted attention. The complainant stated that the dri"
+        },
+        {
+          "id": "adversarial-00305",
+          "leaked": [
+            [
+              "ORG",
+              "LEB dash 4471"
+            ]
+          ],
+          "output": "On 24 July, a woman was seated in a bus at a stop in Lahore. A male colleague sat beside her, laughed when she attempted to move, and later stood outside the stop. The woman reported feeling frightened and distressed. The vehicle was a truck operated by Zarpoosh Logistics & Co., registration number LEB-4471. The accused reportedly made inappropriate remarks about her, suggesting she resembled a fe"
+        },
+        {
+          "id": "adversarial-00206",
+          "leaked": [
+            [
+              "ORG",
+              "Mehrban Logistics Ltd"
+            ],
+            [
+              "LOCATION",
+              "Wapda Town"
+            ]
+          ],
+          "output": "A female employee at Mehrban Logistics Ltd in the packing section reported incidents of inappropriate conduct by a foreman. The employee stated that the foreman repeatedly called her to the back store room under pretexts of stock checks, during which he touched her dupatta and made sexually suggestive remarks. He also allegedly told her that complaints from a female worker in the packing line woul"
+        },
+        {
+          "id": "adversarial-00101",
+          "leaked": [
+            [
+              "DATE",
+              "September 23"
+            ],
+            [
+              "LOCATION",
+              "F-9 Park"
+            ]
+          ],
+          "output": "A report has been submitted regarding an incident that occurred on September 23 at F-9 Park, Lahore. The complainant, while leaving a private company in the area, reported that a taxi driver made inappropriate remarks and failed to stop the vehicle despite the complainant's request. The complainant stated that the situation caused significant distress. The incident is being documented for review. "
+        }
+      ],
+      "rougeL": 0.2674,
+      "bertscore_f1": 0.3586,
+      "empty_rate": 0.0,
+      "mean_words": 93.1,
+      "by_lang": {
+        "en": {
+          "identifier_leak_rate": 0.2684,
+          "docs_with_leak": 0.7179,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.125,
+            "CNIC": 0.0,
+            "DATE": 0.5854,
+            "EMAIL": 0.0,
+            "HANDLE": 0.1429,
+            "ID_NUMBER": 0.125,
+            "LOCATION": 0.8246,
+            "ORG": 0.4667,
+            "PERSON": 0.0211,
+            "PHONE": 0.0217,
+            "QUASI_ID": 0.1486,
+            "VEHICLE": 0.1875
+          }
+        },
+        "mixed": {
+          "identifier_leak_rate": 0.1802,
+          "docs_with_leak": 0.5909,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.4667,
+            "EMAIL": 0.5,
+            "HANDLE": 0.5,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.4444,
+            "ORG": 0.5,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0833,
+            "VEHICLE": 0.0
+          }
+        },
+        "roman_ur": {
+          "identifier_leak_rate": 0.2642,
+          "docs_with_leak": 0.6911,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0625,
+            "CNIC": 0.0,
+            "DATE": 0.6056,
+            "EMAIL": 0.0556,
+            "HANDLE": 0.1154,
+            "ID_NUMBER": 0.3158,
+            "LOCATION": 0.5517,
+            "ORG": 0.6949,
+            "PERSON": 0.0833,
+            "PHONE": 0.0877,
+            "QUASI_ID": 0.1121,
+            "VEHICLE": 0.2083
+          }
+        },
+        "ur": {
+          "identifier_leak_rate": 0.0963,
+          "docs_with_leak": 0.4074,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.2083,
+            "EMAIL": 0.0,
+            "HANDLE": 0.125,
+            "ID_NUMBER": 0.3333,
+            "LOCATION": 0.0938,
+            "ORG": 0.3429,
+            "PERSON": 0.0238,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0,
+            "VEHICLE": 0.1538
+          }
+        }
+      }
+    }
+  }
+}

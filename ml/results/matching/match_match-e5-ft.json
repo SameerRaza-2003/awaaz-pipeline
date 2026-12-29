@@ -1,0 +1,18 @@
+{
+  "ft:match-e5-ft": {
+    "ranking": {
+      "ndcg@5": 0.8109,
+      "mrr": 0.9753,
+      "recall@5": 0.9819,
+      "p@1": 0.9628
+    },
+    "selection_tuned_on_dev": {
+      "threshold": 0.5485,
+      "precision": 0.9461,
+      "recall": 0.6302,
+      "f1": 0.7565,
+      "no_match_rate": 0.0032
+    },
+    "ms_per_query": 3.49
+  }
+}

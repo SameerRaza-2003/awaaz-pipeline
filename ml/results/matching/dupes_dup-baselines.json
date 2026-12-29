@@ -1,0 +1,50 @@
+{
+  "hash": {
+    "roc_auc": 0.8316,
+    "pr_auc": 0.7672,
+    "threshold_tuned_on_dev": 0.4642,
+    "f1": 0.6104,
+    "false_link_rate_near_miss": 0.058,
+    "false_link_rate_same_type_city": 0.0644,
+    "recall_same": 0.492,
+    "at_production_threshold": {
+      "threshold": 0.45,
+      "f1": 0.6254,
+      "recall_same": 0.526,
+      "false_link_rate_near_miss": 0.078
+    }
+  },
+  "st:BAAI/bge-m3": {
+    "roc_auc": 0.9349,
+    "pr_auc": 0.9101,
+    "threshold_tuned_on_dev": 0.8548,
+    "f1": 0.8179,
+    "false_link_rate_near_miss": 0.142,
+    "false_link_rate_same_type_city": 0.1289,
+    "recall_same": 0.876,
+    "at_production_threshold": {
+      "threshold": 0.84,
+      "f1": 0.783,
+      "recall_same": 0.92,
+      "false_link_rate_near_miss": 0.246
+    }
+  },
+  "st:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+    "roc_auc": 0.8492,
+    "pr_auc": 0.787,
+    "threshold_tuned_on_dev": 0.8607,
+    "f1": 0.6904,
+    "false_link_rate_near_miss": 0.142,
+    "false_link_rate_same_type_city": 0.1143,
+    "recall_same": 0.66
+  },
+  "st:intfloat/multilingual-e5-base": {
+    "roc_auc": 0.9092,
+    "pr_auc": 0.8967,
+    "threshold_tuned_on_dev": 0.9397,
+    "f1": 0.8266,
+    "false_link_rate_near_miss": 0.114,
+    "false_link_rate_same_type_city": 0.1081,
+    "recall_same": 0.858
+  }
+}

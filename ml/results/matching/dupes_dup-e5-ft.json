@@ -1,0 +1,11 @@
+{
+  "ft:dup-e5-ft": {
+    "roc_auc": 0.9831,
+    "pr_auc": 0.9724,
+    "threshold_tuned_on_dev": 0.613,
+    "f1": 0.8978,
+    "false_link_rate_near_miss": 0.084,
+    "false_link_rate_same_type_city": 0.106,
+    "recall_same": 0.966
+  }
+}

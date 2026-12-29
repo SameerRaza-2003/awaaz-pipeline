@@ -194,30 +194,60 @@ def matching_section() -> str:
 
 # ---------------------------------------------------------------- rewriter
 
+def invented_city_rate(run: str) -> float | None:
+    """Share of test outputs naming a city the report gives no basis for (validate.ungrounded_cities)."""
+    from .validate import ungrounded_cities
+    out = RES / "rewriter" / "outputs" / f"{run}__test.jsonl"
+    if not out.exists():
+        return None
+    text = {}
+    for name in ("test.jsonl", "seeded_test.jsonl"):
+        p = ML / "data" / "awaazbench" / name
+        if p.exists():
+            text.update({r["id"]: r["text"] for r in map(json.loads, p.open(encoding="utf8"))})
+    rows = [json.loads(line) for line in out.open(encoding="utf8")]
+    rows = [r for r in rows if r["id"] in text]
+    return round(sum(bool(ungrounded_cities(text[r["id"]], r["output"])) for r in rows) / len(rows), 3) if rows else None
+
+
 def rewriter_section() -> str:
     res = load("rewriter")
+    judge = res.pop("judge", None)
     if not res:
         return ""
     rows, lang_rows, label_rows = [], [], []
     for name, r in res.items():
-        t = r["sets"].get("test")
+        t = r.get("sets", {}).get("test")
         if not t:
             continue
         a = r["sets"].get("adversarial", {})
-        rows.append([r["system"], t["identifier_leak_rate"], t["docs_with_leak"], a.get("docs_with_leak"), t["rougeL"],
-                     t["bertscore_f1"], t["empty_rate"], t["seconds_per_doc"], t["cost_usd"]])
+        rows.append([r["system"], t["identifier_leak_rate"], t["docs_with_leak"], a.get("docs_with_leak"),
+                     invented_city_rate(name), t["rougeL"], t["bertscore_f1"], t["empty_rate"], t["seconds_per_doc"],
+                     t["cost_usd"]])
         lang_rows.append([r["system"]] + [t["by_lang"].get(l, {}).get("identifier_leak_rate") for l in ("en", "roman_ur", "ur", "mixed")])
         label_rows.append([r["system"]] + [t["per_label_leak_rate"].get(l) for l in ("PERSON", "ORG", "LOCATION", "PHONE", "QUASI_ID", "DATE")])
+    judge_lines = []
+    if judge:
+        jrows = [[n, s["n"], s["failed"], s["mean_faithfulness"], s["summaries_with_unsupported_facts"],
+                  s["summaries_missing_key_facts"], s["summaries_with_identifying_details"]]
+                 for n, s in judge["systems"].items()]
+        judge_lines = [f"### External judge ({judge['judge']}, same {judge['sample_size']} test reports per system)", "",
+                       table(["system", "judged", "judge failures", "mean faithfulness (1-5)", "unsupported facts",
+                              "missing key facts", "identifying details"], jrows), ""]
     examples = []
     for name, r in res.items():
-        for ex in r["sets"].get("test", {}).get("examples", [])[:2]:
+        for ex in r.get("sets", {}).get("test", {}).get("examples", [])[:2]:
             examples.append(f"- **{r['system']}**, `{ex['id']}`: leaked {ex['leaked']}. Output: \"{ex['output'][:220]}…\"")
     return "\n".join([
         "## 5. Anonymising rewriter (report -> English public summary)", "",
-        table(["system", "identifier leak rate", "docs with any leak", "adversarial docs with leak", "ROUGE-L",
-               "BERTScore F1", "empty outputs", "s/doc", "cost $"], rows), "",
+        table(["system", "identifier leak rate", "docs with any leak", "adversarial docs with leak",
+               "invented city", "ROUGE-L", "BERTScore F1", "empty outputs", "s/doc", "cost $"], rows), "",
+        "Invented city: the output names a city the report gives no basis for (no spelling of it, and none of its "
+        "areas or landmarks, appears in the report). ROUGE-L and BERTScore compare against gold summaries that "
+        "themselves name an ungrounded city about 65% of the time, so they favour systems trained to imitate them.", "",
         "### Identifier leak rate by input language", "", table(["system", "en", "roman_ur", "ur", "mixed"], lang_rows), "",
         "### Leak rate by identifier type", "", table(["system", "PERSON", "ORG", "LOCATION", "PHONE", "QUASI_ID", "DATE"], label_rows), "",
+        *judge_lines,
         "### Failure examples", "", *examples, ""])
 
 

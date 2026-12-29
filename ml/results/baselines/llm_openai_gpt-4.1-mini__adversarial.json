@@ -1,0 +1,708 @@
+{
+  "method": "llm:openai/gpt-4.1-mini",
+  "split": "adversarial",
+  "cost_usd": 0.0838,
+  "failures": 0,
+  "seconds_total": 20.0,
+  "ms_per_doc": 72.2,
+  "overall": {
+    "strict": {
+      "precision": 0.8208,
+      "recall": 0.836,
+      "f1": 0.8283,
+      "f2": 0.8329,
+      "support": 1518
+    },
+    "privacy": {
+      "recall": 0.8913,
+      "leak_rate": 0.1087,
+      "char_precision": 0.9314,
+      "f2": 0.899,
+      "docs_fully_protected": 0.5632
+    },
+    "per_label": {
+      "ADDRESS": {
+        "precision": 0.9643,
+        "recall": 0.7714,
+        "f1": 0.8571,
+        "f2": 0.8036,
+        "support": 35,
+        "protected": 0.9714
+      },
+      "CNIC": {
+        "precision": 0.8182,
+        "recall": 0.8182,
+        "f1": 0.8182,
+        "f2": 0.8182,
+        "support": 22,
+        "protected": 1.0
+      },
+      "DATE": {
+        "precision": 0.9108,
+        "recall": 0.947,
+        "f1": 0.9286,
+        "f2": 0.9396,
+        "support": 151,
+        "protected": 0.9603
+      },
+      "EMAIL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "f2": 1.0,
+        "support": 38,
+        "protected": 1.0
+      },
+      "HANDLE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "f2": 1.0,
+        "support": 52,
+        "protected": 1.0
+      },
+      "ID_NUMBER": {
+        "precision": 0.9268,
+        "recall": 0.9048,
+        "f1": 0.9157,
+        "f2": 0.9091,
+        "support": 42,
+        "protected": 1.0
+      },
+      "LOCATION": {
+        "precision": 0.693,
+        "recall": 0.8541,
+        "f1": 0.7651,
+        "f2": 0.8161,
+        "support": 185,
+        "protected": 0.9243
+      },
+      "ORG": {
+        "precision": 0.7865,
+        "recall": 0.9524,
+        "f1": 0.8615,
+        "f2": 0.9138,
+        "support": 147,
+        "protected": 0.9864
+      },
+      "PERSON": {
+        "precision": 0.9496,
+        "recall": 0.9496,
+        "f1": 0.9496,
+        "f2": 0.9496,
+        "support": 397,
+        "protected": 0.9748
+      },
+      "PHONE": {
+        "precision": 0.9863,
+        "recall": 0.9863,
+        "f1": 0.9863,
+        "f2": 0.9863,
+        "support": 146,
+        "protected": 0.9863
+      },
+      "QUASI_ID": {
+        "precision": 0.4203,
+        "recall": 0.3508,
+        "f1": 0.3824,
+        "f2": 0.3628,
+        "support": 248,
+        "protected": 0.504
+      },
+      "VEHICLE": {
+        "precision": 0.9038,
+        "recall": 0.8545,
+        "f1": 0.8785,
+        "f2": 0.864,
+        "support": 55,
+        "protected": 0.8727
+      }
+    },
+    "n_docs": 277,
+    "n_gold": 1518
+  },
+  "by_lang": {
+    "en": {
+      "strict": {
+        "precision": 0.8357,
+        "recall": 0.8337,
+        "f1": 0.8347,
+        "f2": 0.8341,
+        "support": 421
+      },
+      "privacy": {
+        "recall": 0.9074,
+        "leak_rate": 0.0926,
+        "char_precision": 0.9253,
+        "f2": 0.9109,
+        "docs_fully_protected": 0.6154
+      },
+      "per_label": {
+        "ADDRESS": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "f2": 0.7895,
+          "support": 8,
+          "protected": 1.0
+        },
+        "CNIC": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 8,
+          "protected": 1.0
+        },
+        "DATE": {
+          "precision": 0.8298,
+          "recall": 0.9512,
+          "f1": 0.8864,
+          "f2": 0.9242,
+          "support": 41,
+          "protected": 0.9756
+        },
+        "EMAIL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 9,
+          "protected": 1.0
+        },
+        "HANDLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 14,
+          "protected": 1.0
+        },
+        "ID_NUMBER": {
+          "precision": 0.875,
+          "recall": 0.875,
+          "f1": 0.875,
+          "f2": 0.875,
+          "support": 8,
+          "protected": 1.0
+        },
+        "LOCATION": {
+          "precision": 0.7273,
+          "recall": 0.8421,
+          "f1": 0.7805,
+          "f2": 0.8163,
+          "support": 57,
+          "protected": 0.9123
+        },
+        "ORG": {
+          "precision": 0.9149,
+          "recall": 0.9556,
+          "f1": 0.9348,
+          "f2": 0.9471,
+          "support": 45,
+          "protected": 0.9778
+        },
+        "PERSON": {
+          "precision": 0.9688,
+          "recall": 0.9789,
+          "f1": 0.9738,
+          "f2": 0.9769,
+          "support": 95,
+          "protected": 0.9789
+        },
+        "PHONE": {
+          "precision": 1.0,
+          "recall": 0.9783,
+          "f1": 0.989,
+          "f2": 0.9825,
+          "support": 46,
+          "protected": 0.9783
+        },
+        "QUASI_ID": {
+          "precision": 0.431,
+          "recall": 0.3378,
+          "f1": 0.3788,
+          "f2": 0.3531,
+          "support": 74,
+          "protected": 0.6216
+        },
+        "VEHICLE": {
+          "precision": 0.875,
+          "recall": 0.875,
+          "f1": 0.875,
+          "f2": 0.875,
+          "support": 16,
+          "protected": 0.9375
+        }
+      },
+      "n_docs": 78,
+      "n_gold": 421
+    },
+    "mixed": {
+      "strict": {
+        "precision": 0.7826,
+        "recall": 0.8108,
+        "f1": 0.7965,
+        "f2": 0.805,
+        "support": 111
+      },
+      "privacy": {
+        "recall": 0.8739,
+        "leak_rate": 0.1261,
+        "char_precision": 0.95,
+        "f2": 0.8881,
+        "docs_fully_protected": 0.5455
+      },
+      "per_label": {
+        "ADDRESS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 3,
+          "protected": 1.0
+        },
+        "CNIC": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "f2": 0.75,
+          "support": 4,
+          "protected": 1.0
+        },
+        "DATE": {
+          "precision": 0.9375,
+          "recall": 1.0,
+          "f1": 0.9677,
+          "f2": 0.9868,
+          "support": 15,
+          "protected": 1.0
+        },
+        "EMAIL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 2,
+          "protected": 1.0
+        },
+        "HANDLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 4,
+          "protected": 1.0
+        },
+        "ID_NUMBER": {
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "f2": 0.6667,
+          "support": 3,
+          "protected": 1.0
+        },
+        "LOCATION": {
+          "precision": 0.6154,
+          "recall": 0.8889,
+          "f1": 0.7273,
+          "f2": 0.8163,
+          "support": 9,
+          "protected": 0.8889
+        },
+        "ORG": {
+          "precision": 0.7778,
+          "recall": 0.875,
+          "f1": 0.8235,
+          "f2": 0.8537,
+          "support": 8,
+          "protected": 1.0
+        },
+        "PERSON": {
+          "precision": 0.9615,
+          "recall": 0.9615,
+          "f1": 0.9615,
+          "f2": 0.9615,
+          "support": 26,
+          "protected": 1.0
+        },
+        "PHONE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 11,
+          "protected": 1.0
+        },
+        "QUASI_ID": {
+          "precision": 0.381,
+          "recall": 0.3333,
+          "f1": 0.3556,
+          "f2": 0.3419,
+          "support": 24,
+          "protected": 0.4583
+        },
+        "VEHICLE": {
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "f2": 0.9091,
+          "support": 2,
+          "protected": 1.0
+        }
+      },
+      "n_docs": 22,
+      "n_gold": 111
+    },
+    "roman_ur": {
+      "strict": {
+        "precision": 0.8142,
+        "recall": 0.8511,
+        "f1": 0.8323,
+        "f2": 0.8435,
+        "support": 685
+      },
+      "privacy": {
+        "recall": 0.8964,
+        "leak_rate": 0.1036,
+        "char_precision": 0.9258,
+        "f2": 0.9021,
+        "docs_fully_protected": 0.5935
+      },
+      "per_label": {
+        "ADDRESS": {
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.8966,
+          "f2": 0.8442,
+          "support": 16,
+          "protected": 1.0
+        },
+        "CNIC": {
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "f2": 0.6667,
+          "support": 9,
+          "protected": 1.0
+        },
+        "DATE": {
+          "precision": 0.9589,
+          "recall": 0.9859,
+          "f1": 0.9722,
+          "f2": 0.9804,
+          "support": 71,
+          "protected": 1.0
+        },
+        "EMAIL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 18,
+          "protected": 1.0
+        },
+        "HANDLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 26,
+          "protected": 1.0
+        },
+        "ID_NUMBER": {
+          "precision": 0.9444,
+          "recall": 0.8947,
+          "f1": 0.9189,
+          "f2": 0.9043,
+          "support": 19,
+          "protected": 1.0
+        },
+        "LOCATION": {
+          "precision": 0.6667,
+          "recall": 0.8276,
+          "f1": 0.7385,
+          "f2": 0.7895,
+          "support": 87,
+          "protected": 0.9195
+        },
+        "ORG": {
+          "precision": 0.6951,
+          "recall": 0.9661,
+          "f1": 0.8085,
+          "f2": 0.8962,
+          "support": 59,
+          "protected": 1.0
+        },
+        "PERSON": {
+          "precision": 0.9433,
+          "recall": 0.9531,
+          "f1": 0.9482,
+          "f2": 0.9511,
+          "support": 192,
+          "protected": 0.974
+        },
+        "PHONE": {
+          "precision": 0.9655,
+          "recall": 0.9825,
+          "f1": 0.9739,
+          "f2": 0.979,
+          "support": 57,
+          "protected": 0.9825
+        },
+        "QUASI_ID": {
+          "precision": 0.4574,
+          "recall": 0.4019,
+          "f1": 0.4279,
+          "f2": 0.4119,
+          "support": 107,
+          "protected": 0.4766
+        },
+        "VEHICLE": {
+          "precision": 0.9565,
+          "recall": 0.9167,
+          "f1": 0.9362,
+          "f2": 0.9244,
+          "support": 24,
+          "protected": 0.9167
+        }
+      },
+      "n_docs": 123,
+      "n_gold": 685
+    },
+    "ur": {
+      "strict": {
+        "precision": 0.8305,
+        "recall": 0.814,
+        "f1": 0.8221,
+        "f2": 0.8172,
+        "support": 301
+      },
+      "privacy": {
+        "recall": 0.8638,
+        "leak_rate": 0.1362,
+        "char_precision": 0.949,
+        "f2": 0.8796,
+        "docs_fully_protected": 0.4259
+      },
+      "per_label": {
+        "ADDRESS": {
+          "precision": 0.8333,
+          "recall": 0.625,
+          "f1": 0.7143,
+          "f2": 0.6579,
+          "support": 8,
+          "protected": 0.875
+        },
+        "CNIC": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 1,
+          "protected": 1.0
+        },
+        "DATE": {
+          "precision": 0.9048,
+          "recall": 0.7917,
+          "f1": 0.8444,
+          "f2": 0.812,
+          "support": 24,
+          "protected": 0.7917
+        },
+        "EMAIL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 9,
+          "protected": 1.0
+        },
+        "HANDLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 8,
+          "protected": 1.0
+        },
+        "ID_NUMBER": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 12,
+          "protected": 1.0
+        },
+        "LOCATION": {
+          "precision": 0.7317,
+          "recall": 0.9375,
+          "f1": 0.8219,
+          "f2": 0.8876,
+          "support": 32,
+          "protected": 0.9688
+        },
+        "ORG": {
+          "precision": 0.825,
+          "recall": 0.9429,
+          "f1": 0.88,
+          "f2": 0.9167,
+          "support": 35,
+          "protected": 0.9714
+        },
+        "PERSON": {
+          "precision": 0.9383,
+          "recall": 0.9048,
+          "f1": 0.9212,
+          "f2": 0.9113,
+          "support": 84,
+          "protected": 0.9643
+        },
+        "PHONE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 32,
+          "protected": 1.0
+        },
+        "QUASI_ID": {
+          "precision": 0.3235,
+          "recall": 0.2558,
+          "f1": 0.2857,
+          "f2": 0.267,
+          "support": 43,
+          "protected": 0.3953
+        },
+        "VEHICLE": {
+          "precision": 0.9,
+          "recall": 0.6923,
+          "f1": 0.7826,
+          "f2": 0.7258,
+          "support": 13,
+          "protected": 0.6923
+        }
+      },
+      "n_docs": 54,
+      "n_gold": 301
+    }
+  },
+  "by_source": {
+    "synthetic": {
+      "strict": {
+        "precision": 0.8208,
+        "recall": 0.836,
+        "f1": 0.8283,
+        "f2": 0.8329,
+        "support": 1518
+      },
+      "privacy": {
+        "recall": 0.8913,
+        "leak_rate": 0.1087,
+        "char_precision": 0.9314,
+        "f2": 0.899,
+        "docs_fully_protected": 0.5632
+      },
+      "per_label": {
+        "ADDRESS": {
+          "precision": 0.9643,
+          "recall": 0.7714,
+          "f1": 0.8571,
+          "f2": 0.8036,
+          "support": 35,
+          "protected": 0.9714
+        },
+        "CNIC": {
+          "precision": 0.8182,
+          "recall": 0.8182,
+          "f1": 0.8182,
+          "f2": 0.8182,
+          "support": 22,
+          "protected": 1.0
+        },
+        "DATE": {
+          "precision": 0.9108,
+          "recall": 0.947,
+          "f1": 0.9286,
+          "f2": 0.9396,
+          "support": 151,
+          "protected": 0.9603
+        },
+        "EMAIL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 38,
+          "protected": 1.0
+        },
+        "HANDLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "f2": 1.0,
+          "support": 52,
+          "protected": 1.0
+        },
+        "ID_NUMBER": {
+          "precision": 0.9268,
+          "recall": 0.9048,
+          "f1": 0.9157,
+          "f2": 0.9091,
+          "support": 42,
+          "protected": 1.0
+        },
+        "LOCATION": {
+          "precision": 0.693,
+          "recall": 0.8541,
+          "f1": 0.7651,
+          "f2": 0.8161,
+          "support": 185,
+          "protected": 0.9243
+        },
+        "ORG": {
+          "precision": 0.7865,
+          "recall": 0.9524,
+          "f1": 0.8615,
+          "f2": 0.9138,
+          "support": 147,
+          "protected": 0.9864
+        },
+        "PERSON": {
+          "precision": 0.9496,
+          "recall": 0.9496,
+          "f1": 0.9496,
+          "f2": 0.9496,
+          "support": 397,
+          "protected": 0.9748
+        },
+        "PHONE": {
+          "precision": 0.9863,
+          "recall": 0.9863,
+          "f1": 0.9863,
+          "f2": 0.9863,
+          "support": 146,
+          "protected": 0.9863
+        },
+        "QUASI_ID": {
+          "precision": 0.4203,
+          "recall": 0.3508,
+          "f1": 0.3824,
+          "f2": 0.3628,
+          "support": 248,
+          "protected": 0.504
+        },
+        "VEHICLE": {
+          "precision": 0.9038,
+          "recall": 0.8545,
+          "f1": 0.8785,
+          "f2": 0.864,
+          "support": 55,
+          "protected": 0.8727
+        }
+      },
+      "n_docs": 277,
+      "n_gold": 1518
+    }
+  }
+}

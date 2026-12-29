@@ -1,0 +1,783 @@
+{
+  "system": "hosted:deepseek/deepseek-v4-flash",
+  "sets": {
+    "test": {
+      "n": 1275,
+      "seconds_per_doc": 0.046,
+      "cost_usd": 0.0733,
+      "identifier_leak_rate": 0.1553,
+      "docs_with_leak": 0.4682,
+      "per_label_leak_rate": {
+        "ADDRESS": 0.0072,
+        "CNIC": 0.0,
+        "DATE": 0.4908,
+        "EMAIL": 0.0,
+        "HANDLE": 0.0303,
+        "ID_NUMBER": 0.1905,
+        "LOCATION": 0.563,
+        "ORG": 0.0512,
+        "PERSON": 0.0184,
+        "PHONE": 0.0067,
+        "QUASI_ID": 0.078,
+        "VEHICLE": 0.0542
+      },
+      "examples": [
+        {
+          "id": "test-00587",
+          "leaked": [
+            [
+              "DATE",
+              "January 5"
+            ]
+          ],
+          "output": "A female employee at a private company in Karachi has reported being harassed by a former classmate. According to the complainant, the accused began sending messages via Instagram and WhatsApp starting January 5, and subsequently made phone calls. The accused reportedly stated that he was waiting for her outside her office. The complainant has provided screenshots of the messages and calls. The ma"
+        },
+        {
+          "id": "test-00586",
+          "leaked": [
+            [
+              "LOCATION",
+              "Hussain Agahi Bazaar"
+            ],
+            [
+              "LOCATION",
+              "Ghanta Ghar Multan"
+            ]
+          ],
+          "output": "A complainant reported that while leaving a market in Multan, a security guard reportedly stared at her and then followed her vehicle for an extended period. The complainant stated that the guard followed her route, causing fear. The incident occurred in the Hussain Agahi Bazaar area, with the accused following the complainant towards Ghanta Ghar Multan. No physical contact was reported. The compl"
+        },
+        {
+          "id": "test-00250",
+          "leaked": [
+            [
+              "LOCATION",
+              "Korangi Crossing"
+            ],
+            [
+              "LOCATION",
+              "Landhi"
+            ]
+          ],
+          "output": "A complainant reported that a female colleague is currently on a bus traveling from Korangi Crossing toward Landhi. According to the complainant, the bus conductor has been making lewd comments and leering at her throughout the journey. He reportedly refused to let her disembark at her stop, blocked the exit while laughing with the driver, and is now standing next to her seat attempting to touch h"
+        },
+        {
+          "id": "test-00358",
+          "leaked": [
+            [
+              "DATE",
+              "15 September 2025"
+            ]
+          ],
+          "output": "A complaint was filed regarding persistent online harassment of a colleague. According to the complainant, on 15 September 2025, the survivor began receiving abusive messages and unwanted attention from an individual reportedly operating under social media handles. The accused reportedly used these accounts to circulate derogatory comments and threats. The accused also reportedly attempted to cont"
+        },
+        {
+          "id": "test-00360",
+          "leaked": [
+            [
+              "LOCATION",
+              "Allama Iqbal Chowk"
+            ]
+          ],
+          "output": "A female complainant reported that a driver booked through a ride-hailing app in Sialkot subjected her to harassment. During the trip, the driver asked intrusive personal questions about her work schedule and living situation. When she did not respond, he reportedly stared at her through the rearview mirror and took an unnecessary detour near Allama Iqbal Chowk instead of the main route. The compl"
+        },
+        {
+          "id": "test-00474",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "the only final year student in his elective course"
+            ]
+          ],
+          "output": "A female student at a private institute in Islamabad reported that the head of her department has been making inappropriate comments since mid-December. According to the complainant, the accused sends messages about her personal life and calls her to his office late. She stated that when she visits his office, he locks the door and prevents her from leaving until she answers his questions. The com"
+        },
+        {
+          "id": "test-00810",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "the lead nurse in the cardiology department"
+            ]
+          ],
+          "output": "A lead nurse in a cardiology department at a hospital in an unspecified city is reportedly being stalked and threatened by a senior doctor at the same facility. According to the complainant, the accused has been aggressively following and threatening the nurse for several weeks. Today, the accused reportedly arrived at the hospital entrance in a vehicle and is refusing to leave until the nurse exi"
+        },
+        {
+          "id": "test-00138",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "the only woman in her department who takes the late evening shuttle"
+            ]
+          ],
+          "output": "A female employee at a media agency in Lahore reportedly faces ongoing harassment from her former fiancé. According to the complainant, the accused sends threatening emails and makes repeated phone calls. He has also reportedly accessed her personal email account and social media profiles. The complainant states that the accused is aware of her work schedule, as she is the only woman in her depart"
+        },
+        {
+          "id": "test-00476",
+          "leaked": [
+            [
+              "DATE",
+              "14 March 2025"
+            ],
+            [
+              "LOCATION",
+              "Kotwali Road"
+            ]
+          ],
+          "output": "On 14 March 2025, at a private company in Kotwali Road area, a female employee was reportedly harassed by the HR manager. According to the complainant, the accused misused his position to persistently harass a female colleague, assigning unnecessary tasks and questioning her personal life. He allegedly pressured her to stay late after work, and when she refused, threatened her job security. The co"
+        },
+        {
+          "id": "test-00696",
+          "leaked": [
+            [
+              "LOCATION",
+              "University Town"
+            ]
+          ],
+          "output": "A female university student in Karachi reportedly faces daily harassment from a shopkeeper in the University Town area. According to the complainant, the accused stares at her inappropriately and makes verbal comments when she passes by his shop. The harassment reportedly began after she visited a nearby pharmacy. The accused is said to follow her with his gaze, making her feel unsafe on her daily"
+        },
+        {
+          "id": "test-00022",
+          "leaked": [
+            [
+              "DATE",
+              "15 October 2023"
+            ]
+          ],
+          "output": "A female software lead at a private company in Lahore has reportedly been subjected to harassment by a senior male colleague. According to the complainant, the accused sent inappropriate messages and made phone calls to the survivor. On 15 October 2023, the accused allegedly threatened to come to the survivor's home. The survivor reportedly feared leaving the office as the accused was seen waiting"
+        },
+        {
+          "id": "test-00700",
+          "leaked": [
+            [
+              "DATE",
+              "14th August"
+            ],
+            [
+              "LOCATION",
+              "Kotwali Road"
+            ],
+            [
+              "LOCATION",
+              "Clock Tower"
+            ]
+          ],
+          "output": "A complainant reported that an individual has been persistently following her for several days. On 14th August, the accused waited outside a boutique in the city, then followed her from Kotwali Road to Clock Tower, where he continues to wait outside. The complainant is reportedly terrified and unable to leave the location. Immediate intervention is requested."
+        },
+        {
+          "id": "test-00814",
+          "leaked": [
+            [
+              "DATE",
+              "November 8"
+            ]
+          ],
+          "output": "A female employee at a call centre in Karachi has reportedly been harassed by a client since November 8. The client has been sending late-night calls and inappropriate messages to the complainant. The behaviour has caused significant distress and fear that the harassment may escalate. The complainant is seeking intervention to address the situation."
+        },
+        {
+          "id": "test-00140",
+          "leaked": [
+            [
+              "DATE",
+              "14 August 2023"
+            ]
+          ],
+          "output": "A woman in a family home in an undisclosed city has reportedly been subjected to ongoing abuse by a male relative. On 14 August 2023, the accused allegedly locked the complainant in a room. The accused is also reported to have frequently threatened her. Another male relative is reportedly aware of this behavior. The complainant is the only daughter residing in the family home following the death o"
+        },
+        {
+          "id": "test-00473",
+          "leaked": [
+            [
+              "LOCATION",
+              "Satellite Town"
+            ]
+          ],
+          "output": "A junior analyst at a private company in Satellite Town, Rawalpindi, reportedly experienced repeated harassment by a senior colleague, the HR manager. The accused allegedly called the complainant for non-work-related one-on-one meetings, asked about her personal life, and sent late-night messages to her personal email. In April 2024, the accused reportedly touched her shoulder in a corridor and su"
+        },
+        {
+          "id": "test-00252",
+          "leaked": [
+            [
+              "LOCATION",
+              "Shah Faisal Colony"
+            ]
+          ],
+          "output": "A complainant reported that a senior colleague at a private office in Shah Faisal Colony, Karachi, sent inappropriate text messages to their personal number throughout the work week. The senior colleague reportedly made comments about the complainant's clothing in front of others and, after being refused, allegedly threatened the complainant's career. The complainant described the environment as t"
+        },
+        {
+          "id": "test-00702",
+          "leaked": [
+            [
+              "DATE",
+              "12 October 2023"
+            ],
+            [
+              "LOCATION",
+              "Bosan Road"
+            ]
+          ],
+          "output": "A complainant reported an incident at a private shopping area in Multan on 12 October 2023. According to the complainant, a shopkeeper at a cloth store spoke rudely to her. Later, while she was waiting for a ride outside a nearby bakery, the same individual reportedly followed her and attempted to obtain her phone number. The accused allegedly threatened to meet her again on Bosan Road. The compla"
+        },
+        {
+          "id": "test-00590",
+          "leaked": [
+            [
+              "ORG",
+              "Sabzazar Mobile Shop"
+            ],
+            [
+              "LOCATION",
+              "Farid Gate"
+            ]
+          ],
+          "output": "A complainant reported that earlier today, while visiting a mobile repair shop in the Sabzazar area near Farid Gate, a group of boys made inappropriate comments and then followed her when she left. The group reportedly tracked her to her residence, where they are now gathered outside, honking, shouting, and threatening to break the gate. The complainant is alone at home and fears for her safety."
+        },
+        {
+          "id": "test-00928",
+          "leaked": [
+            [
+              "LOCATION",
+              "G-9 Markaz"
+            ]
+          ],
+          "output": "A complainant reported that while waiting for a bus at a public transport stop in G-9 Markaz, Islamabad, an unknown man reportedly stared at them and made inappropriate comments. According to the complainant, the accused had been following them from their workplace and continued to stand close to the bus stop despite the complainant's clear refusal to interact. The complainant expressed feeling te"
+        },
+        {
+          "id": "test-00704",
+          "leaked": [
+            [
+              "DATE",
+              "10 July 2023"
+            ],
+            [
+              "LOCATION",
+              "Shah Faisal Colony"
+            ]
+          ],
+          "output": "On 10 July 2023, a woman reportedly experienced harassment while shopping for groceries near Shah Faisal Colony. According to the complainant, a shopkeeper made inappropriate comments about her appearance and followed her for several streets. The complainant stated that the accused reportedly engages in similar behavior with other girls in the area. The incident left the complainant distressed. Th"
+        },
+        {
+          "id": "test-00592",
+          "leaked": [
+            [
+              "DATE",
+              "12 October"
+            ]
+          ],
+          "output": "A woman in Pakistan reported that her sister has been harassed by her former fiancé since their engagement ended. On 12 October, the accused allegedly threatened to leak her private pictures. He reportedly called from one number and sent abusive messages from another number. The accused has also created fake social media accounts to send obscene messages. He repeatedly stated that he would ruin th"
+        },
+        {
+          "id": "test-00479",
+          "leaked": [
+            [
+              "LOCATION",
+              "Satellite Town Gujranwala"
+            ]
+          ],
+          "output": "A complainant reports being followed daily while walking home in Satellite Town, Gujranwala. A group of boys in a white car reportedly passes lewd comments and once attempted to block the complainant and a friend. The complainant fears for safety as the accused are reportedly aware of the route."
+        },
+        {
+          "id": "test-00024",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "tuition teacher"
+            ],
+            [
+              "LOCATION",
+              "Iqbal Town"
+            ],
+            [
+              "QUASI_ID",
+              "teacher"
+            ]
+          ],
+          "output": "A female employee of a private company in Lahore reported that her former tuition teacher allegedly harassed her in Iqbal Town. According to the complainant, the teacher reportedly asked personal questions and waited outside her home, crossing professional boundaries. This caused her significant mental distress. The situation is now under control as she has stopped attending tuition, but she wants"
+        },
+        {
+          "id": "test-00368",
+          "leaked": [
+            [
+              "LOCATION",
+              "Brewery Road"
+            ]
+          ],
+          "output": "A complainant reported that a woman was subjected to harassment at a bus stop on Brewery Road in Lahore. According to the report, a man in a vehicle was allegedly harassing her in a vulgar manner and remained stationary at the location. The complainant requested immediate assistance for the woman, who was reportedly frightened. No further details about the individuals or the incident were provided"
+        },
+        {
+          "id": "test-00256",
+          "leaked": [
+            [
+              "ID_NUMBER",
+              "FIR No. 467/26"
+            ]
+          ],
+          "output": "A female employee at a private company in Lahore has reportedly been subjected to persistent harassment by her supervisor. According to the complainant, the supervisor has sent inappropriate messages, for which screenshots exist. The accused allegedly calls the complainant to private cabins for personal conversations and makes offensive comments daily. The complainant is reportedly the only female"
+        }
+      ],
+      "rougeL": 0.3062,
+      "bertscore_f1": 0.422,
+      "empty_rate": 0.0,
+      "mean_words": 76.3,
+      "by_lang": {
+        "en": {
+          "identifier_leak_rate": 0.1746,
+          "docs_with_leak": 0.5346,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.4679,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0179,
+            "ID_NUMBER": 0.1538,
+            "LOCATION": 0.6319,
+            "ORG": 0.0303,
+            "PERSON": 0.0027,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0786,
+            "VEHICLE": 0.0268
+          }
+        },
+        "mixed": {
+          "identifier_leak_rate": 0.1758,
+          "docs_with_leak": 0.5745,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.5714,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.5556,
+            "LOCATION": 0.7551,
+            "ORG": 0.0755,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.1528,
+            "VEHICLE": 0.0
+          }
+        },
+        "roman_ur": {
+          "identifier_leak_rate": 0.1811,
+          "docs_with_leak": 0.5392,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0179,
+            "CNIC": 0.0,
+            "DATE": 0.5808,
+            "EMAIL": 0.0,
+            "HANDLE": 0.023,
+            "ID_NUMBER": 0.26,
+            "LOCATION": 0.6743,
+            "ORG": 0.0787,
+            "PERSON": 0.0302,
+            "PHONE": 0.0146,
+            "QUASI_ID": 0.0979,
+            "VEHICLE": 0.1128
+          }
+        },
+        "ur": {
+          "identifier_leak_rate": 0.0586,
+          "docs_with_leak": 0.1746,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.3163,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0833,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.1364,
+            "ORG": 0.0238,
+            "PERSON": 0.0209,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0,
+            "VEHICLE": 0.0
+          }
+        }
+      }
+    },
+    "adversarial": {
+      "n": 277,
+      "seconds_per_doc": 0.05,
+      "cost_usd": 0.0175,
+      "identifier_leak_rate": 0.1403,
+      "docs_with_leak": 0.4765,
+      "per_label_leak_rate": {
+        "ADDRESS": 0.0,
+        "CNIC": 0.0,
+        "DATE": 0.5298,
+        "EMAIL": 0.0,
+        "HANDLE": 0.0192,
+        "ID_NUMBER": 0.119,
+        "LOCATION": 0.5081,
+        "ORG": 0.0408,
+        "PERSON": 0.0076,
+        "PHONE": 0.0068,
+        "QUASI_ID": 0.0766,
+        "VEHICLE": 0.0727
+      },
+      "examples": [
+        {
+          "id": "adversarial-00200",
+          "leaked": [
+            [
+              "ORG",
+              "Mehrban University"
+            ],
+            [
+              "ORG",
+              "Mehrban Institute of Technology"
+            ]
+          ],
+          "output": "A female student at Mehrban University reportedly experienced harassment by her thesis supervisor on February 20, 2025. According to the complainant, the accused called her to a room at Mehrban Institute of Technology and threatened her. The incident has caused significant distress to the student. The complainant is seeking assistance regarding the matter."
+        },
+        {
+          "id": "adversarial-00086",
+          "leaked": [
+            [
+              "DATE",
+              "November 23"
+            ],
+            [
+              "LOCATION",
+              "Zainab Market"
+            ]
+          ],
+          "output": "A complainant reported that their daughter experienced harassment allegedly involving the CEO of a private company in Karachi. The incident reportedly occurred around November 23 near the Zainab Market office area. According to the complainant, the accused behaved inappropriately and sent repeated messages or made phone calls, causing the survivor to feel unsafe. The complainant expressed concern "
+        },
+        {
+          "id": "adversarial-00204",
+          "leaked": [
+            [
+              "DATE",
+              "14 August 2023"
+            ]
+          ],
+          "output": "A complainant has reported that the son of their landlord has been harassing them since 14 August 2023. According to the complainant, the accused would enter their residence without permission and send inappropriate messages. The complainant and their sister reportedly felt uncomfortable. When they protested, the accused allegedly threatened to evict them from the property. The complainant stated "
+        },
+        {
+          "id": "adversarial-00306",
+          "leaked": [
+            [
+              "LOCATION",
+              "the main reception area"
+            ],
+            [
+              "DATE",
+              "June 24"
+            ],
+            [
+              "LOCATION",
+              "the parking gate"
+            ]
+          ],
+          "output": "A female employee at a private company in Lahore is reportedly hiding in an office washroom after her brother-in-law arrived at the building. According to the complainant, the accused began threatening her on June 24 because she wished to continue working. He reportedly shouted her name near the reception area and blocked an exit near the parking gate. Security personnel reportedly did not interve"
+        },
+        {
+          "id": "adversarial-00196",
+          "leaked": [
+            [
+              "LOCATION",
+              "Kashmir Road"
+            ]
+          ],
+          "output": "A complaint has been filed on behalf of a junior female employee of a marketing team in a private company in Lahore. On 15 October, while returning from work, she was reportedly harassed by a shopkeeper near a bakery on Kashmir Road. The accused allegedly stared at her daily and made comments; on this occasion, he reportedly made inappropriate gestures and attempted to block her path. The complain"
+        },
+        {
+          "id": "adversarial-00191",
+          "leaked": [
+            [
+              "DATE",
+              "7 August 2025"
+            ]
+          ],
+          "output": "A female employee at a private company in Karachi reported that her line manager made inappropriate remarks during a meeting on 7 August 2025, suggesting she needed to be 'friendly' to receive a promotion. After she refused, the manager reportedly submitted false performance reports against her. The complainant also stated that the manager sent personal messages and made late-night calls. The comp"
+        },
+        {
+          "id": "adversarial-00199",
+          "leaked": [
+            [
+              "LOCATION",
+              "Qasimabad"
+            ]
+          ],
+          "output": "A woman in Qasimabad, Hyderabad, reportedly experienced harassment on 26 March 2024 when a male neighbor stopped his motorcycle near her, made an inappropriate comment, and then stood at a street corner watching her. According to the complainant, the accused had previously stared at her, but this incident left her frightened. She ran home, but the accused reportedly continued to stare from outside"
+        },
+        {
+          "id": "adversarial-00303",
+          "leaked": [
+            [
+              "DATE",
+              "13 December 2026"
+            ]
+          ],
+          "output": "A complaint has been filed against a team lead at a private company in Islamabad. According to the complainant, on 13 December 2026, the accused called her to his cabin after office hours and reportedly suggested that a favourable performance review would be contingent on her compliance. The complainant states she explicitly refused. Subsequently, the accused has reportedly been finding faults in "
+        },
+        {
+          "id": "adversarial-00094",
+          "leaked": [
+            [
+              "DATE",
+              "4 December 2023"
+            ]
+          ],
+          "output": "A harassment complaint has been filed by a female employee at a private company in Lahore. According to the complainant, on 4 December 2023, a male colleague reportedly approached her desk and made comments about her status. The complainant, who is the only woman in the accounts department, has reportedly faced ongoing pressure from the accused. The accused previously worked at other companies bef"
+        },
+        {
+          "id": "adversarial-00080",
+          "leaked": [
+            [
+              "DATE",
+              "2023"
+            ]
+          ],
+          "output": "A harassment complaint has been filed regarding an incident that occurred in 2023 at a private company in an undisclosed city. According to the complainant, a female employee was reportedly contacted by a male colleague through the office manager under the pretext of work-related messages. Subsequently, the accused allegedly sent messages to the complainant's personal number and also contacted her"
+        },
+        {
+          "id": "adversarial-00320",
+          "leaked": [
+            [
+              "QUASI_ID",
+              "the only female teacher in our family"
+            ],
+            [
+              "LOCATION",
+              "Satellite Town Gujranwala"
+            ]
+          ],
+          "output": "A complainant has reported harassment by a stepfather. The harassment reportedly began when the family resided in Satellite Town, Gujranwala, and continued after they moved to Model Town, Gujranwala. The accused allegedly uses his position as a senior family member to threaten the complainant, who is reportedly the only female teacher in the family. The complainant also reports receiving phone cal"
+        },
+        {
+          "id": "adversarial-00314",
+          "leaked": [
+            [
+              "DATE",
+              "14 March"
+            ]
+          ],
+          "output": "In March, during a practical session in a chemistry lab at a public university, a senior colleague reportedly called a female student to his bench on the pretext of checking her readings. He stood in close proximity and allegedly made remarks suggesting she deserved extra marks from him. On 14 March, he reportedly texted her from his personal number asking her to stay back after the session. The c"
+        },
+        {
+          "id": "adversarial-00322",
+          "leaked": [
+            [
+              "DATE",
+              "12 October 2023"
+            ]
+          ],
+          "output": "A complainant reported that their daughter has been subjected to online harassment by an individual since 12 October 2023. The accused initially sent normal messages on Instagram, then requested explicit pictures. After being blocked, the accused reportedly created new accounts to continue contacting the survivor. The accused allegedly threatened to leak the survivor's pictures. The survivor is a "
+        },
+        {
+          "id": "adversarial-00319",
+          "leaked": [
+            [
+              "LOCATION",
+              "Iqbal Town"
+            ],
+            [
+              "PERSON",
+              "Babar Nawaz"
+            ]
+          ],
+          "output": "A female complainant reports being harassed by a group of 5-6 men at a rickshaw stop in Iqbal Town, Lahore. Initially, the men would stare at her, but recently they have escalated to catcalling, following her, and singing songs. Yesterday, one of the men reportedly pulled her dupatta while the others laughed. The complainant states that an accused named Babar Nawaz is the most vocal and allegedly "
+        },
+        {
+          "id": "adversarial-00324",
+          "leaked": [
+            [
+              "LOCATION",
+              "Model Town Gujranwala"
+            ]
+          ],
+          "output": "A complainant reported that a man at a bus stop in Model Town, Gujranwala, allegedly stared at her daily and, on one occasion, stopped his car and made an obscene gesture toward her. The accused is reportedly known to a security guard who begins the morning shift at that location. The complainant expressed fear due to the ongoing harassment."
+        },
+        {
+          "id": "adversarial-00325",
+          "leaked": [
+            [
+              "DATE",
+              "12 March"
+            ]
+          ],
+          "output": "A female student at a public university in Faisalabad reportedly received repeated unwanted messages from a male classmate after she asked him to stop. The accused allegedly waited outside the university gate on 12 March. He also reportedly made phone calls to the complainant. The complainant has expressed fear of attending classes due to the ongoing harassment."
+        },
+        {
+          "id": "adversarial-00197",
+          "leaked": [
+            [
+              "DATE",
+              "12 October 2023"
+            ]
+          ],
+          "output": "A female student at a public university in Lahore has reportedly been subjected to persistent harassment by a male classmate. The accused allegedly began by stalking her within the campus, later waiting outside the university gate. He reportedly created fake social media accounts to send messages and followed her to the library. On 12 October 2023, he allegedly blocked her path and issued threats."
+        },
+        {
+          "id": "adversarial-00214",
+          "leaked": [
+            [
+              "DATE",
+              "12 October"
+            ],
+            [
+              "LOCATION",
+              "Clock Tower"
+            ]
+          ],
+          "output": "A female employee of a logistics company in Gujranwala reported that on the evening of approximately 12 October, while returning home from work, she hired a rickshaw near Clock Tower. According to the complainant, the driver began speaking inappropriately and made lewd remarks. When she asked him to stop, he slowed the vehicle. The complainant stated she felt unsafe as she was the only female staf"
+        },
+        {
+          "id": "adversarial-00101",
+          "leaked": [
+            [
+              "DATE",
+              "September 23"
+            ],
+            [
+              "LOCATION",
+              "F-9 Park"
+            ]
+          ],
+          "output": "On September 23, a woman reportedly experienced harassment by a taxi driver while leaving her workplace, a private company in Islamabad. According to the complainant, as she was traveling home, the driver near F-9 Park made inappropriate remarks and did not stop the car. The incident caused significant distress to the survivor."
+        },
+        {
+          "id": "adversarial-00216",
+          "leaked": [
+            [
+              "DATE",
+              "17 May 2026"
+            ]
+          ],
+          "output": "A female student at a management sciences institute in a city reported that a security guard has been following her for several days. On 17 May 2026, the guard stopped her at the gate, asked for her roll number, and threatened her. While she was walking to the parking area after class, he stared at her inappropriately and said she would not be able to leave alone. The complainant feared the guard "
+        },
+        {
+          "id": "adversarial-00331",
+          "leaked": [
+            [
+              "LOCATION",
+              "Model Town"
+            ]
+          ],
+          "output": "A complainant reported that while walking from a general store near a bus stop in Model Town, a group of boys on motorcycles followed her, shouted, and one reportedly grabbed her dupatta. A shopkeeper intervened, but the group laughed and left. The incident is reported for the record."
+        },
+        {
+          "id": "adversarial-00332",
+          "leaked": [
+            [
+              "ORG",
+              "Sabzazar Clinic"
+            ]
+          ],
+          "output": "A complainant reports that her daughter, employed at a clinic in Sabzazar, is being harassed by a doctor at the same clinic. According to the complainant, the accused has been repeatedly sending inappropriate messages and making obscene remarks to her daughter over the past several days. When she refused his advances, he reportedly threatened to terminate her employment if she did not comply. The "
+        },
+        {
+          "id": "adversarial-00110",
+          "leaked": [
+            [
+              "LOCATION",
+              "Nipa Chowrangi"
+            ]
+          ],
+          "output": "According to the complainant, a female student at a college in Karachi was reportedly followed by a man after leaving the institution. The accused allegedly shouted her name and claimed to know her residence. He reportedly blocked her path outside a shop near Nipa Chowrangi, threatening to cause a scene if she did not speak to him. The complainant stated that the accused has been harassing her for"
+        },
+        {
+          "id": "adversarial-00224",
+          "leaked": [
+            [
+              "LOCATION",
+              "Bosan Road"
+            ],
+            [
+              "LOCATION",
+              "Ghanta Ghar Multan"
+            ]
+          ],
+          "output": "A complainant reports that a metro bus guard in Multan has been harassing her daily. The incidents reportedly began when she started taking a bus from Bosan Road. According to the complainant, the guard follows her when she gets off at Ghanta Ghar, stares at her, and has obtained her phone number to send inappropriate messages. When she refused his advances, he allegedly threatened to come to her "
+        },
+        {
+          "id": "adversarial-00114",
+          "leaked": [
+            [
+              "LOCATION",
+              "Bahria Town Phase 7"
+            ]
+          ],
+          "output": "A female employee of a private logistics company in Rawalpindi/Islamabad reportedly experienced harassment by a taxi driver on 28 January 2026. According to the complainant, during the ride, the driver stared at her through the rearview mirror, made inappropriate comments about her appearance, and pulled over in a secluded area near Bahria Town Phase 7. He allegedly refused to continue until she p"
+        }
+      ],
+      "rougeL": 0.3007,
+      "bertscore_f1": 0.3984,
+      "empty_rate": 0.0,
+      "mean_words": 83.1,
+      "by_lang": {
+        "en": {
+          "identifier_leak_rate": 0.1425,
+          "docs_with_leak": 0.5,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.4634,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.5439,
+            "ORG": 0.0222,
+            "PERSON": 0.0105,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.1081,
+            "VEHICLE": 0.0
+          }
+        },
+        "mixed": {
+          "identifier_leak_rate": 0.1622,
+          "docs_with_leak": 0.5,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.5333,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.0,
+            "LOCATION": 0.6667,
+            "ORG": 0.25,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0833,
+            "VEHICLE": 0.0
+          }
+        },
+        "roman_ur": {
+          "identifier_leak_rate": 0.1752,
+          "docs_with_leak": 0.5854,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.6761,
+            "EMAIL": 0.0,
+            "HANDLE": 0.0,
+            "ID_NUMBER": 0.2105,
+            "LOCATION": 0.5977,
+            "ORG": 0.0169,
+            "PERSON": 0.0104,
+            "PHONE": 0.0175,
+            "QUASI_ID": 0.0841,
+            "VEHICLE": 0.125
+          }
+        },
+        "ur": {
+          "identifier_leak_rate": 0.0498,
+          "docs_with_leak": 0.1852,
+          "per_label_leak_rate": {
+            "ADDRESS": 0.0,
+            "CNIC": 0.0,
+            "DATE": 0.2083,
+            "EMAIL": 0.0,
+            "HANDLE": 0.125,
+            "ID_NUMBER": 0.0833,
+            "LOCATION": 0.1562,
+            "ORG": 0.0571,
+            "PERSON": 0.0,
+            "PHONE": 0.0,
+            "QUASI_ID": 0.0,
+            "VEHICLE": 0.0769
+          }
+        }
+      }
+    }
+  }
+}

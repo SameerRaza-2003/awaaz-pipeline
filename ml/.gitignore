@@ -21,3 +21,8 @@ data/awaazbench/seeded_*
 data/awaazbench/*.rejects.jsonl
 data/*.log
 data/check/
+
+# rewriter outputs and judge notes quote SafeCity-seeded test reports; their aggregates are in results/REPORT.md
+results/rewriter/outputs/
+results/rewriter/judge.json
+results/*.log

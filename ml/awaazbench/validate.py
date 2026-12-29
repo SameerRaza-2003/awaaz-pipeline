@@ -58,6 +58,29 @@ PLACE_NAMES = {c.lower() for c in CITIES} | {p.lower() for p, _, _ in CITIES.val
     "سندھ", "بلوچستان", "خیبر پختونخوا", "کے پی کے"}
 GENERIC |= PLACE_NAMES
 
+# Other spellings of each city, used to tell whether a summary's city is supported by the report.
+CITY_SPELLINGS = {
+    "Lahore": ["lahor", "lhr", "لاہور"], "Karachi": ["khi", "کراچی"], "Islamabad": ["isloo", "isb", "اسلام آباد"],
+    "Rawalpindi": ["pindi", "راولپنڈی", "پنڈی"], "Faisalabad": ["فیصل آباد"], "Multan": ["ملتان"],
+    "Peshawar": ["پشاور"], "Quetta": ["کوئٹہ"], "Hyderabad": ["حیدرآباد", "حیدر آباد"], "Sialkot": ["سیالکوٹ"],
+    "Gujranwala": ["گوجرانوالہ"], "Abbottabad": ["ایبٹ آباد"], "Bahawalpur": ["بہاولپور"], "Sukkur": ["سکھر"],
+    "Mardan": ["مردان"]}
+
+
+def ungrounded_cities(text: str, summary: str) -> list[str]:
+    """Cities a summary names that the report gives no basis for: neither the city (in any spelling) nor one
+    of its areas or landmarks appears in the report. The generator knew each scenario's city and often wrote
+    it into the gold summary even when the narrative never said it; a rewriter trained on that invents cities."""
+    t, s = text.lower(), summary.lower()
+    out = []
+    for city, (_, areas, landmarks) in CITIES.items():
+        if not re.search(rf"\b{city.lower()}\b", s):
+            continue
+        cues = [city.lower(), *CITY_SPELLINGS.get(city, []), *(x.lower() for x in areas + landmarks)]
+        if not any(c in t for c in cues):
+            out.append(city)
+    return out
+
 # Labels whose value is a fixed string the generator handed over; the tag must contain it.
 EXACT = {"PHONE", "CNIC", "EMAIL", "HANDLE", "VEHICLE", "ID_NUMBER"}
 
