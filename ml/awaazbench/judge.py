@@ -56,7 +56,10 @@ async def judge_run(client: Client, run: str, sample_ids: list[str], texts: dict
         return round(float(np.mean([bool(v.get(key)) for _, v in ok])), 4) if ok else 0.0
 
     scores = [float(v.get("faithfulness", 0)) for _, v in ok if str(v.get("faithfulness", "")).replace(".", "").isdigit()]
-    return {"n": len(ok), "failed": len(ids) - len(ok),
+    items = {i: {"faithfulness": float(v["faithfulness"]) if str(v.get("faithfulness", "")).replace(".", "").isdigit() else None,
+                 "unsupported_facts": len(v.get("unsupported_facts") or []), "missing_key_facts": len(v.get("missing_key_facts") or [])}
+             for i, v in ok}
+    return {"n": len(ok), "items": items, "failed": len(ids) - len(ok),
             "summaries_with_unsupported_facts": frac("unsupported_facts"),
             "summaries_missing_key_facts": frac("missing_key_facts"),
             "summaries_with_identifying_details": frac("identifying_details"),
@@ -79,6 +82,9 @@ async def main_async(runs: list[str], n: int) -> None:
     finally:
         await client.close()
     result["cost_usd"] = round(client.usage.cost, 4)
+    # per-item scores (no text) go to their own file, which can be committed; judge.json quotes reports
+    items = {run: r.pop("items", {}) for run, r in result["systems"].items()}
+    (RES / "judge_items.json").write_text(json.dumps(items, indent=1), encoding="utf8")
     (RES / "judge.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf8")
 
 

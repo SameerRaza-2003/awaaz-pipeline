@@ -1,8 +1,8 @@
 {
   "method": "regex_known",
   "split": "adversarial",
-  "seconds_total": 0.35,
-  "ms_per_doc": 1.26,
+  "seconds_total": 0.3,
+  "ms_per_doc": 1.08,
   "overall": {
     "strict": {
       "precision": 0.3702,
