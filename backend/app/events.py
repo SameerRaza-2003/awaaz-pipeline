@@ -38,6 +38,7 @@ SENSITIVE_KEYS = {
 }
 
 PHONE_RE = re.compile(r"(?<![\w/:])\+?\d[\d\s\-()]{7,}\d(?![\w/])")
+DATE_RE = re.compile(r"\s*\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2})?\s*")  # 2026-12-30 19(:22) looks like a phone number
 EMAIL_RE = re.compile(r"([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*(@[A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 
 
@@ -47,7 +48,7 @@ def mask_phone(text: str) -> str:
     def repl(m: re.Match) -> str:
         raw = m.group(0)
         digits = [c for c in raw if c.isdigit()]
-        if len(digits) < 8:
+        if len(digits) < 8 or DATE_RE.fullmatch(raw):
             return raw
         plus = "+" if raw.strip().startswith("+") else ""
         if plus and len(digits) > 10:
