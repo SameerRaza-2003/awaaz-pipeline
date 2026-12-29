@@ -56,7 +56,8 @@ export function Gate(p: Props) {
         <Companion mood={helpActive(p) ? "serious" : "idle"} size={112} className="mb-6" />
         <p className="label">Private and anonymous</p>
         <h1 className="mt-3 text-display font-semibold sm:text-hero">Are you in danger right now?</h1>
-        <p className="mt-3 max-w-md text-body text-ink-2">Take a breath. Answer when you are ready; nothing is sent until you choose.</p>
+        {/* Once she has chosen, this reassurance would contradict the alert that is on its way. */}
+        {!helpActive(p) && <p className="mt-3 max-w-md text-body text-ink-2">Take a breath. Answer when you are ready; nothing is sent until you choose.</p>}
       </div>
 
       <div className="border-t border-line bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-8">
