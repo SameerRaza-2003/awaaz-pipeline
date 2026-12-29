@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from app import audit
+from app.api.guards import SIGN_IN
 from app.api.sse import event_stream, parse_last_id
 from app.events import POLICE_STREAM
 from app.police import service
@@ -33,7 +34,7 @@ def service_caller(x_service_key: str | None = Header(default=None)) -> None:
         raise HTTPException(401, "invalid service key")
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[SIGN_IN])
 async def login(body: LoginIn):
     if not service.check_login(body.username, body.password):
         raise HTTPException(401, "invalid credentials")

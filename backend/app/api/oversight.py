@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from app import audit
+from app.api.guards import SIGN_IN
 from app.config import get_settings
 from app.oversight import queries
 from app.oversight import reports as status_reports
@@ -70,7 +71,7 @@ def overseer(authorization: str | None = Header(default=None)) -> str:
     raise HTTPException(401, "higher authority login required")
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[SIGN_IN])
 async def login(body: LoginIn):
     if not check_password(get_settings().oversight_accounts, body.username, body.password):
         raise HTTPException(401, "invalid credentials")
