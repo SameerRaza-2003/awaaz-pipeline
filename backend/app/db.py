@@ -182,7 +182,9 @@ _sessionmaker: async_sessionmaker[AsyncSession] | None = None
 def _sqlite_pragmas(dbapi_conn, _):
     cur = dbapi_conn.cursor()
     cur.execute("PRAGMA journal_mode=WAL")
-    cur.execute("PRAGMA busy_timeout=5000")
+    # Writers queue for SQLite's single write lock. 5 s was exceeded with 6 concurrent interviews on a busy machine
+    # ("database is locked"), so a writer now waits up to 30 s before giving up.
+    cur.execute("PRAGMA busy_timeout=30000")
     cur.execute("PRAGMA foreign_keys=ON")
     cur.close()
 
