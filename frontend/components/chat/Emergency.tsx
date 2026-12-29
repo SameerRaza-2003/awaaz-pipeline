@@ -60,6 +60,7 @@ function channelState(d: any, finished: boolean): { state: RowState; note: strin
 
 export function Emergency({ phase, em, contactName, contactPhone, whatsapp, isDefault, now, busy, onSafe, onNewSession, onOpenSetup }: Props) {
   const [showMap, setShowMap] = useState(false);
+  const [confirmSafe, setConfirmSafe] = useState(false);
   const { primary } = useEmergency();
   const safe = phase === "safe";
   const channels = [
@@ -238,8 +239,30 @@ export function Emergency({ phase, em, contactName, contactPhone, whatsapp, isDe
           <button className="btn btn-secondary w-full !min-h-14" onClick={onNewSession}>
             <RotateCcw size={ICON.md} strokeWidth={STROKE} aria-hidden /> Start a new session
           </button>
+        ) : confirmSafe ? (
+          // One more tap: a slip of the thumb must not tell her contact she is safe and stop the location updates.
+          <div className="appear space-y-3" role="group" aria-label="Confirm you are safe">
+            <p className="text-body">
+              <strong>Tell {contactName} you are safe?</strong> Location updates stop.
+            </p>
+            <div className="grid grid-cols-[2fr_1fr] gap-3">
+              <button
+                className="btn btn-safe !min-h-16 text-lead"
+                disabled={busy}
+                onClick={() => {
+                  setConfirmSafe(false);
+                  onSafe();
+                }}
+              >
+                <ShieldCheck size={ICON.lg} strokeWidth={STROKE} aria-hidden /> Yes, I&apos;m safe
+              </button>
+              <button className="btn btn-secondary !min-h-16" onClick={() => setConfirmSafe(false)} autoFocus>
+                Not yet
+              </button>
+            </div>
+          </div>
         ) : (
-          <button className="btn btn-safe w-full !min-h-16 text-lead" disabled={busy} onClick={onSafe}>
+          <button className="btn btn-safe w-full !min-h-16 text-lead" disabled={busy} onClick={() => setConfirmSafe(true)}>
             <ShieldCheck size={ICON.lg} strokeWidth={STROKE} aria-hidden /> I&apos;m safe now
           </button>
         )}
