@@ -11,7 +11,7 @@ function ModeNote({ health }: { health: Health | null }) {
   if (!health || health.outbound_mode === "live") return null;
   return (
     <span
-      className="hidden text-caption text-muted lg:inline"
+      className="hidden whitespace-nowrap text-caption text-muted xl:inline"
       title={health.outbound_mode === "dry_run" ? "Nothing is sent to real people" : "Messages only go to allow-listed test recipients"}
     >
       {health.outbound_mode === "dry_run" ? "Dry run: nothing is sent" : "Sandbox: test recipients only"}
@@ -72,7 +72,7 @@ export function Nav() {
       : path.startsWith("/oversight")
         ? ["Higher authority", "Oversight"]
         : path.startsWith("/gateway")
-          ? ["Operator", "Model gateway"]
+          ? ["Operator", "AI Control Center"]
           : null;
   if (tool) {
     return (
@@ -91,8 +91,14 @@ export function Nav() {
   const links = [
     { href: "/", label: "Home", short: "Home" },
     { href: "/about", label: "How it works", short: "About" },
-    // On phones the welcome screen links to the guide instead, so the header keeps room for Exit.
-    { href: "/guide", label: "Judges' guide", short: "Guide", wide: true },
+  ];
+  // Each opens its own staff sign-in. Hidden on phones and tablets, so the header keeps room for Exit;
+  // the word "dashboard" is only added when the screen is wide enough for every link.
+  const staff = [
+    { href: "/authorities", label: "Authorities", dashboard: true },
+    { href: "/oversight", label: "Oversight", dashboard: true },
+    { href: "/review", label: "Reviewer", dashboard: true },
+    { href: "/gateway", label: "AI Control Center", dashboard: false },
   ];
 
   return (
@@ -104,7 +110,7 @@ export function Nav() {
             key={l.href}
             href={l.href}
             aria-current={path === l.href ? "page" : undefined}
-            className={`${"wide" in l ? "hidden sm:flex" : "flex"} min-h-11 items-center whitespace-nowrap px-2 text-small sm:px-3 ${
+            className={`flex min-h-11 items-center whitespace-nowrap px-2 text-small sm:px-3 ${
               path === l.href ? "font-semibold text-ink underline decoration-2 underline-offset-8" : "text-ink-2 hover:text-ink"
             }`}
           >
@@ -112,12 +118,16 @@ export function Nav() {
             <span className="sm:hidden">{l.short}</span>
           </Link>
         ))}
-        <Link href="/authorities" className="hidden min-h-11 items-center px-3 text-small text-ink-2 hover:text-ink lg:flex">
-          Authorities dashboard
-        </Link>
-        <Link href="/oversight" className="hidden min-h-11 items-center px-3 text-small text-ink-2 hover:text-ink lg:flex">
-          Oversight dashboard
-        </Link>
+        {staff.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            className="hidden min-h-11 items-center whitespace-nowrap px-2 text-small text-ink-2 hover:text-ink lg:flex xl:px-3"
+          >
+            {l.label}
+            {l.dashboard && <span className="hidden 2xl:inline">&nbsp;dashboard</span>}
+          </Link>
+        ))}
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <ModeNote health={health} />
           <Link
