@@ -294,6 +294,9 @@ async def runs_summary() -> dict:
     return {
         "agent_runs": len(runs),
         "errors": sum(r.status != "done" for r in runs),
+        "failed_runs": [{"agent": r.agent, "status": r.status, "error": (r.error or "")[:200],
+                         "seconds": round((r.ended_at - r.started_at).total_seconds(), 1) if r.ended_at else None}
+                        for r in runs if r.status != "done"],
         "latency_p50_s": round(statistics.median(lat), 2) if lat else None,
         "latency_max_s": round(max(lat), 2) if lat else None,
         "cost_usd_total": round(sum(r.cost_usd for r in runs), 5),
@@ -360,6 +363,8 @@ async def eval_model(model: str, quick: bool, suite: str = "all", parts: tuple[s
         "latency_p50_s": totals["latency_p50_s"],
         "latency_max_s": totals["latency_max_s"],
         "eval_cost_usd": totals["cost_usd_total"],
+        "agent_errors": totals["errors"],
+        "failed_runs": totals["failed_runs"],
         "wall_s": round(time.time() - t0, 1),
         "detail": {"pii": pii, "intake": intake},
     }
