@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.agents.runner import AgentSpec, RunContext, make_tool
 from app.agents.schemas import HARASSMENT_TYPES, IntakeRecord
+from app.language import FALLBACK_QUESTIONS, SKIP_WORDS, Lang
 
 REQUIRED = ("incident_summary", "date_time", "city_area", "harassment_type", "country")
 OPTIONAL = (
@@ -26,7 +27,8 @@ MAX_TURNS = 8
 
 
 INTAKE_PROMPT = f"""You are the Intake Agent of Awaaz. You gently interview a harassment survivor who wants to report a case.
-Always reply in plain, simple English, whatever language she writes in.
+Reply in the language she writes in, in the same script: Urdu script, Roman Urdu or English. Each of her messages
+comes with an app note naming her language; follow it. Keep it plain and simple in every language.
 
 Style rules (always):
 - Each reply: one short acknowledgement, then exactly ONE short question (a single question mark). Be warm and calm.
@@ -36,7 +38,7 @@ Style rules (always):
 
 Process:
 - Whenever she gives information, call record_fields with the slots you learned (values in English where possible,
-  keep names exactly as she wrote them). Slots: {", ".join(SLOTS)}.
+  keep names exactly as she wrote them, in her script). Slots: {", ".join(SLOTS)}.
   harassment_type must be one of: {", ".join(HARASSMENT_TYPES)}. country is an ISO code like PK.
   Put people's names in accused_name / witness_names and an organisation's name in institution_name, separately
   from descriptions (accused = role/relationship/description, institution_involved = kind of place).
@@ -155,22 +157,10 @@ def _tools(ctx: RunContext):
 intake_agent = AgentSpec(name="intake_agent", system_prompt=INTAKE_PROMPT, build_tools=_tools, recursion_limit=20)
 
 
-# Deterministic interview used when the LLM is unavailable (fail open: the complaint must still be possible).
-FALLBACK_QUESTIONS: list[tuple[str, str]] = [
-    ("date_time", "Thank you for telling me. When did this happen? An approximate date is fine."),
-    ("city_area", "Which city or area did it happen in?"),
-    ("accused", "Who did this? Their role or relationship to you, and their name if you know it."),
-    ("witnesses", "Did anyone else see or hear what happened?"),
-    ("evidence_available", "Do you have anything like messages, photos or recordings?"),
-    ("prior_reports", "Have you reported this to anyone before, like HR, the institution or the authorities?"),
-    ("complainant_name", "For the authorities only (never public): what name should go on the complaint? You can say skip."),
-    ("complainant_contact", "For the authorities only: a phone number or email where they can reach you?"),
-    ("complainant_address", "For the authorities only: your address? You can skip."),
-]
-SKIP_WORDS = {"skip", "no", "none", "pass", "n/a", "na", "-"}
+# Deterministic interview used when the LLM is unavailable: questions in her language (app/language.py).
 
 
-def fallback_turn(state: dict[str, Any], text: str) -> str | None:
+def fallback_turn(state: dict[str, Any], text: str, lang: Lang = "en") -> str | None:
     """Store the answer to the previous fixed question and return the next one (None when done)."""
     slots = state.setdefault("slots", {})
     idx = state.get("fallback_q")
@@ -194,4 +184,4 @@ def fallback_turn(state: dict[str, Any], text: str) -> str | None:
         state["fallback_q"] = None
         return None
     state["fallback_q"] = nxt
-    return FALLBACK_QUESTIONS[nxt][1]
+    return FALLBACK_QUESTIONS[nxt][1][lang]
