@@ -48,19 +48,23 @@ type Props = HelpProps & {
   onNo: () => void;
 };
 
-/** The first and most important screen: one question, two answers within thumb reach. */
+/**
+ * The first and most important screen: one question, two answers within thumb reach.
+ * Both answers stay in view on any screen: the panel sticks to the bottom and the text above scrolls behind it.
+ * Short screens (small laptops, zoomed pages) drop the large companion; the session bar still shows her.
+ */
 export function Gate(p: Props) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="glow flex flex-1 flex-col justify-center px-5 pb-6 pt-8 sm:px-8">
-        <Companion mood={helpActive(p) ? "serious" : "idle"} size={112} className="mb-6" />
+    <div className="scroll-thin flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <div className="glow flex flex-[1_0_auto] flex-col justify-center px-5 pb-6 pt-8 sm:px-8 [@media(max-height:50rem)]:pb-4 [@media(max-height:50rem)]:pt-5">
+        <Companion mood={helpActive(p) ? "serious" : "idle"} size={112} className="mb-6 [@media(max-height:50rem)]:hidden" />
         <p className="label">Private and anonymous</p>
         <h1 className="mt-3 text-display font-semibold sm:text-hero">Are you in danger right now?</h1>
         {/* Once she has chosen, this reassurance would contradict the alert that is on its way. */}
         {!helpActive(p) && <p className="mt-3 max-w-md text-body text-ink-2">Take a breath. Answer when you are ready; nothing is sent until you choose.</p>}
       </div>
 
-      <div className="border-t border-line bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-8">
+      <div className="sticky bottom-0 z-1 shrink-0 border-t border-line bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-8 [@media(max-height:50rem)]:pb-[max(0.75rem,env(safe-area-inset-bottom))] [@media(max-height:50rem)]:pt-4">
         {helpActive(p) ? (
           <HelpStates {...p} />
         ) : (
