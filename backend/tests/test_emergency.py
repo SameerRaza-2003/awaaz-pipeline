@@ -185,6 +185,8 @@ def test_mask_phone():
 
 def test_discord_id_is_not_masked_as_phone():
     assert mask_phone("discord:1560736918616936665") == "discord:1560736918616936665"
+    assert mask_phone("Last updated 2026-12-30 19:22 UTC") == "Last updated 2026-12-30 19:22 UTC"  # a date, not a phone
+    assert mask_phone("call 0300-1234567 at 2026-12-30") == "call 0** *** **567 at 2026-12-30"
 
 
 async def test_unconfigured_channel_is_skipped_not_failed(monkeypatch):
