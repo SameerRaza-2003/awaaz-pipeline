@@ -113,6 +113,19 @@ p ≤ 8e-6. **Every component of the gate catches leaks the others miss.**
 The cost is false flags on drafts the gold labels call clean. Many of those flags name a real area or landmark
 that the gold check misses. A flag sends the draft back for a rewrite; it never publishes anything.
 
+### 2b. The trained tagger inside the real drafting pipeline
+
+The same 210 reports were run end to end through the real Drafting Agent and gate (deepseek-v4-flash), once with
+the original setup and once with the trained tagger switched on (`PII_BACKEND=tagger`; `docs/URDU_SUPPORT_AND_EVALUATION.md`).
+
+| Setup | Published with a leak | Held back for her to edit | Passed |
+|---|---|---|---|
+| Original (regex scanner + LLM review) | 12.9% | 4.3% | 82.9% |
+| **Trained tagger on** | **4.8%** | 5.2% | **85.7%** |
+
+Paired on the same reports, 19 leaks reach publication only with the original setup and 2 only with the tagger
+(exact McNemar p ≈ 0.0002). The tagger is significant inside the deployed system, not only on the benchmark.
+
 ## 3. Complaint drafting
 
 ### 3a. Public summary (the text communities and the press see)

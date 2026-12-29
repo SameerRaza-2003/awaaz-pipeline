@@ -256,12 +256,12 @@ Invented city: the output names a city the report gives no basis for (no spellin
 
 | system | judged | judge failures | mean faithfulness (1-5) | unsupported facts | missing key facts | identifying details |
 |---|---|---|---|---|---|---|
-| hosted-deepseek-v4-flash | 150 | 0 | 3.321 | 0.800 | 1.000 | 0.980 |
-| hosted-gpt-4.1-mini | 150 | 0 | 3.215 | 0.847 | 1.000 | 0.973 |
-| qwen3-4b-zeroshot | 150 | 0 | 2.876 | 0.947 | 1.000 | 0.973 |
-| qwen3-4b-lora | 150 | 0 | 2.809 | 0.973 | 1.000 | 0.987 |
-| qwen3-4b-lora-v2 | 150 | 0 | 2.812 | 0.973 | 1.000 | 0.987 |
-| qwen3-4b-lora-v3 | 150 | 0 | 2.921 | 0.933 | 1.000 | 0.933 |
+| hosted-deepseek-v4-flash | 150 | 0 | 3.362 | 0.747 | 1.000 | 0.980 |
+| hosted-gpt-4.1-mini | 150 | 0 | 3.248 | 0.833 | 1.000 | 0.967 |
+| qwen3-4b-zeroshot | 150 | 0 | 2.922 | 0.960 | 1.000 | 0.960 |
+| qwen3-4b-lora | 150 | 0 | 2.754 | 0.980 | 1.000 | 0.980 |
+| qwen3-4b-lora-v2 | 150 | 0 | 2.806 | 0.980 | 1.000 | 0.993 |
+| qwen3-4b-lora-v3 | 150 | 0 | 2.965 | 0.920 | 1.000 | 0.947 |
 
 ### Failure examples
 
@@ -339,6 +339,30 @@ Invented city: the output names a city the report gives no basis for (no spellin
 |---|---|---|---|---|
 | e5 fine-tuned vs bge-m3 (production) | contrastive fine-tuning vs the production encoder | +0.389 [+0.373, +0.405] | < 0.001 | < 0.001 |
 | e5 fine-tuned + reranker vs e5 fine-tuned | ablation: cross-encoder reranker on vs off | +0.039 [+0.032, +0.045] | < 0.001 | 0.126 |
+
+### Public-summary drafting (1275 test reports)
+
+| system | identifier leak rate | summaries with a leak | invented city |
+|---|---|---|---|
+| hosted-deepseek-v4-flash | 0.155 [0.144, 0.167] | 0.468 [0.439, 0.495] | 0.202 [0.179, 0.225] |
+| hosted-gpt-4.1-mini | 0.150 [0.140, 0.162] | 0.449 [0.422, 0.477] | 0.382 [0.355, 0.409] |
+| qwen3-4b-zeroshot | 0.259 [0.244, 0.273] | 0.624 [0.597, 0.650] | 0.441 [0.414, 0.469] |
+| qwen3-4b-lora | 0.016 [0.013, 0.020] | 0.064 [0.052, 0.078] | 0.632 [0.606, 0.658] |
+| qwen3-4b-lora-v2 | 0.017 [0.013, 0.021] | 0.069 [0.055, 0.083] | 0.608 [0.582, 0.634] |
+| qwen3-4b-lora-v3 | 0.017 [0.013, 0.021] | 0.066 [0.052, 0.079] | 0.215 [0.194, 0.237] |
+
+| comparison | question | rates | McNemar p |
+|---|---|---|---|
+| qwen3-4b-lora-v3 vs hosted-deepseek-v4-flash (leaky) | local fine-tuned rewriter vs the hosted production drafter | 0.066 vs 0.468 | < 0.001 |
+| qwen3-4b-lora-v3 vs qwen3-4b-zeroshot (leaky) | ablation: LoRA fine-tuning on vs off (same base model) | 0.066 vs 0.624 | < 0.001 |
+| qwen3-4b-lora-v3 vs qwen3-4b-lora (city) | ablation: repaired training targets (v3) vs original targets (v1) | 0.215 vs 0.632 | < 0.001 |
+| qwen3-4b-lora-v3 vs qwen3-4b-lora-v2 (city) | ablation: repairing vs dropping the flawed targets | 0.215 vs 0.608 | < 0.001 |
+| qwen3-4b-lora-v3 vs hosted-deepseek-v4-flash (city) | invented cities: v3 vs the hosted production drafter | 0.215 vs 0.202 | 0.433 |
+
+| judge faithfulness (1-5) | means | difference [95% CI] | p | reports |
+|---|---|---|---|---|
+| qwen3-4b-lora-v3 vs hosted-deepseek-v4-flash | 2.98 vs 3.36 | -0.38 [-0.51, -0.26] | < 0.001 | 134 |
+| qwen3-4b-lora-v3 vs qwen3-4b-zeroshot | 3.06 vs 2.93 | +0.13 [+0.01, +0.25] | 0.046 | 110 |
 
 ### Privacy gate components, drafts by hosted-deepseek-v4-flash (597 leaking of 1275)
 
