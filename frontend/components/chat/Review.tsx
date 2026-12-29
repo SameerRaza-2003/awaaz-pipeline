@@ -35,6 +35,7 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
   const [contact, setContact] = useState<OversightContact | null>(null);
   const contactMissing = contact !== null && contact.contact.trim().length < 5;
   const clean = drafts.public_clean;
+  const edited = policeText !== drafts.police_text;
 
   return (
     <div className="appear space-y-8">
@@ -70,10 +71,19 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
           value={policeText}
           onChange={(e) => setPoliceText(e.target.value)}
         />
-        <p className="mt-1 text-caption text-muted">You can edit this text directly.</p>
-        <button className="btn btn-quiet mt-1 !px-0" onClick={() => setRevise({ target: "police", text: "" })}>
-          Ask Awaaz to rewrite it
-        </button>
+        <p className="mt-1 text-caption text-muted" aria-live="polite">
+          {edited ? "Edited by you. Your version is what will be sent." : "You can edit this text directly."}
+        </p>
+        <span className="mt-1 flex flex-wrap gap-x-6">
+          <button className="btn btn-quiet !px-0" onClick={() => setRevise({ target: "police", text: "" })}>
+            Ask Awaaz to rewrite it
+          </button>
+          {edited && (
+            <button className="btn btn-quiet !px-0" onClick={() => setPoliceText(drafts.police_text)}>
+              Undo my edits
+            </button>
+          )}
+        </span>
       </section>
 
       <section aria-labelledby="public-version" className="border-l-4 border-line-strong pl-4">
@@ -137,7 +147,17 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
           <label className="block text-body font-semibold" htmlFor="revise">
             What should change in the {revise.target === "police" ? "complaint for the authorities" : "public summary"}?
           </label>
-          <textarea id="revise" className="field text-body" dir="auto" rows={3} value={revise.text} onChange={(e) => setRevise({ ...revise, text: e.target.value })} />
+          {/* Opens below both drafts, so focus it: the browser scrolls it into view and the keyboard comes up. */}
+          <textarea
+            id="revise"
+            className="field text-body"
+            dir="auto"
+            rows={3}
+            autoFocus
+            placeholder={revise.target === "police" ? "For example: the date was the 12th, not the 2nd" : "For example: leave out the name of the market"}
+            value={revise.text}
+            onChange={(e) => setRevise({ ...revise, text: e.target.value })}
+          />
           <div className="flex gap-3">
             <button className="btn btn-primary flex-1" disabled={busy || !revise.text.trim()} onClick={onRevise}>
               Rewrite
