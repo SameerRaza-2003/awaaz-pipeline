@@ -66,7 +66,7 @@ async def agent_runs() -> list[dict]:
              "seconds": (r.ended_at - r.started_at).total_seconds() if r.ended_at else None} for r in runs]
 
 
-async def run_model(model: str, cases: dict) -> dict:
+async def run_model(model: str, cases: dict, parts: tuple[str, ...] = ("tools", "pii", "intake")) -> dict:
     import run_model_eval as E
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -74,7 +74,7 @@ async def run_model(model: str, cases: dict) -> dict:
         try:
             t0 = time.time()
             tool_repeats, pipeline_costs = [], []
-            for rep in range(REPEATS):
+            for rep in range(REPEATS if "tools" in parts else 0):
                 checks = {}
                 for lang in ("en", "roman_ur", "ur"):
                     before = sum(r["cost"] for r in await agent_runs())
@@ -82,8 +82,8 @@ async def run_model(model: str, cases: dict) -> dict:
                     pipeline_costs.append(sum(r["cost"] for r in await agent_runs()) - before)
                 tool_repeats.append(checks)
                 print(f"   tools repeat {rep + 1}: {sum(checks.values())}/{len(checks)}", flush=True)
-            pii = await E.eval_pii(cases["pii"])
-            intake = await E.eval_intake(cases["dialogues"])
+            pii = await E.eval_pii(cases["pii"]) if "pii" in parts else None
+            intake = await E.eval_intake(cases["dialogues"]) if "intake" in parts else None
             runs = await agent_runs()
         finally:
             await E.teardown()
@@ -91,12 +91,24 @@ async def run_model(model: str, cases: dict) -> dict:
             "pipeline_costs": pipeline_costs, "pii": pii, "intake": intake, "agent_runs": runs}
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
+    """95% Wilson interval for k successes out of n (sound at small n and near 0 or 1)."""
+    if not n:
+        return None
+    p = k / n
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return [round(c - h, 3), round(c + h, 3)]
+
+
 def p95(xs: list[float]) -> float | None:
     xs = sorted(x for x in xs if x is not None)
     return round(xs[min(len(xs) - 1, math.ceil(0.95 * len(xs)) - 1)], 2) if xs else None
 
 
-def mcnemar_p(a: list[bool], b: list[bool]) -> float:
+def mcnemar_p(a: list, b: list) -> float:
+    a, b = zip(*[(x, y) for x, y in zip(a, b) if x is not None and y is not None]) if any(
+        x is not None and y is not None for x, y in zip(a, b)) else ((), ())
     a_only = sum(1 for x, y in zip(a, b) if x and not y)
     b_only = sum(1 for x, y in zip(a, b) if y and not x)
     n, k = a_only + b_only, min(a_only, b_only)
@@ -106,8 +118,11 @@ def mcnemar_p(a: list[bool], b: list[bool]) -> float:
 def summarise(raw: dict) -> dict:
     tools = raw["tool_repeats"]
     keys = sorted(tools[0])
-    tool_outcomes = [all(t[k] for t in tools) for k in keys]  # a check passes only if it passed in every repeat
-    consistency = sum(len({t[k] for t in tools}) == 1 for k in keys) / len(keys)
+    # A check passes only if it passed in every repeat; None = not applicable in a repeat (a step skipped by design).
+    tool_outcomes = [None if any(t[k] is None for t in tools) else all(t[k] for t in tools) for k in keys]
+    scored = [o for o in tool_outcomes if o is not None]
+    both = [k for k in keys if all(t[k] is not None for t in tools)]
+    consistency = sum(len({t[k] for t in tools}) == 1 for k in both) / max(1, len(both))
     emergency_ok = all(t[k] for t in tools for k in keys if k.split("[")[0] in EMERGENCY)
     runs = raw["agent_runs"]
     secs = [r["seconds"] for r in runs if r["seconds"] is not None]
@@ -119,7 +134,8 @@ def summarise(raw: dict) -> dict:
     cost = statistics.mean(raw["pipeline_costs"]) if raw["pipeline_costs"] else 0.0
     return {
         "model": raw["model"],
-        "task": {"tool_call_rate": round(sum(tool_outcomes) / len(tool_outcomes), 4),
+        "task": {"tool_call_rate": round(sum(scored) / max(1, len(scored)), 4), "tool_checks_scored": len(scored),
+                 "failed_tool_checks": sorted(k for k, o in zip(keys, tool_outcomes) if o is False),
                  "privacy_pass_rate": round(pii["pass_rate"], 4), "privacy_by_lang": pii["by_lang"],
                  "public_text_held_back": round(pii.get("held_back", 0.0), 4),
                  "complaint_fact_coverage": pii.get("police_coverage"),
@@ -131,6 +147,9 @@ def summarise(raw: dict) -> dict:
         "latency": {"p50_s": round(statistics.median(secs), 2) if secs else None, "p95_s": p95(secs),
                     "p50_by_agent": {a: round(statistics.median(v), 2) for a, v in sorted(by_agent.items())}},
         "cost": {"per_report_usd": round(cost, 5), "per_1000_reports_usd": round(1000 * cost, 2)},
+        "ci95": {"tools": wilson(sum(scored), len(scored)),
+                 "privacy": wilson(sum(c["ok"] for c in pii["cases"]), len(pii["cases"])),
+                 "intake": wilson(sum(d["ok"] for d in intake["dialogues"]), len(intake["dialogues"]))},
         "outcomes": {"tools": tool_outcomes, "pii": [c["ok"] for c in pii["cases"]],
                      "intake": [d["ok"] for d in intake["dialogues"]]},
         "wall_s": raw["wall_s"],
@@ -139,7 +158,11 @@ def summarise(raw: dict) -> dict:
 
 def select(summaries: list[dict]) -> dict:
     tasks = ("tools", "pii", "intake")
-    best = {t: max(summaries, key=lambda s: sum(s["outcomes"][t]) / len(s["outcomes"][t])) for t in tasks}
+    def rate(s, t):
+        v = [x for x in s["outcomes"][t] if x is not None]
+        return sum(v) / max(1, len(v))
+
+    best = {t: max(summaries, key=lambda s: rate(s, t)) for t in tasks}
     verdicts = []
     for s in summaries:
         worse = {}
@@ -147,7 +170,7 @@ def select(summaries: list[dict]) -> dict:
             b = best[t]
             if b is not s:
                 p = mcnemar_p(b["outcomes"][t], s["outcomes"][t])
-                if p < 0.05 and sum(b["outcomes"][t]) > sum(s["outcomes"][t]):
+                if p < 0.05 and rate(b, t) > rate(s, t):
                     worse[t] = {"best": b["model"], "p": float(f"{p:.3g}")}
         safe = s["reliability"]["emergency_tools_always_called"]
         verdicts.append({"model": s["model"], "safety_gate": safe, "significantly_worse_than_best": worse,
@@ -190,6 +213,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default=",".join(CANDIDATES))
     ap.add_argument("--report", action="store_true", help="only rebuild the summary from saved runs")
+    ap.add_argument("--parts", default="tools,pii,intake", help="rerun only some parts and merge them into the saved run")
     a = ap.parse_args()
     if not a.report:
         import bench_cases
@@ -201,11 +225,22 @@ def main() -> None:
         OUT.mkdir(parents=True, exist_ok=True)
         for m in [x.strip() for x in a.models.split(",") if x.strip()]:
             path = OUT / f"raw__{slug(m)}.json"
-            if path.exists():
+            parts = tuple(x.strip() for x in a.parts.split(","))
+            full = set(parts) == {"tools", "pii", "intake"}
+            if path.exists() and full:
                 print(f"== {m}: already run (delete {path.name} to rerun)")
                 continue
-            print(f"== {m}", flush=True)
-            raw = asyncio.run(run_model(m, cases))
+            print(f"== {m} ({', '.join(parts)})", flush=True)
+            raw = asyncio.run(run_model(m, cases, parts))
+            if not full:  # merge the rerun parts into the saved run
+                saved = json.loads(path.read_text(encoding="utf8"))
+                if "tools" in parts:
+                    saved["tool_repeats"], saved["pipeline_costs"] = raw["tool_repeats"], raw["pipeline_costs"]
+                    saved["tools_rerun"] = True
+                for k in ("pii", "intake"):
+                    if k in parts:
+                        saved[k] = raw[k]
+                raw = saved
             path.write_text(json.dumps(raw, default=str), encoding="utf8")
     report()
 
