@@ -1,5 +1,4 @@
 import asyncio
-import re
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -88,19 +87,6 @@ def create_app(with_lifespan: bool = True) -> FastAPI:
             "ai_setup": {"pii_backend": s.pii_backend, "drafting_backend": s.drafting_backend,
                          "classify_reports": s.classify_reports, "embedding_provider": s.embedding_provider,
                          "trained_models": bool(s.ml_server_url)},
-            # Shown on the judges' guide. Only in demo mode, and the number is masked.
-            "demo": _demo_info(s) if s.enable_demo_routes else None,
-        }
-
-    def _demo_info(s):
-        digits = re.sub(r"\D", "", s.default_trusted_contact)
-        masked = f"+{digits[:2]} ••• •••{digits[-4:]}" if len(digits) > 6 else None
-        return {
-            "default_contact": masked,
-            "default_discord": bool(s.default_discord_webhook),
-            "sms_provider": s.sms_provider,
-            "call_provider": s.call_provider,
-            "email_configured": bool(s.smtp_user and s.smtp_app_password),
         }
 
     @app.get("/api/costs")
