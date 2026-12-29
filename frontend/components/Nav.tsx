@@ -4,7 +4,7 @@ import { LogOut, UserRound } from "lucide-react";
 import { Mark } from "@/components/Mark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, auth, Health, quickExit } from "@/lib/api";
 import { CallLinks } from "@/components/chat/parts";
 
@@ -52,6 +52,22 @@ function useOnline() {
   return online;
 }
 
+/**
+ * Publishes the header's real height (banners included) as --nav-h, so a full-height screen below it never pushes
+ * its bottom actions, such as the emergency buttons, off a phone screen when a banner appears.
+ */
+function useHeaderHeight() {
+  const observer = useRef<ResizeObserver | null>(null);
+  return useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect();
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--nav-h", `${el.offsetHeight}px`);
+    set();
+    observer.current = new ResizeObserver(set);
+    observer.current.observe(el);
+  }, []);
+}
+
 function Wordmark({ sub }: { sub?: string }) {
   return (
     <Link href="/" className="mr-2 flex min-h-11 items-center gap-2 sm:mr-6" aria-label="Awaaz home">
@@ -67,6 +83,7 @@ export function Nav() {
   const [health, setHealth] = useState<Health | null>(null);
   const [down, setDown] = useState(false);
   const online = useOnline();
+  const measure = useHeaderHeight();
   const [user, setUser] = useState<string | null>(null);
 
   useEffect(() => {
@@ -108,7 +125,7 @@ export function Nav() {
           : null;
   if (tool) {
     return (
-      <header className="sticky top-0 z-(--z-header) border-b border-line bg-surface">
+      <header ref={measure} className="sticky top-0 z-(--z-header) border-b border-line bg-surface">
         <nav aria-label={tool[0]} className="flex h-(--header-h) items-center gap-4 px-4 lg:px-6">
           <Wordmark sub={tool[1]} />
           <span className="ml-auto">
@@ -134,7 +151,7 @@ export function Nav() {
   ];
 
   return (
-    <header className="glass sticky top-0 z-(--z-header) border-b border-line">
+    <header ref={measure} className="glass sticky top-0 z-(--z-header) border-b border-line">
       <nav aria-label="Main" className="mx-auto flex h-(--header-h) w-full max-w-screen-2xl items-center gap-1 px-3 sm:px-6">
         <Wordmark />
         {links.map((l) => (
