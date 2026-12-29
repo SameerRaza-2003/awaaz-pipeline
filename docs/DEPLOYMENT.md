@@ -83,7 +83,9 @@ not change, so this is needed once.
 .\scripts\serve_public.ps1 -Stop                                  # closes the public address too
 ```
 
-Add `-PreviewPattern 'https://<project>(-[a-z0-9-]+)?\.vercel\.app'` to let Vercel preview builds call the backend.
+Add `-PreviewPattern 'https://<project>-[a-z0-9-]+-<team-slug>\.vercel\.app'` to let Vercel preview builds call the
+backend. Keep the team slug in it: a bare `<project>-*.vercel.app` would also admit anyone else's project with a
+similar name.
 Add `-NoModels` to run without the GPU models.
 
 Then open `https://<project>.vercel.app/gateway` (AI control center), sign in as staff and apply **Trained models**.
