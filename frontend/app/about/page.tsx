@@ -108,7 +108,7 @@ function TrendChart({ t }: { t: Trend }) {
             <dt className="tabular font-mono text-small text-muted">{year}</dt>
             <dd className="flex items-center gap-3">
               <span
-                className={`h-6 rounded-sm ${i === t.rows.length - 1 ? "bg-danger" : "bg-line-strong"}`}
+                className={`h-6 rounded-sm ${i === t.rows.length - 1 ? "bg-accent" : "bg-line-strong"}`}
                 style={{ width: `${Math.max(2, (v / max) * 50)}%` }}
                 aria-hidden
               />
