@@ -41,7 +41,9 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   const [dangerPrompt, setDangerPrompt] = useState(false);
   const [locating, setLocating] = useState(false);
   const [armed, setArmed] = useState<number | null>(null);
-  const [unreachable, setUnreachable] = useState<{ lat?: number; lng?: number } | null>(null); // seconds left before a one-tap alert is sent
+  const [unreachable, setUnreachable] = useState<{ lat?: number; lng?: number } | null>(null);
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(window.matchMedia("(pointer: coarse)").matches), []); // seconds left before a one-tap alert is sent
   const [noContact, setNoContact] = useState(false);
   const [locDenied, setLocDenied] = useState<{ seconds: number; reason: string } | null>(null);
   const [locText, setLocText] = useState("");
@@ -679,8 +681,10 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                     e.target.style.height = "auto";
                     e.target.style.height = `${e.target.scrollHeight}px`;
                   }}
+                  enterKeyHint={touch ? "enter" : "send"}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    // A phone keyboard has no Shift+Enter, so there Enter starts a new line and the button sends.
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !touch) {
                       e.preventDefault();
                       sendMessage(input);
                     }
