@@ -158,7 +158,7 @@ export default function About() {
 
           <dl className="mt-6 grid gap-6 sm:grid-cols-3">
             {FACTS.map((f) => (
-              <div key={f.value} className="border-l-4 border-danger pl-4">
+              <div key={f.value} className="border-l-4 border-accent pl-4">
                 <dt className="tabular font-heading text-display font-semibold leading-none">
                   {f.value}
                   <Ref n={f.src} />
