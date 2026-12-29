@@ -30,7 +30,7 @@ async def fresh_env(tmp_path, monkeypatch):
                  "TWILIO_ACCOUNT_SID": "", "TWILIO_AUTH_TOKEN": "", "TWILIO_FROM_NUMBER": "", "OUTBOUND_ALLOWLIST": "",
                  "POLICE_DEMO_USER": "officer", "POLICE_DEMO_PASSWORD": "awaaz-demo", "POLICE_OFFICE": "Central Office", "POLICE_EXTRA_ACCOUNTS": "",
                  "OVERSIGHT_USER": "oversight", "OVERSIGHT_PASSWORD": "awaaz-oversight", "OVERSIGHT_EXTRA_ACCOUNTS": "",
-                 "HIGHER_AUTHORITY_EMAILS": ""}.items():
+                 "HIGHER_AUTHORITY_EMAILS": "", "PUBLIC_DEPLOYMENT": "false", "REVIEWER_PASSWORD": "awaaz-review"}.items():
         monkeypatch.setenv(k, v)
     config.set_overrides({})  # gateway choices are process state; no test inherits another's
     crypto.reset()
