@@ -146,6 +146,7 @@ class Settings(BaseSettings):
 
     data_dir: Path = ROOT / "backend" / "data"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    cors_origin_regex: str = ""  # e.g. https://awaaz(-[a-z0-9-]+)?\.vercel\.app also admits the Vercel preview builds
     # True when the backend is reachable from the internet (docs/DEPLOYMENT.md). The server then refuses to start
     # with demo passwords or keys, and the demo reset route is switched off.
     public_deployment: bool = False

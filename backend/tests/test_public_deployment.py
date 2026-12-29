@@ -78,3 +78,14 @@ async def test_local_servers_keep_no_address_limits(monkeypatch):
     async with client() as c:
         for _ in range(3):
             assert (await c.post("/api/police/login", json={"username": "officer", "password": "guess"})).status_code == 401
+
+
+async def test_the_hosted_frontend_and_its_previews_may_call_the_backend(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "https://awaaz.vercel.app")
+    monkeypatch.setenv("CORS_ORIGIN_REGEX", r"https://awaaz(-[a-z0-9-]+)?\.vercel\.app")
+    get_settings.cache_clear()
+    async with client() as c:
+        for origin, allowed in [("https://awaaz.vercel.app", True), ("https://awaaz-git-main-sameer.vercel.app", True),
+                                ("https://evil.example", False), ("https://awaaz.vercel.app.evil.example", False)]:
+            r = await c.options("/api/sessions", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+            assert (r.headers.get("access-control-allow-origin") == origin) is allowed, origin
