@@ -396,7 +396,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   const mood: Mood =
     phase === "safe" || phase === "sent"
       ? "relieved"
-      : inEmergency
+      : inEmergency || helpActive(help)
         ? "serious"
         : busy || phase === "drafting" || phase === "sending"
           ? "thinking"
@@ -404,7 +404,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
             ? "listening"
             : "idle";
   const moodWord =
-    mood === "relieved" ? (phase === "safe" ? "You are marked safe" : "Your report was sent") : mood === "serious" ? "Alerting your contact" : mood === "thinking" ? "Working on it" : mood === "listening" ? "Listening" : null;
+    mood === "relieved" ? (phase === "safe" ? "You are marked safe" : "Your report was sent") : mood === "serious" ? (inEmergency ? "Alerting your contact" : "Getting help") : mood === "thinking" ? "Working on it" : mood === "listening" ? "Listening" : null;
 
   // ---------------- render ----------------
   return (
