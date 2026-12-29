@@ -205,7 +205,7 @@ async def runs_summary() -> dict:
 async def eval_model(model: str, quick: bool) -> dict:
     from cases import DIALOGUES, pii_cases
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # Windows keeps the SQLite file open briefly
         await setup_env(model, tmp)
         try:
             t0 = time.time()
