@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, auth } from "@/lib/api";
+import { phonePlaceholder } from "@/lib/phone";
 
 type Profile = {
   username: string;
@@ -203,7 +204,7 @@ function ProfileForm({ profile, onSaved, onSignOut }: { profile: Profile; onSave
               <label htmlFor="p-phone" className="text-small font-semibold">
                 Their phone, for calls, texts and WhatsApp
               </label>
-              <input id="p-phone" type="tel" className="field mt-1" inputMode="tel" placeholder="+44 7700 900123" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <input id="p-phone" type="tel" className="field mt-1" inputMode="tel" placeholder={phonePlaceholder(country)} value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
           </div>
           <div>

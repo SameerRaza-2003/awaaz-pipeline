@@ -3,6 +3,7 @@
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api, discreet as discreetMode, SessionInfo } from "@/lib/api";
+import { phonePlaceholder } from "@/lib/phone";
 
 export function SetupDrawer({
   sessionId,
@@ -204,7 +205,7 @@ export function SetupDrawer({
                   id="tc-phone"
                   type="tel"
                   className="field mt-1"
-                  placeholder="+44 7700 900123"
+                  placeholder={phonePlaceholder(country)}
                   inputMode="tel"
                   autoComplete="off"
                   value={phone}
