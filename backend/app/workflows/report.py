@@ -128,6 +128,11 @@ async def message(session_id: str, text: str) -> dict[str, Any]:
                 if isinstance(m, AIMessage) and not m.tool_calls and m.content:
                     reply = m.content if isinstance(m.content, str) else str(m.content)
                     break
+            if reply:
+                trimmed = language.one_question(reply)
+                if trimmed != reply:  # counted, so the model's own adherence stays measurable
+                    state["style_guard_trims"] = state.get("style_guard_trims", 0) + 1
+                    reply = trimmed
         except AgentFailed:
             if not state.get("final"):
                 reply = fallback_turn(state, text, lang)

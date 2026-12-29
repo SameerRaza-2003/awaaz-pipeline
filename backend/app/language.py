@@ -104,3 +104,22 @@ FALLBACK_QUESTIONS: list[tuple[str, dict[Lang, str]]] = [
 ]
 SKIP_WORDS = {"skip", "no", "none", "pass", "n/a", "na", "-", "nahi", "nhi", "pata nahi", "maloom nahi", "chhor dein",
               "chor dein", "rehne dein", "نہیں", "چھوڑیں", "چھوڑ دیں", "معلوم نہیں", "پتہ نہیں"}
+
+
+_SENTENCE = re.compile(r"[^.!?؟۔\n]*(?:[.!?؟۔]+|\n+|$)")
+
+
+def one_question(reply: str) -> str:
+    """Keep one question per reply, as the interview promises: everything up to the first question, then any later
+    sentences that are not questions (for example "this goes only to the authorities"). Extra questions are dropped;
+    the agent asks them in a later turn. The model breaks the rule mostly in Urdu and Roman Urdu ("...? Aur ...?"),
+    and a prompt instruction did not change that measurably, so the app enforces it."""
+    parts = [p for p in _SENTENCE.findall(reply) if p]  # whitespace-only parts keep the line breaks
+    asked, out = False, []
+    for p in parts:
+        is_question = "?" in p or "؟" in p
+        if is_question and asked:
+            continue
+        asked |= is_question
+        out.append(p)
+    return "".join(out).strip() or reply

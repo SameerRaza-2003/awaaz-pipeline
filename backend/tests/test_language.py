@@ -77,3 +77,15 @@ async def test_the_agent_is_told_her_language(monkeypatch):
     sid = await _start()
     await report.message(sid, "University mein ek senior mujhe stalk karta hai")
     assert "her language is Roman Urdu" in seen[-1]
+
+
+def test_one_question_guard_keeps_the_first_question_and_later_statements():
+    q = language.one_question
+    assert q("Samajh gayi. Kya aap manager ka naam bata sakti hain? Aur aap kis company mein kaam karti hain?") == \
+        "Samajh gayi. Kya aap manager ka naam bata sakti hain?"
+    # a later statement (the privacy promise) is kept; only the extra question goes
+    assert q("Aapka contact number kya hai? Yeh sirf authorities tak jayega. Aap bata sakti hain?") == \
+        "Aapka contact number kya hai? Yeh sirf authorities tak jayega."
+    assert q("شکریہ۔\n\nکیا آپ اس شخص کے بارے میں بتا سکتی ہیں؟ اس کی کوئی پہچان ہے؟") == "شکریہ۔\n\nکیا آپ اس شخص کے بارے میں بتا سکتی ہیں؟"
+    for fine in ("When did this happen? An approximate date is fine.", "I am preparing two drafts for you now."):
+        assert q(fine) == fine
