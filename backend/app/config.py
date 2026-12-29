@@ -229,6 +229,23 @@ def normalize_recipient(value: str, country: str | None = None) -> str:
     return ("+" + digits) if digits else value
 
 
+# Values chosen at runtime in the model gateway (app/gateway.py). They are validated there, saved in the
+# database, and win over .env until reset, so every get_settings() caller follows the gateway without a restart.
+_overrides: dict[str, object] = {}
+
+
+def set_overrides(values: dict[str, object]) -> None:
+    global _overrides
+    _overrides = dict(values)
+    get_settings.cache_clear()
+
+
+def env_settings() -> Settings:
+    """The settings from .env and the environment only, without gateway overrides."""
+    return Settings()
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    s = Settings()
+    return s.model_copy(update=_overrides) if _overrides else s
