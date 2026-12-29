@@ -8,6 +8,11 @@
 Matching queries are the gold public summaries (the backend matches on the public text) with relevance
 from communities.relevance. Selection mirrors the backend rule: keep communities scoring >= threshold and
 within margin of the best, at most top_k; the threshold is tuned on dev only and then applied to test.
+
+--holdout: a quarter of the communities (every 4th) is removed from training and every model is scored only
+on those unseen communities. Relevance labels follow a fixed routing rule over 40 communities, so a model
+fine-tuned on all 40 can learn that rule for those organisations; the holdout tests whether it generalises
+to an organisation it has never seen, which is what happens when a new community joins.
 """
 
 import argparse
@@ -30,6 +35,8 @@ DATA = ML / "data" / "awaazbench"
 MODELS = ML / "models"
 RESULTS = ML / "results" / "matching"
 TOP_K, MARGIN = 5, 0.05  # backend defaults (MATCH_TOP_K, MATCH_MARGIN)
+CAT = list(CATALOGUE)  # communities in play; --holdout swaps this between the seen and unseen sets
+HELD = [c for i, c in enumerate(CATALOGUE) if i % 4 == 3]
 
 
 def read(path: Path) -> list[dict]:
@@ -37,6 +44,17 @@ def read(path: Path) -> list[dict]:
 
 
 # ---------------------------------------------------------------- data
+
+def restrict(queries: list[dict], cats: list) -> list[dict]:
+    """Relevance over a subset of communities; queries with no fully relevant community in it are dropped."""
+    ids = {c.id for c in cats}
+    out = []
+    for q in queries:
+        rels = {i: r for i, r in q["rels"].items() if i in ids}
+        if rels and max(rels.values()) == 2:
+            out.append({**q, "rels": rels})
+    return out
+
 
 def match_queries(split: str) -> list[dict]:
     out = []
@@ -138,7 +156,7 @@ def make_encoder(method: str):
 # ---------------------------------------------------------------- matching eval
 
 def score_matrix(method: str, queries: list[dict], ce=None, first: str | None = None) -> tuple[np.ndarray, float]:
-    docs = [matcher_text(c) for c in CATALOGUE]
+    docs = [matcher_text(c) for c in CAT]
     t0 = time.time()
     if method == "bm25":
         bm = BM25(docs)
@@ -161,7 +179,7 @@ def score_matrix(method: str, queries: list[dict], ce=None, first: str | None = 
 
 
 def rank_metrics(s: np.ndarray, queries: list[dict]) -> dict:
-    ids = [c.id for c in CATALOGUE]
+    ids = [c.id for c in CAT]
     ndcg, mrr, r5, p1 = [], [], [], []
     for row, q in zip(s, queries):
         order = np.argsort(-row)
@@ -186,7 +204,7 @@ def select(row: np.ndarray, threshold: float) -> list[int]:
 
 
 def selection_metrics(s: np.ndarray, queries: list[dict], threshold: float) -> dict:
-    ids = [c.id for c in CATALOGUE]
+    ids = [c.id for c in CAT]
     tp = fp = fn = empty = 0
     for row, q in zip(s, queries):
         chosen = {ids[j] for j in select(row, threshold)}
@@ -234,7 +252,7 @@ def train_bi(base: str, run: str, examples: list[tuple[str, str, str]], epochs: 
 
 def match_training_examples(queries: list[dict], seed: int = 0) -> list[tuple[str, str, str]]:
     rng = random.Random(seed)
-    docs = {c.id: matcher_text(c) for c in CATALOGUE}
+    docs = {c.id: matcher_text(c) for c in CAT}
     ex = []
     for q in queries:
         pos = [i for i, r in q["rels"].items() if r == 2]
@@ -249,7 +267,7 @@ def train_ce(base: str, run: str, queries: list[dict], epochs: int = 2) -> objec
     from sentence_transformers.cross_encoder import CrossEncoder, CrossEncoderTrainer, CrossEncoderTrainingArguments
     from sentence_transformers.cross_encoder.losses import BinaryCrossEntropyLoss
 
-    docs = {c.id: matcher_text(c) for c in CATALOGUE}
+    docs = {c.id: matcher_text(c) for c in CAT}
     rng = random.Random(1)
     a, b, y = [], [], []
     for q in queries:
@@ -273,8 +291,12 @@ def train_ce(base: str, run: str, queries: list[dict], epochs: int = 2) -> objec
 # ---------------------------------------------------------------- commands
 
 def cmd_match(a) -> None:
+    global CAT
     train_q, dev_q, test_q = match_queries("train"), match_queries("dev"), match_queries("test")
-    print(f"queries: train {len(train_q)} dev {len(dev_q)} test {len(test_q)}; communities {len(CATALOGUE)}")
+    if a.holdout:
+        CAT = [c for c in CATALOGUE if c not in HELD]
+        train_q = restrict(train_q, CAT)
+    print(f"queries: train {len(train_q)} dev {len(dev_q)} test {len(test_q)}; communities {len(CAT)}")
     methods = list(a.methods or [])
     ce = None
     if a.train_bi:
@@ -286,6 +308,10 @@ def cmd_match(a) -> None:
         from sentence_transformers.cross_encoder import CrossEncoder
         ce = CrossEncoder(a.ce, device="cuda")
         methods.append("ce")
+    if a.holdout:  # score only on communities no model was trained on
+        CAT = HELD
+        dev_q, test_q = restrict(dev_q, HELD), restrict(test_q, HELD)
+        print(f"held-out communities {[c.id for c in HELD]}; dev {len(dev_q)} test {len(test_q)} queries")
     results = {}
     for m in methods:
         s_dev, _ = score_matrix(m, dev_q, ce, a.first)
@@ -313,10 +339,7 @@ def cmd_dupes(a) -> None:
     print(f"pairs: train {len(train_p)} dev {len(dev_p)} test {len(test_p)}")
     methods = list(a.methods or [])
     if a.train_bi:
-        rows = read(DATA / "dupes_train.jsonl")
-        ex = [(r["base"]["summary"], r["same"]["summary"], r["different"]["summary"]) for r in rows]
-        ex += [(r["same"]["summary"], r["base"]["summary"], r["different"]["summary"]) for r in rows]
-        methods.append(train_bi(a.train_bi, a.run, ex, epochs=a.epochs))
+        methods.append(train_bi(a.train_bi, a.run, dup_training_examples(), epochs=a.epochs))
     results = {}
     for m in methods:
         sd, st = pair_scores(m, dev_p), pair_scores(m, test_p)
@@ -340,9 +363,26 @@ def cmd_dupes(a) -> None:
     (RESULTS / f"dupes_{a.run}.json").write_text(json.dumps(results, indent=2), encoding="utf8")
 
 
+def dup_training_examples() -> list[tuple[str, str, str]]:
+    rows = read(DATA / "dupes_train.jsonl")
+    ex = [(r["base"]["summary"], r["same"]["summary"], r["different"]["summary"]) for r in rows]
+    return ex + [(r["same"]["summary"], r["base"]["summary"], r["different"]["summary"]) for r in rows]
+
+
+def cmd_joint(a) -> None:
+    """One encoder for both jobs (the backend has one embedder for matching and duplicates): train on the
+    matching and the duplicate examples together, then score it on both tasks like the single-task models."""
+    ex = match_training_examples(match_queries("train")) + dup_training_examples()
+    random.Random(0).shuffle(ex)
+    m = train_bi(a.train_bi, a.run, ex, epochs=a.epochs)
+    a.train_bi, a.methods = None, [m]
+    cmd_match(a)
+    cmd_dupes(a)
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("task", choices=["match", "dupes"])
+    p.add_argument("task", choices=["match", "dupes", "joint"])
     p.add_argument("--run", default="baselines")
     p.add_argument("--methods", nargs="*")
     p.add_argument("--train-bi")
@@ -350,8 +390,9 @@ def main() -> None:
     p.add_argument("--ce", help="zero-shot cross-encoder reranker")
     p.add_argument("--first", default="st:intfloat/multilingual-e5-base", help="first stage for reranking")
     p.add_argument("--epochs", type=int, default=2)
+    p.add_argument("--holdout", action="store_true", help="train without a quarter of the communities, test on them only")
     a = p.parse_args()
-    cmd_match(a) if a.task == "match" else cmd_dupes(a)
+    {"match": cmd_match, "dupes": cmd_dupes, "joint": cmd_joint}[a.task](a)
 
 
 if __name__ == "__main__":

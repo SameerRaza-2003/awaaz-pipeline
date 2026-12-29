@@ -1,0 +1,11 @@
+{
+  "ft:match-e5-ft": {
+    "roc_auc": 0.8202,
+    "pr_auc": 0.7705,
+    "threshold_tuned_on_dev": 0.9561,
+    "f1": 0.6645,
+    "false_link_rate_near_miss": 0.16,
+    "false_link_rate_same_type_city": 0.0936,
+    "recall_same": 0.622
+  }
+}
