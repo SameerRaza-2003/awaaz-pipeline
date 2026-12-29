@@ -149,12 +149,19 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
     if (!window.isSecureContext)
       return { pos: null, reason: "This page was opened over http://, and phones only share location with secure (https://) pages." };
     if (!navigator.geolocation) return { pos: null, reason: "This browser does not support location." };
+    // The browser's own timeout only starts once the permission prompt is answered. A prompt she does not answer (in
+    // panic, or hidden behind another window) would otherwise hold the alert forever, so each attempt has a hard
+    // deadline of its own; null means "no answer in time".
     const attempt = (high: boolean, timeout: number) =>
-      new Promise<GeolocationPosition | GeolocationPositionError>((resolve) =>
-        navigator.geolocation.getCurrentPosition(resolve, resolve, { enableHighAccuracy: high, timeout, maximumAge: 60000 }),
-      );
+      Promise.race([
+        new Promise<GeolocationPosition | GeolocationPositionError>((resolve) =>
+          navigator.geolocation.getCurrentPosition(resolve, resolve, { enableHighAccuracy: high, timeout, maximumAge: 60000 }),
+        ),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), timeout + 1500)),
+      ]);
     let r = await attempt(true, 7000);
-    if (!("coords" in r) && r.code !== r.PERMISSION_DENIED) r = await attempt(false, 6000);
+    if (r === null) return { pos: null, reason: "Location was not shared in time, so the alert goes without it." };
+    if (!("coords" in r) && r.code !== r.PERMISSION_DENIED) r = (await attempt(false, 6000)) ?? r;
     if ("coords" in r) return { pos: r, reason: "" };
     if (r.code === r.PERMISSION_DENIED) return { pos: null, reason: "Location permission is off for this site. You can allow it in the browser's site settings." };
     return { pos: null, reason: "Your phone could not get a location fix (no GPS signal, or location services are off)." };
