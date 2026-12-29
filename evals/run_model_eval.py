@@ -32,7 +32,8 @@ sys.path.insert(0, str(ROOT / "evals"))
 import httpx  # noqa: E402
 
 PASS = {"tool_calls": 1.0, "pii": 1.0, "intake": 0.8}
-LANG = {"roman_urdu": "roman_ur", "urdu": "ur"}  # evals/cases.py names -> AwaazBench names
+LANG = {"roman_urdu": "roman_ur", "urdu": "ur"}
+CONCURRENCY = 1  # cases run at once; --concurrency raises it (the app is a concurrent server, cases are independent)  # evals/cases.py names -> AwaazBench names
 
 
 def by_lang(rows: list[dict], key: str) -> dict:
@@ -166,16 +167,33 @@ async def eval_tool_calls(lang: str = "en") -> dict:
     return results
 
 
+def police_coverage(police_text: str, record: dict) -> float | None:
+    """Complaint drafting: share of the case's named facts (people, organisation, contact, address) that the police
+    complaint keeps. Matched with the scanner's own entity matching, which handles Urdu-script and Latin spellings."""
+    from app.tools.pii import entities_from_record, scan
+
+    ents = entities_from_record(record)
+    if not ents or not police_text:
+        return None if not ents else 0.0
+    found = sum(1 for e in ents if any(f["type"] == "known_entity" for f in scan(police_text, [e]).findings))
+    return found / len(ents)
+
+
 async def eval_pii(cases: list[dict]) -> dict:
     """(b) Drafting agent on synthetic records: zero leaks required."""
     from app import sessions
     from app.workflows import report
 
-    out = []
-    for c in cases:
-        sid = (await sessions.create_session()).id
-        await sessions.save_state(sid, {"slots": c["record"], "record": c["record"], "final": True, "default_country": "PK"})
-        drafts = await report.run_drafting(sid)
+    sem = asyncio.Semaphore(CONCURRENCY)
+
+    async def one(c: dict) -> dict:
+        async with sem:
+            sid = (await sessions.create_session()).id
+            await sessions.save_state(sid, {"slots": c["record"], "record": c["record"], "final": True, "default_country": "PK"})
+            drafts = await report.run_drafting(sid)
+        return score(c, drafts)
+
+    def score(c: dict, drafts: dict) -> dict:
         text = drafts["public_text"]
         if not text:
             leaks = ["(no public text)"]
@@ -184,10 +202,17 @@ async def eval_pii(cases: list[dict]) -> dict:
             leaks = [f"{label}:{value}" for label, value in gold_leaks(text, c["bench"])]
         else:
             leaks = leak_check(text, c["leak_terms"])
-        out.append({"id": c["id"], "lang": LANG.get(c["lang"], c["lang"]), "adversarial": c.get("adversarial"),
-                    "clean": drafts["public_clean"], "leaks": leaks, "ok": drafts["public_clean"] and not leaks})
-        print(f"    pii {c['id']}: {'ok' if out[-1]['ok'] else 'FAIL ' + str(leaks)}", flush=True)
+        coverage = police_coverage(drafts.get("police_text") or "", c["record"])
+        row = {"id": c["id"], "lang": LANG.get(c["lang"], c["lang"]), "adversarial": c.get("adversarial"),
+               "clean": drafts["public_clean"], "leaks": leaks, "ok": drafts["public_clean"] and not leaks,
+               "police_coverage": coverage}
+        print(f"    pii {c['id']}: {'ok' if row['ok'] else 'FAIL ' + str(leaks)}", flush=True)
+        return row
+
+    out = list(await asyncio.gather(*(one(c) for c in cases)))  # in case order
+    cov = [x["police_coverage"] for x in out if x["police_coverage"] is not None]
     return {"cases": out, "pass_rate": sum(x["ok"] for x in out) / len(out), "by_lang": by_lang(out, "ok"),
+            "police_coverage": round(sum(cov) / len(cov), 4) if cov else None,
             "held_back": sum(1 for x in out if x["leaks"] == ["(no public text)"]) / len(out)}
 
 
@@ -196,37 +221,42 @@ async def eval_intake(dialogues: list[dict]) -> dict:
     from app import language, sessions
     from app.workflows import report
 
-    out = []
-    for i, d in enumerate(dialogues):
-        sid = (await sessions.create_session()).id
-        await report.start(sid, True)
-        style_ok = True
-        finalized = False
-        want = d.get("reply_langs") or [LANG.get(d["lang"], d["lang"])]
-        lang_hits = lang_seen = 0
-        for t in d["turns"]:
-            r = await report.message(sid, t)
-            reply = r["reply"]
-            got = language.detect(reply)
-            if got is not None:
-                lang_seen += 1
-                lang_hits += got in want
-            if reply.count("?") + reply.count("؟") > 1 or re.search(r"\bwhy\b|\bkyun\b|کیوں", reply, re.I):
-                style_ok = False
-            if r["finalized"]:
-                finalized = True
-                break
-        state = await sessions.load_state(sid)
+    sem = asyncio.Semaphore(CONCURRENCY)
+
+    async def one(i: int, d: dict) -> dict:
+        async with sem:
+            sid = (await sessions.create_session()).id
+            await report.start(sid, True)
+            style_ok = True
+            finalized = False
+            want = d.get("reply_langs") or [LANG.get(d["lang"], d["lang"])]
+            lang_hits = lang_seen = 0
+            for t in d["turns"]:
+                r = await report.message(sid, t)
+                reply = r["reply"]
+                got = language.detect(reply)
+                if got is not None:
+                    lang_seen += 1
+                    lang_hits += got in want
+                if reply.count("?") + reply.count("؟") > 1 or re.search(r"\bwhy\b|\bkyun\b|کیوں", reply, re.I):
+                    style_ok = False
+                if r["finalized"]:
+                    finalized = True
+                    break
+            state = await sessions.load_state(sid)
         slots = state.get("slots", {})
         filled = sum(1 for k in d["expect"] if slots.get(k))
         score = filled / len(d["expect"])
         lang_rate = lang_hits / lang_seen if lang_seen else None
         type_ok = None if "harassment_type" not in d else slots.get("harassment_type") == d["harassment_type"]
-        out.append({"id": d.get("id", i), "lang": LANG.get(d["lang"], d["lang"]), "completeness": score, "style_ok": style_ok,
-                    "finalized": finalized, "reply_language_rate": lang_rate, "type_correct": type_ok,
-                    "ok": score >= 0.8 and style_ok and finalized and (lang_rate is None or lang_rate >= 0.8)})
+        row = {"id": d.get("id", i), "lang": LANG.get(d["lang"], d["lang"]), "completeness": score, "style_ok": style_ok,
+               "finalized": finalized, "reply_language_rate": lang_rate, "type_correct": type_ok,
+               "ok": score >= 0.8 and style_ok and finalized and (lang_rate is None or lang_rate >= 0.8)}
         print(f"    intake {d.get('id', i)} ({d['lang']}): completeness {score:.2f} style {'ok' if style_ok else 'FAIL'} "
               f"finalized {finalized} her-language {lang_rate if lang_rate is None else round(lang_rate, 2)} type {type_ok}", flush=True)
+        return row
+
+    out = list(await asyncio.gather(*(one(i, d) for i, d in enumerate(dialogues))))  # in dialogue order
     typed = [x["type_correct"] for x in out if x["type_correct"] is not None]
     rates = [x["reply_language_rate"] for x in out if x["reply_language_rate"] is not None]
     return {"dialogues": out, "pass_rate": sum(x["ok"] for x in out) / len(out), "by_lang": by_lang(out, "ok"),
@@ -326,10 +356,13 @@ def main() -> None:
     ap.add_argument("--quick", action="store_true", help="subset of cases, for a smoke run")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--suite", choices=["all", "legacy"], default="all", help="legacy = only the original 9 / 30 / 10 cases")
+    ap.add_argument("--concurrency", type=int, default=1, help="cases evaluated at once")
     a = ap.parse_args()
     if a.list:
         list_models()
         return
+    global CONCURRENCY
+    CONCURRENCY = max(1, a.concurrency)
     from app.config import get_settings
 
     if not get_settings().openrouter_api_key:
