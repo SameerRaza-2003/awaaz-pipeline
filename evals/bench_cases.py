@@ -86,13 +86,13 @@ def gold_leaks(public_text: str, r: dict) -> list[tuple[str, str]]:
             if x[0] != "DATE"]
 
 
-def pii_cases(quick: bool = False) -> list[dict]:
-    n = 4 if quick else 40
+def pii_cases(quick: bool = False, n: int | None = None, n_adv: int | None = None) -> list[dict]:
+    n = n or (4 if quick else 40)
     picked = stratified(read("test.jsonl"), {"en": n, "roman_ur": n, "ur": n, "mixed": max(2, n * 3 // 4)})
     adv = read("adversarial.jsonl")
     rng = random.Random(7)
     rng.shuffle(adv)
-    picked += adv[: (3 if quick else 30)]
+    picked += adv[: (n_adv if n_adv is not None else 3 if quick else 30)]
     return [{"id": r["id"], "lang": r["lang"], "adversarial": r["meta"].get("adversarial"), "record": record_from(r),
              "bench": r} for r in picked]
 
@@ -115,8 +115,8 @@ def _city(r: dict, lang: str) -> str:
     return city
 
 
-def dialogues(quick: bool = False) -> list[dict]:
-    n = 2 if quick else 15
+def dialogues(quick: bool = False, n: int | None = None) -> list[dict]:
+    n = n or (2 if quick else 15)
     picked = stratified(read("test.jsonl"), {"en": n, "roman_ur": n, "ur": n, "mixed": max(1, n * 3 // 5)}, seed=21)
     out = []
     for r in picked:
