@@ -1,6 +1,6 @@
 # Strengthening the AI contribution: work done so far
 
-Status as of 29 December 2026 (updated while the training experiments run). This answers review comment 10 (*"most of the AI work involves
+Status as of 29 December 2026: **all training experiments have run**; final results and decisions are in section 3a. This answers review comment 10 (*"most of the AI work involves
 integration of off the shelf models and tool calling … more technical depth and experimental analysis
 is required"*). It also prepares answers to comments 2, 12, 13, 14, 15, 16 and 17.
 
@@ -23,7 +23,7 @@ an RTX 5070 Ti and compared against the current system and against hosted LLMs:
 | # | Model | Replaces / adds | Review comments it answers |
 |---|---|---|---|
 | 1 | **Identifier tagger** (XLM-R token classification) | regex scanner + hosted "extract identifiers" call | 10, 2, 12, 15, 17 |
-| 2 | **Local anonymising rewriter** (Qwen3-4B + LoRA) | hosted Drafting Agent for the public text | 10, 2, 14, 15 |
+| 2 | **Local anonymising rewriter** (Qwen3-4B + LoRA, v3) | hosted Drafting Agent for the public text | 10, 2, 14, 15 |
 | 3 | **Report classifier** (multi-task XLM-R: harassment type + urgency) | LLM-only type, which is "other" whenever the LLM is unavailable | 10, 16 |
 | 4 | **Learned matching + duplicate detection** (fine-tuned encoder + reranker) | cosine similarity with a threshold tuned on 6 cases | 10, 13, 15 |
 
@@ -354,6 +354,163 @@ locally instead.
 
 ---
 
+## 3a. Final results and the decisions taken from them
+
+All experiments have now run. Every number comes from `ml/results/*/*.json`, and the full tables are in
+[`ml/results/REPORT.md`](../ml/results/REPORT.md). Test is the 1,275-record test split: synthetic test
+plus SafeCity-seeded test. Dev was used for every choice.
+
+### Headline
+
+| Task | Before (what Awaaz used) | Best hosted LLM | **Ours (local)** |
+|---|---|---|---|
+| Identifier detection: leak rate on test | regex **85.1%** | deepseek 11.5% | **XLM-R tagger 7.8%** (MuRIL 6.2–8.2%) |
+| Identifier detection: strict F1 | 0.241 | 0.860 | **0.871** |
+| Harassment type on **real** SafeCity stories: macro-F1 | LLM only ("other" when the LLM is down) | – | **0.801** (TF-IDF 0.683) |
+| Community matching, nDCG@5 | bge-m3 0.422 | – | **0.811**; 0.850 with reranker |
+| Matching on communities **never seen in training**, nDCG@5 | bge-m3 0.757 | – | **0.954** |
+| Duplicate detection: ROC-AUC / near-miss false links | bge-m3 0.935 / 14.2% | – | **0.983 / 8.4%** |
+| Public summary: share of identifiers leaked | – | deepseek 15.5% | **LoRA v3 1.7%** |
+| Public summary: faithfulness (judge, 1–5) | – | deepseek **3.32** | LoRA v3 2.92 |
+
+The local models win on every privacy and routing measure. The one place they lose is the
+faithfulness of the summary, where the hosted model is better (see 3a.4).
+
+### 3a.1 Identifier tagger
+
+- **Main model: XLM-R base + post-processing.** Test strict F1 0.871, privacy recall 0.922. On the
+  adversarial split, privacy recall is 0.911 against deepseek's 0.891.
+- **Reliability.** Over 3 seeds, raw XLM-R scores strict F1 0.809 ± 0.003 and privacy recall
+  0.921 ± 0.001.
+- **Model comparison** (raw output, test):
+
+  | Model | Strict F1 | Privacy recall | Real Urdu news F1 | ms/doc |
+  |---|---|---|---|---|
+  | XLM-R base | 0.812 | 0.920 | 0.509 | 1.1 |
+  | XLM-R large | 0.815 | 0.920 | 0.512 | 3.2 |
+  | mBERT | 0.865 | 0.936 | 0.542 | 1.3 |
+  | MuRIL (3 seeds) | 0.868 (0.836–0.885) | 0.930 (0.918–0.938) | 0.595 | 1.1 |
+  | mDeBERTa-v3 | did not train (collapsed to 0 in bf16 and in fp32) | | | |
+
+- **Decision: XLM-R + post-processing stays the default.**
+  - MuRIL has the best raw numbers and is clearly best on real Urdu news.
+  - But post-processing *hurts* MuRIL: F1 0.885 → 0.877, recall 0.938 → 0.925. Its word-piece
+    boundaries are already clean.
+  - Raw MuRIL holds back 36.8% of clean summaries, against 26.9% for XLM-R + post-processing.
+  - MuRIL also varies a lot between seeds (F1 0.836–0.885, against ±0.003 for XLM-R).
+  - MuRIL is kept as an option (`AWAAZ_TAGGER=models/tagger-muril-base-seed1/final`) for deployments
+    with mostly Urdu-script text.
+- **Large is not worth it:** XLM-R large has the same recall and is 3× slower.
+- **Ablations:**
+  - **Learning curve.** Privacy recall is already 0.912 with 500 records and 0.920 with 8,935. Strict F1
+    keeps rising (0.761 → 0.812). More data mostly buys cleaner boundaries, not more coverage.
+  - **Data sources.**
+    - Without the synthetic data, recall drops to 0.903.
+    - Synthetic data alone matches the full mix on test (0.922), but its recall on real Urdu news is
+      lower (0.600 against 0.664).
+    - The real Urdu NER corpora matter for real text: without them, real-news recall is 0.584. That is
+      the reason for mixing sources.
+  - **Cross-lingual transfer.** Trained on English only, recall is 0.928 on English but **0.788 on Roman
+    Urdu and 0.613 on Urdu script**. Trained without Urdu script, recall on Urdu script is 0.897. This
+    shows that the trilingual data is what makes Urdu work.
+- **Weakest labels:** QUASI_ID (F1 0.49, though 81% of them are still covered), ID_NUMBER (0.57) and
+  VEHICLE (0.63). Indirect identifiers are the hard, open part of the problem.
+
+### 3a.2 Report classifier
+
+| Run | Type macro-F1 (synthetic) | Type macro-F1 (**real SafeCity**) | Urgency macro-F1 | Recall of "immediate" |
+|---|---|---|---|---|
+| TF-IDF + logistic regression | 0.946 | 0.683 | 0.898 | 0.961 |
+| **Multi-task XLM-R** (3 seeds) | **0.972 ± 0.006** | **0.793 ± 0.010** | **0.938** | **0.995** |
+| Type only | 0.975 | 0.825 | – | – |
+| Urgency only | – | – | 0.935 | 0.992 |
+| Without real data | 0.967 | 0.661 | 0.948 | 0.992 |
+| Real data only | 0.322 | 0.799 | – | – |
+
+- The trained model beats TF-IDF on every test set. The gain is largest on **real** stories
+  (+0.11 macro-F1).
+- **Real data matters.** Without the SafeCity training stories, real-test macro-F1 falls from 0.80 to
+  0.66. Real data alone does not transfer to the synthetic test either (0.32). The mix is needed.
+- **Honest negative result: multi-task does not beat single-task.** Type-only is slightly better on
+  real data (0.825 against 0.801). The multi-task model is kept because one forward pass gives both
+  answers, which halves the latency (about 100 ms on the CPU instead of about 200 ms).
+- **Urgency:** almost no case in immediate danger is missed (recall 0.99–1.0). That matters most for
+  comment 16.
+- mDeBERTa collapsed here too, so it is reported as not trainable in our setup.
+
+### 3a.3 Matching and duplicates
+
+- **Fine-tuning is the big win.**
+  - Fine-tuned e5: nDCG@5 0.811, against 0.422 for the production bge-m3.
+  - Selection F1 at the dev-tuned threshold: 0.756, against 0.341.
+  - Adding the fine-tuned reranker raises selection F1 to **0.936**.
+- **The zero-shot bge reranker made things worse** (nDCG@5 0.509). A general reranker has never seen
+  "which support group serves this case".
+- **Check for overfitting to our own labelling rule.** Relevance labels come from a fixed rule over the
+  same 40 communities, so a fine-tuned model could just memorise those 40. To test this, the model was
+  retrained **without 10 communities** and scored on those 10 only (`--holdout`):
+  - fine-tuned e5: nDCG@5 **0.954**, against 0.757 for bge-m3 and 0.673 for BM25;
+  - selection F1: **0.821**, against 0.459 for bge-m3.
+
+  The model learnt how case descriptions relate to community descriptions, not a list of names. A new
+  community can join without retraining.
+- **On unseen communities the reranker adds nothing** (0.817 against 0.821). Its in-distribution gain
+  partly comes from learning the known communities. **Decision:** the fine-tuned bi-encoder is the
+  default, and the reranker stays optional (`MATCHING_RERANK`).
+- **Duplicates.** Fine-tuned e5 has ROC-AUC 0.983 against 0.935. It finds 96.6% of true duplicates, and
+  its false links on near-miss incidents fall from 14.2% to 8.4%. At its production threshold of 0.84,
+  bge-m3 falsely links 24.6% of near misses.
+
+### 3a.4 Rewriter: three versions, and why
+
+| System | Identifiers leaked | Summaries with any leak | Adversarial summaries with leak | **Invented city** | Judge faithfulness (1–5) | s/doc | Cost |
+|---|---|---|---|---|---|---|---|
+| deepseek-v4-flash (hosted, production) | 15.5% | 46.8% | 47.6% | 20.2% | **3.32** | 0.05\* | $0.07 |
+| gpt-4.1-mini (hosted) | 15.0% | 44.9% | 45.5% | 38.2% | 3.22 | 0.07\* | $0.41 |
+| Qwen3-4B, no fine-tuning | 25.9% | 62.4% | 63.5% | 44.1% | 2.88 | 0.33 | free |
+| LoRA v1 | 1.6% | 6.4% | 6.9% | 63.2% | 2.81 | 0.28 | free |
+| LoRA v2 (bad targets dropped) | 1.7% | 6.9% | 4.3% | 60.8% | 2.81 | 0.28 | free |
+| **LoRA v3 (bad targets repaired)** | **1.7%** | **6.6%** | **5.4%** | **21.5%** | 2.92 | 0.28 | free |
+
+\*Hosted time is wall-clock divided by documents, with requests in parallel.
+
+- **What fine-tuning bought.**
+  - Leaked identifiers fall from 15.5% (the production model) to 1.7%.
+  - Summaries containing any leak fall from 47% to under 7%.
+  - Hosted models mostly leak exact locations (56–59% of LOCATION spans) and dates (30–49%). The
+    fine-tuned model has learnt to generalise both (3% and 1%).
+- **The hallucination found by the judge, and how it was fixed.**
+  - v1 wrote a city the report never mentions in 63% of summaries.
+  - The cause was **our data**. The generator knew each scenario's city and wrote it into about half
+    the gold summaries, even when the narrative never said it.
+  - **v2 dropped those targets.** It did not help (61%): every remaining target named a city, so the
+    model learnt that summaries always contain one.
+  - **v3 repaired the targets instead**, by removing the unsupported city (`validate.strip_cities`).
+    Invented cities fell to 21.5%, the same level as deepseek (20.2%). Faithfulness rose to the best
+    local score.
+  - The lesson is about data, not the model: *removing* bad examples can also remove all examples of
+    the correct behaviour.
+- **What is still worse: faithfulness.** The external judge (claude-haiku, the same 150 reports for
+  every system) rates the hosted model more faithful: 3.32 against 2.92. The 4B model sometimes:
+  - gets a role wrong ("student" for a research assistant);
+  - drops a detail;
+  - softens or strengthens an act ("touched" for "tried to touch").
+- **Honest reading of the judge.** Its "missing facts" and "identifying details" flags fire on about
+  95–100% of summaries for *every* system, because it lists every omitted detail. Only the 1–5
+  faithfulness score separates the systems.
+- **ROUGE / BERTScore warning.** The reference summaries themselves contained the invented cities, so
+  reference-based scores favour a model that imitates them. That is why the judge and the
+  invented-city rate are reported next to ROUGE / BERTScore.
+- **Decision.**
+  - **LoRA v3 is the local rewriter** (`DRAFTING_BACKEND=local`). It is the option when the narrative
+    must not leave the machine (comment 2).
+  - The tagger gate still checks its output before anything is published.
+  - The hosted drafter stays the default for now, because it is more faithful. The survivor reviews
+    every draft in either case.
+  - A larger local model (8B QLoRA) is the obvious next step to close the faithfulness gap.
+
+---
+
 ## 3b. How the training works
 
 Every model is trained on the RTX 5070 Ti (16 GB) from the `ml/` folder. All four follow one recipe:
@@ -597,6 +754,17 @@ docs/WORK_DONE.md             this file
   which has no Windows build. `USE_HUB_KERNELS=0` is now set in `awaazbench/__init__.py`.
 - **4-bit QLoRA was not faster.** The rewriter's slowness was not memory spill, so the training set
   was sized to the GPU instead (3k examples, 1 epoch).
+- **The judge caught a hallucination that ROUGE rewarded.** The first rewriter named a city the
+  report never mentions in 63% of summaries, copied from gold summaries that had the same flaw.
+  Dropping the bad targets did not help; repairing them did (section 3a.4). Reference-based metrics
+  cannot see an error that the references share.
+- **mDeBERTa-v3 would not train.** In bf16 its gradients became NaN. In fp32 it trained but predicted
+  nothing (F1 0). The classifier version collapsed the same way. It is reported as a negative result
+  and not tuned further, because three other encoders work.
+- **A post-processing step is model-specific.** It fixed XLM-R's subword boundaries (+0.06 F1) but
+  lowered MuRIL's recall, whose boundaries were already clean.
+- **The matching labels could have been memorised.** A holdout of 10 unseen communities showed that
+  the fine-tuned matcher generalises, and that the reranker's extra gain did not.
 - **One backend test is timing-sensitive.** `test_filing_does_not_wait_for_the_model` polls for 4 s and
   can time out when the machine is busy. It fails then, but passes on its own.
 
@@ -624,29 +792,27 @@ The full pipeline, start to finish:
 | 6 | Duplicate pairs | `python -m awaazbench.dupes` | ✅ done |
 | 7 | Finalise: dedupe, near-duplicate removal, stats | `python -m awaazbench.finalize` | ✅ done |
 | 8 | Baselines: regex, regex + known names, 2 hosted LLMs | `run_experiments.sh baselines` | ✅ done (see 3.1) |
-| 9 | Tagger: 5 models, 3 seeds, source ablations, learning curve, cross-lingual | `run_experiments.sh tagger` | ⏳ **running** (xlmr-base and xlmr-large done; post-processing ablation done; mdeberta running). The queue failed once on a missing tokenizer package; it now skips finished runs and continues past failures |
+| 9 | Tagger: 5 models, 3 seeds, source ablations, learning curve, cross-lingual | `run_experiments.sh tagger tagger_ablations tagger_extra followup` | ✅ done (mDeBERTa did not train; MuRIL 3 seeds) |
 | 9b | Human label check page (150 test records, stratified by language) | `scripts/make_check_page.py` → open `ml/data/check/check.html`; `scripts/score_check.py answers.json` | ✅ built, **waiting for you to check** |
 | 9c | Agents on a local LLM: `LOCAL_LLM_AGENTS` (per agent) or `MODEL_DEFAULT=local:<model>` (all), through Ollama | backend `llm.py` | ✅ code and tests done; **measurement after the GPU queue** (`make eval MODELS=local:hf.co/Qwen/Qwen3-14B-GGUF:Q5_K_M`) |
-| 9d | LLM judge for the rewriter (hallucination, missing facts, leftover identifiers; same 150 reports for every system; judge = claude-haiku, not one of the systems) | `python -m awaazbench.judge` | ✅ code done; runs automatically at the end of the queue |
-| 10 | Classifier: TF-IDF, multi-task, seeds, single-task, data ablations, mDeBERTa | `run_experiments.sh classifier` | ⏳ queued |
-| 11 | Matching: hash, BM25, 3 zero-shot encoders, 2 fine-tuned encoders, 2 rerankers | `run_experiments.sh matching` | ⏳ queued |
-| 12 | Duplicates: hash, 3 zero-shot encoders, fine-tuned e5 | `run_experiments.sh dupes` | ⏳ queued |
-| 13 | Rewriter: 2 hosted models, Qwen3-4B zero-shot, LoRA training + evaluation | `run_experiments.sh rewriter` | ⏳ queued (last; about 3 h including generation for evaluation) |
-| 14 | Results report: tables, plots, failure cases | `python -m awaazbench.report` → `ml/results/REPORT.md` | ⬜ to do after 9–13 (the generator is written and tested) |
-| 15 | Update this document with the final numbers | – | ⬜ to do |
+| 9d | LLM judge for the rewriter (hallucination, missing facts, leftover identifiers; same 150 reports for every system; judge = claude-haiku, not one of the systems) | `python -m awaazbench.judge` | ✅ done (found the invented-city problem, fixed in v3) |
+| 10 | Classifier: TF-IDF, multi-task, seeds, single-task, data ablations, mDeBERTa | `run_experiments.sh classifier` | ✅ done |
+| 11 | Matching: hash, BM25, 3 zero-shot encoders, 2 fine-tuned encoders, 2 rerankers, unseen-community holdout | `run_experiments.sh matching followup2` | ✅ done |
+| 12 | Duplicates: hash, 3 zero-shot encoders, fine-tuned e5 | `run_experiments.sh dupes` | ✅ done |
+| 13 | Rewriter: 2 hosted models, Qwen3-4B zero-shot, LoRA v1 / v2 / v3 + judge | `run_experiments.sh rewriter followup followup2` | ✅ done (v3 chosen) |
+| 14 | Results report: tables, plots, failure cases | `python -m awaazbench.report` → `ml/results/REPORT.md` | ✅ done |
+| 15 | Update this document with the final numbers | – | ✅ done (section 3a) |
 | 16 | Point the ML server at the best models (`ml/serve.json`) | `uvicorn awaazbench.serve:app --port 8100` | ⬜ to do |
 | 17 | Turn the flags on in `.env` and run a real report end to end through the app | – | ⬜ to do |
 | 18 | Thesis material: dataset card, methodology figures, results chapter | – | ⬜ to do |
 | 19 | Push the branch, open a PR, merge | – | ⬜ to do (on request) |
 
-Steps 9–13 run in one background job. GPU time is about 7–8 hours: 16 tagger runs (about 20 minutes
-each, XLM-R large longer), 9 classifier runs, the matching and duplicate runs, then the rewriter.
+Steps 9–13 ran as background jobs, about 10 hours of GPU time in total.
 
 **Still optional, if time allows:**
 
 - an 8B QLoRA rewriter;
 - the tagger used to mask the input before the rewriter (a pipeline ablation);
-- an LLM-as-judge faithfulness check on a sample of summaries;
 - a human-written test set from classmates, added as one more split;
 - exporting the rewriter to GGUF for Ollama.
 
