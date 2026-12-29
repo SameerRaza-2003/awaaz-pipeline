@@ -407,9 +407,11 @@
   height: 2rem !important;
 }
 
-/* Urdu: Nastaliq stacks diagonally and needs generous leading. Unlayered on purpose: it must win over utilities. */
+/* Urdu: Nastaliq stacks diagonally and needs generous leading. Unlayered on purpose: it must win over utilities.
+   Atkinson comes first and has no Arabic letters, so in a mixed message English keeps the body face and only the
+   Urdu falls through to Nastaliq (which would otherwise draw the English in its own serif Latin). */
 .urdu,
 :lang(ur) {
-  font-family: var(--font-nastaliq), var(--font-atkinson), serif;
+  font-family: var(--font-atkinson), var(--font-nastaliq), serif;
   line-height: 2.1;
 }
