@@ -246,7 +246,9 @@ async def status() -> dict[str, Any]:
         "overridden": {k: {"by": r.updated_by, "at": r.updated_at.isoformat()} for k, r in rows.items() if k in BY_KEY},
         "agents": [{"name": a, "model": llm.model_name_for(a), "local": llm.is_local(llm.model_name_for(a)),
                     "hosted_only": a in llm.HOSTED_ONLY} for a in AGENTS],
-        "presets": [{"name": k, "label": v[0], "description": v[1]} for k, v in PRESET_INFO.items()],
+        # A preset is "active" while every setting it touches still has its value, so the page can say which is in use.
+        "presets": [{"name": k, "label": v[0], "description": v[1], "active": all(getattr(s, key) == val for key, val in PRESETS[k].items())}
+                    for k, v in PRESET_INFO.items()],
         "providers": await providers(),
         "history": await audit.history(areas=("gateway",), limit=50),
     }

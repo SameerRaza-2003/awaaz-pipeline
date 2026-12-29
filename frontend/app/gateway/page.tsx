@@ -26,7 +26,7 @@ type Status = {
   defaults: Record<string, any>;
   overridden: Record<string, { by: string; at: string }>;
   agents: Agent[];
-  presets: { name: string; label: string; description: string }[];
+  presets: { name: string; label: string; description: string; active: boolean }[];
   providers: { hosted: Provider; ml: Provider; ollama: Provider };
   history: Entry[];
 };
@@ -459,14 +459,24 @@ export default function GatewayPage() {
             </h2>
             <div className="grid gap-3 md:grid-cols-3">
               {st.presets.map((p) => (
-                <div key={p.name} className="flex min-w-0 flex-col gap-3 rounded-md border border-line bg-surface p-4">
+                <div
+                  key={p.name}
+                  className={`flex min-w-0 flex-col gap-3 rounded-md border bg-surface p-4 ${p.active ? "border-accent ring-1 ring-accent" : "border-line"}`}
+                >
                   <div className="flex-1">
-                    <h3 className="font-semibold">{p.label}</h3>
+                    <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+                      {p.label}
+                      {p.active && <span className="chip bg-accent-soft text-accent-ink">In use</span>}
+                    </h3>
                     <p className="mt-1 text-caption text-ink-2">{p.description}</p>
                   </div>
-                  <button className="btn btn-secondary btn-compact self-start" disabled={busy} onClick={() => preset(p.name, p.label)}>
-                    Apply {p.label}
-                  </button>
+                  {p.active ? (
+                    <p className="text-caption text-muted">Every setting matches this preset.</p>
+                  ) : (
+                    <button className="btn btn-secondary btn-compact self-start" disabled={busy} onClick={() => preset(p.name, p.label)}>
+                      Apply {p.label}
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
