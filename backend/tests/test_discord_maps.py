@@ -144,3 +144,19 @@ async def test_macrodroid_sms(monkeypatch):
                                         payload={"body": "Help needed: https://www.google.com/maps?q=31.5,74.3"})
     assert res.status == "sent"
     assert hits[0][0].endswith("/awaaz sms") and hits[0][1] == {"to": "+923001234567", "text": "Help needed: https://www.google.com/maps?q=31.5,74.3"}
+
+
+async def test_default_contact_is_never_presented_as_her_own(monkeypatch):
+    monkeypatch.setenv("DEFAULT_DISCORD_WEBHOOK", WEBHOOK)
+    get_settings.cache_clear()
+    monkeypatch.setattr(maps, "reverse_geocode", lambda lat, lng: asyncio.sleep(0, {"address": None}))
+    for own in (False, True):
+        llm.set_model_override(lambda name: ScriptedChatModel(script=[RuntimeError("LLM down")]))
+        sid = (await sessions.create_session()).id
+        if own:
+            await sessions.set_trusted_contact(sid, "Sara", None, WEBHOOK)
+        await emergency.start(sid, None, "near the main gate")
+        await asyncio.gather(*list(emergency._tasks))
+        flagged = [e for e in await bus.history(sid) if e["data"].get("default_contact")]
+        assert len(flagged) == (0 if own else 1)
+        assert own or "demo contact" in flagged[0]["data"]["message"]

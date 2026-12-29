@@ -2,7 +2,7 @@
 
 import { ArrowUp, Check, Loader2, RotateCcw, Settings2, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Emergency, EmergencyState } from "@/components/chat/Emergency";
+import { DEMO_CONTACT, Emergency, EmergencyState } from "@/components/chat/Emergency";
 import { Gate, HelpProps, HelpStates, helpActive } from "@/components/chat/Gate";
 import { EmergencyNumbers, ICON, Message, Msg, STROKE, Typing } from "@/components/chat/parts";
 import { conversationLang } from "@/lib/language";
@@ -219,6 +219,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
       started: false,
       finished: false,
       warning: null,
+      defaultContact: false,
       updates: 0,
       alertAt: null,
       lastLocationAt: null,
@@ -246,6 +247,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
       }
       if (e.kind === "workflow.end" && e.data.workflow === "emergency") out.finished = true;
       if ((e.kind === "error" || e.kind === "status") && e.data.warning) out.warning = e.data.message;
+      if (e.kind === "status" && e.data.default_contact) out.defaultContact = true;
     }
     return out;
   }, [events]);
@@ -368,7 +370,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
     });
 
   const tc = session?.trusted_contact ?? null;
-  const contactName = tc && !tc.is_default && tc.name ? tc.name : tc ? "your trusted contact" : null;
+  const contactName = tc && !tc.is_default && tc.name ? tc.name : tc ? (tc.is_default ? DEMO_CONTACT : "your trusted contact") : null;
   const inEmergency = phase === "emergency" || phase === "safe" || em.started;
   const help: HelpProps = {
     contactName,
@@ -422,7 +424,8 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
         <Emergency
           phase={phase}
           em={em}
-          contactName={contactName ?? "your trusted contact"}
+          contactName={em.defaultContact ? DEMO_CONTACT : (contactName ?? "your trusted contact")}
+          isDefault={em.defaultContact || !!tc?.is_default}
           contactPhone={tc?.phone ?? null}
           now={now}
           busy={busy}

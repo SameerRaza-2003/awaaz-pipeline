@@ -160,16 +160,18 @@ async def run(session_id: str, emergency_id: int) -> dict[str, Any]:
             node="alert_agent",
             data={"message": "No trusted contact is set up yet, so no one could be alerted. Add one in Setup.", "warning": True},
         )
-    elif not call_to:
-        await bus.publish(session_id, "status", node="alert_agent",
-                          data={"message": "No phone number for your trusted contact: alerting by Discord only.", "warning": True})
     elif not await get_trusted_contact(session_id):
+        # default_contact lets the screen say plainly that this is nobody she knows, also after a reload.
         await bus.publish(
             session_id,
             "status",
             node="alert_agent",
-            data={"message": "Alerting the default emergency contact. Add your own trusted contact in Setup.", "warning": True},
+            data={"message": "You have no trusted contact of your own yet, so only the Awaaz demo contact is alerted. Add someone you trust in Setup.",
+                  "warning": True, "default_contact": True},
         )
+    elif not call_to:
+        await bus.publish(session_id, "status", node="alert_agent",
+                          data={"message": "No phone number for your trusted contact: alerting by Discord only.", "warning": True})
 
     # 1. Location
     truth = await deterministic_location_safe(session_id)

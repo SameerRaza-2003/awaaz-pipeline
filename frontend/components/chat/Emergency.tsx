@@ -2,6 +2,7 @@
 
 import { Globe2, MapPin, MessageSquare, Phone, RotateCcw, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { useEmergency } from "@/lib/emergency";
 import { EmergencyNumbers, ICON, RowState, STATE_WORD, STROKE, StateIcon, ago, clock } from "./parts";
 
 export type EmergencyState = {
@@ -12,16 +13,22 @@ export type EmergencyState = {
   started: boolean;
   finished: boolean;
   warning: string | null;
+  /** The alert went to the server's default contact, because she had none of her own. */
+  defaultContact: boolean;
   updates: number;
   alertAt: string | null;
   lastLocationAt: string | null;
 };
+
+/** Used when she has no trusted contact of her own. Never call this one "your trusted contact": she does not know them. */
+export const DEMO_CONTACT = "the Awaaz demo contact";
 
 type Props = {
   phase: string;
   em: EmergencyState;
   contactName: string;
   contactPhone: string | null;
+  isDefault: boolean;
   now: number;
   busy: boolean;
   onSafe: () => void;
@@ -49,15 +56,16 @@ function channelState(d: any, finished: boolean): { state: RowState; note: strin
   }
 }
 
-export function Emergency({ phase, em, contactName, contactPhone, now, busy, onSafe, onNewSession, onOpenSetup }: Props) {
+export function Emergency({ phase, em, contactName, contactPhone, isDefault, now, busy, onSafe, onNewSession, onOpenSetup }: Props) {
   const [showMap, setShowMap] = useState(false);
+  const { primary } = useEmergency();
   const safe = phase === "safe";
   const channels = [
     { key: "sms", label: "Text message", icon: MessageSquare, ...channelState(em.sms, em.finished) },
     { key: "call", label: "Phone call", icon: Phone, ...channelState(em.call, em.finished) },
     { key: "discord", label: "Discord", icon: Globe2, ...channelState(em.discord, em.finished) },
   ];
-  const reached = channels.filter((c) => c.state === "done").map((c) => c.label.toLowerCase().replace("text message", "text").replace("phone call", "call"));
+  const reached = channels.filter((c) => c.state === "done").map((c) => ({ sms: "text", call: "call", discord: "Discord" })[c.key]!);
   const loc = em.location;
 
   let headline: string;
@@ -66,8 +74,9 @@ export function Emergency({ phase, em, contactName, contactPhone, now, busy, onS
     headline = "You are marked safe.";
     detail = `${contactName} was told and location updates have stopped.`;
   } else if (reached.length) {
-    headline = `${cap(contactName)} has been alerted.`;
-    detail = `By ${list(reached)} at ${clock(em.alertAt)} (${ago(em.alertAt, now)}).`;
+    const how = `${list(reached)} at ${clock(em.alertAt)} (${ago(em.alertAt, now)}).`;
+    headline = isDefault ? `${cap(contactName)} was alerted, not someone you know.` : `${cap(contactName)} has been alerted.`;
+    detail = isDefault ? `Call ${primary[0].number} now. The demo contact was alerted by ${how}` : `By ${how}`;
   } else if (em.finished) {
     headline = `${cap(contactName)} could not be alerted automatically.`;
     detail = contactPhone ? "Call or text them yourself with the buttons below." : "Call the emergency numbers below.";
@@ -99,6 +108,16 @@ export function Emergency({ phase, em, contactName, contactPhone, now, busy, onS
             </p>
           )}
         </section>
+
+        {!safe && isDefault && (
+          <section className={`grid gap-3 px-5 pb-5 sm:px-8 ${primary.length > 1 ? "grid-cols-2" : ""}`} aria-label="Call for help now">
+            {primary.map((n) => (
+              <a key={n.number} className="btn btn-danger !min-h-14" href={`tel:${n.number}`}>
+                <Phone size={ICON.md} strokeWidth={STROKE} aria-hidden /> {n.label} {n.number}
+              </a>
+            ))}
+          </section>
+        )}
 
         {!safe && contactPhone && (
           <section className="grid grid-cols-2 gap-3 px-5 pb-5 sm:px-8" aria-label={`Reach ${contactName} yourself`}>
@@ -219,7 +238,7 @@ export function Emergency({ phase, em, contactName, contactPhone, now, busy, onS
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const short = (s: string) => (s.startsWith("your ") ? "now" : s.split(" ")[0]);
+const short = (s: string) => (s === DEMO_CONTACT ? "demo contact" : s.startsWith("your ") ? "now" : s.split(" ")[0]);
 function list(items: string[]) {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
