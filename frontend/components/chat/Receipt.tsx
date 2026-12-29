@@ -23,7 +23,8 @@ type Props = {
 };
 
 export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, health, onCancel, contactShared, onWithdrawContact, onFastForward, onNewSession }: Props) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"yes" | "select" | null>(null);
+  const [confirm, setConfirm] = useState<"escalation" | "contact" | null>(null);
   if (!receipt)
     return (
       <p className="flex items-center gap-3 text-lead" role="status">
@@ -34,9 +35,14 @@ export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, h
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(receipt.public_ref);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {}
+      setCopied("yes");
+    } catch {
+      // Clipboard refused (an older browser, or a page that is not https): select it so she can copy it herself.
+      const el = document.getElementById("receipt-ref");
+      if (el) window.getSelection()?.selectAllChildren(el);
+      setCopied("select");
+    }
+    setTimeout(() => setCopied(null), 4000);
   };
   const cd = fmtCountdown(dueAt, now);
 
@@ -49,13 +55,17 @@ export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, h
         </h2>
         <div className="mt-3 flex items-center gap-3">
           <span className="text-small text-ink-2">Reference</span>
-          <span className="tabular font-mono text-lead font-semibold">{receipt.public_ref}</span>
+          <span id="receipt-ref" className="tabular select-all font-mono text-lead font-semibold">
+            {receipt.public_ref}
+          </span>
           <button className="btn btn-quiet btn-compact !px-1" onClick={copy}>
-            {copied ? <Check size={ICON.sm} strokeWidth={2.25} aria-hidden /> : <Copy size={ICON.sm} strokeWidth={STROKE} aria-hidden />}
-            {copied ? "Copied" : "Copy"}
+            {copied === "yes" ? <Check size={ICON.sm} strokeWidth={2.25} aria-hidden /> : <Copy size={ICON.sm} strokeWidth={STROKE} aria-hidden />}
+            {copied === "yes" ? "Copied" : "Copy"}
           </button>
         </div>
-        <p className="mt-1 text-small text-muted">Keep this reference. It never contains your name.</p>
+        <p className="mt-1 text-small text-muted" role="status">
+          {copied === "select" ? "Copying was blocked, so the reference is selected: copy it from your keyboard or menu." : "Keep this reference. It never contains your name."}
+        </p>
       </div>
 
       <dl className="divide-y divide-line border-y border-line">
@@ -108,9 +118,19 @@ export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, h
                   The deadline has passed without action. A person checks this case before the public summary goes to news outlets. Your complaint to the
                   authorities is not affected.
                   <span className="mt-2 block">
-                    <button className="btn btn-quiet !px-0" disabled={busy} onClick={onCancel}>
-                      Cancel news escalation
-                    </button>
+                    <Confirm
+                      open={confirm === "escalation"}
+                      label="Cancel news escalation"
+                      question="Stop the press from being told, even if the authorities do nothing?"
+                      yes="Yes, cancel it"
+                      busy={busy}
+                      onAsk={() => setConfirm("escalation")}
+                      onNo={() => setConfirm(null)}
+                      onYes={() => {
+                        setConfirm(null);
+                        onCancel();
+                      }}
+                    />
                   </span>
                 </>
               ) : outcome ? (
@@ -120,9 +140,19 @@ export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, h
                   If the authorities record no action, the public summary goes to news outlets in{" "}
                   <span className="tabular font-mono font-semibold">{cd.text}</span>.
                   <span className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
-                    <button className="btn btn-quiet !px-0" disabled={busy} onClick={onCancel}>
-                      Cancel news escalation
-                    </button>
+                    <Confirm
+                      open={confirm === "escalation"}
+                      label="Cancel news escalation"
+                      question="Stop the press from being told, even if the authorities do nothing?"
+                      yes="Yes, cancel it"
+                      busy={busy}
+                      onAsk={() => setConfirm("escalation")}
+                      onNo={() => setConfirm(null)}
+                      onYes={() => {
+                        setConfirm(null);
+                        onCancel();
+                      }}
+                    />
                     {health?.demo_routes && (
                       <button className="btn btn-quiet !px-0 text-muted" disabled={busy} onClick={onFastForward}>
                         Demo: skip to the deadline
@@ -140,9 +170,19 @@ export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, h
             <dd className="mt-1 text-body">
               They may contact you using the details you gave for this. You can change your mind at any time while this page is open.
               <span className="mt-2 block">
-                <button className="btn btn-quiet !px-0" disabled={busy} onClick={onWithdrawContact}>
-                  Withdraw my contact details
-                </button>
+                <Confirm
+                  open={confirm === "contact"}
+                  label="Withdraw my contact details"
+                  question="Remove your contact details from this case? The higher authority will no longer be able to reach you."
+                  yes="Yes, withdraw them"
+                  busy={busy}
+                  onAsk={() => setConfirm("contact")}
+                  onNo={() => setConfirm(null)}
+                  onYes={() => {
+                    setConfirm(null);
+                    onWithdrawContact();
+                  }}
+                />
               </span>
             </dd>
           </div>
@@ -152,5 +192,28 @@ export function Receipt({ receipt, dueAt, outcome, held, cancelled, now, busy, h
         <RotateCcw size={ICON.md} strokeWidth={STROKE} aria-hidden /> Start a new session
       </button>
     </section>
+  );
+}
+
+/** A quiet action that asks once, in place, before doing something she cannot undo. No browser dialogs. */
+function Confirm(p: { open: boolean; label: string; question: string; yes: string; busy: boolean; onAsk: () => void; onNo: () => void; onYes: () => void }) {
+  if (!p.open)
+    return (
+      <button className="btn btn-quiet !px-0" disabled={p.busy} onClick={p.onAsk}>
+        {p.label}
+      </button>
+    );
+  return (
+    <span className="appear mt-1 block rounded-md border border-line bg-sunken p-3" role="group" aria-label={p.label}>
+      <span className="block text-small font-semibold">{p.question}</span>
+      <span className="mt-2 flex flex-wrap gap-2">
+        <button className="btn btn-secondary btn-compact" disabled={p.busy} onClick={p.onYes}>
+          {p.yes}
+        </button>
+        <button className="btn btn-quiet btn-compact" onClick={p.onNo} autoFocus>
+          Keep it
+        </button>
+      </span>
+    </span>
   );
 }

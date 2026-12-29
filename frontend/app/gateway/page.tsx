@@ -3,6 +3,7 @@
 import { LogOut } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, store } from "@/lib/api";
+import { PasswordField, signInError } from "@/components/PasswordField";
 
 type Option = { value: string; label: string; note: string };
 type Control = {
@@ -25,7 +26,7 @@ type Status = {
   defaults: Record<string, any>;
   overridden: Record<string, { by: string; at: string }>;
   agents: Agent[];
-  presets: { name: string; label: string; description: string }[];
+  presets: { name: string; label: string; description: string; active: boolean }[];
   providers: { hosted: Provider; ml: Provider; ollama: Provider };
   history: Entry[];
 };
@@ -66,7 +67,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
     try {
       onToken((await api<{ token: string }>("/api/review/login", { body: { username: u, password: p } })).token);
     } catch (e) {
-      setErr(e instanceof ApiError && e.status === 401 ? "Wrong username or password." : "Could not sign in. Please try again.");
+      setErr(signInError(e));
     }
   };
   return (
@@ -86,7 +87,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
           <label htmlFor="gp" className="text-small font-semibold">
             Password
           </label>
-          <input id="gp" className="field mt-1 !min-h-11" type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} />
+          <PasswordField id="gp" compact value={p} onChange={setP} />
         </div>
         {err && (
           <p className="text-small text-danger-ink" role="alert">
@@ -458,14 +459,24 @@ export default function GatewayPage() {
             </h2>
             <div className="grid gap-3 md:grid-cols-3">
               {st.presets.map((p) => (
-                <div key={p.name} className="flex min-w-0 flex-col gap-3 rounded-md border border-line bg-surface p-4">
+                <div
+                  key={p.name}
+                  className={`flex min-w-0 flex-col gap-3 rounded-md border bg-surface p-4 ${p.active ? "border-accent ring-1 ring-accent" : "border-line"}`}
+                >
                   <div className="flex-1">
-                    <h3 className="font-semibold">{p.label}</h3>
+                    <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+                      {p.label}
+                      {p.active && <span className="chip bg-accent-soft text-accent-ink">In use</span>}
+                    </h3>
                     <p className="mt-1 text-caption text-ink-2">{p.description}</p>
                   </div>
-                  <button className="btn btn-secondary btn-compact self-start" disabled={busy} onClick={() => preset(p.name, p.label)}>
-                    Apply {p.label}
-                  </button>
+                  {p.active ? (
+                    <p className="text-caption text-muted">Every setting matches this preset.</p>
+                  ) : (
+                    <button className="btn btn-secondary btn-compact self-start" disabled={busy} onClick={() => preset(p.name, p.label)}>
+                      Apply {p.label}
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

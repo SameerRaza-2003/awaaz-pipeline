@@ -96,7 +96,7 @@ export default function Home() {
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(22rem,34rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <section
-        className="flex h-[calc(100dvh-var(--header-h))] min-h-0 flex-col bg-paper lg:h-full lg:border-r lg:border-line"
+        className="flex h-[calc(100dvh-var(--nav-h,var(--header-h)))] min-h-0 flex-col bg-paper lg:h-full lg:border-r lg:border-line"
         aria-label="Your session"
       >
         {err ? (

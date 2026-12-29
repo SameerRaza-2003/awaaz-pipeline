@@ -12,7 +12,8 @@ const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"
 const nastaliq = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic"], display: "swap", preload: false, weight: ["400", "600"] });
 
 export const metadata: Metadata = {
-  title: "Awaaz",
+  // Each section names its tab ("Complaint queue · Awaaz"), so staff with several open can tell them apart.
+  title: { default: "Awaaz", template: "%s · Awaaz" },
   description: "Get help fast, or report harassment safely.",
   referrer: "no-referrer",
   robots: { index: false, follow: false },

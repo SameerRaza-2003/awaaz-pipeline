@@ -108,7 +108,7 @@ function TrendChart({ t }: { t: Trend }) {
             <dt className="tabular font-mono text-small text-muted">{year}</dt>
             <dd className="flex items-center gap-3">
               <span
-                className={`h-6 rounded-sm ${i === t.rows.length - 1 ? "bg-danger" : "bg-line-strong"}`}
+                className={`h-6 rounded-sm ${i === t.rows.length - 1 ? "bg-accent" : "bg-line-strong"}`}
                 style={{ width: `${Math.max(2, (v / max) * 50)}%` }}
                 aria-hidden
               />
@@ -158,7 +158,7 @@ export default function About() {
 
           <dl className="mt-6 grid gap-6 sm:grid-cols-3">
             {FACTS.map((f) => (
-              <div key={f.value} className="border-l-4 border-danger pl-4">
+              <div key={f.value} className="border-l-4 border-accent pl-4">
                 <dt className="tabular font-heading text-display font-semibold leading-none">
                   {f.value}
                   <Ref n={f.src} />

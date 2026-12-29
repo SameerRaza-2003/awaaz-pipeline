@@ -84,12 +84,15 @@ async def test_presets_and_server_address(client):
     await _login(client)
     r = await client.post("/api/gateway/preset", json={"name": "trained"})
     assert r.status_code == 200
+    assert [p["name"] for p in r.json()["presets"] if p["active"]] == ["trained"]  # the page marks the preset in use
     s = get_settings()
     assert (s.pii_backend, s.classify_reports, s.embedding_provider, s.drafting_backend) == ("tagger", True, "local", "hosted")
     assert s.ml_server_url == "http://127.0.0.1:8100"  # the trained models need the server; the default port is filled in
     await client.post("/api/gateway/preset", json={"name": "original"})
     s = get_settings()
     assert (s.pii_backend, s.classify_reports, s.embedding_provider) == ("regex", False, "openrouter")
+    await gateway.update({"matching_rerank": True}, "reviewer")  # one setting changed by hand: no preset is in use
+    assert not any(p["active"] for p in (await client.get("/api/gateway")).json()["presets"])
     assert (await client.post("/api/gateway/preset", json={"name": "nope"})).status_code == 422
 
 

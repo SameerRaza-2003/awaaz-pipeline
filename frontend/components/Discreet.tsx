@@ -11,10 +11,12 @@ export function Discreet() {
   const path = usePathname();
 
   useEffect(() => {
+    // The page's own title ("How it works · Awaaz"), kept so turning discreet mode off puts it back.
+    const real = document.title === NEUTRAL_TITLE ? "Awaaz" : document.title;
     const apply = () => {
       const on = discreet.get();
       if (on) document.title = NEUTRAL_TITLE;
-      else if (document.title === NEUTRAL_TITLE) document.title = "Awaaz";
+      else if (document.title === NEUTRAL_TITLE) document.title = real;
       let link = document.querySelector<HTMLLinkElement>("link[rel='icon'][data-discreet]");
       if (on) {
         if (!link) {

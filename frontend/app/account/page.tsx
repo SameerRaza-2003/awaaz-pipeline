@@ -1,11 +1,12 @@
 "use client";
 
-import { Check, Eye, EyeOff, LogOut, Trash2 } from "lucide-react";
+import { Check, LogOut, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, auth } from "@/lib/api";
 import { phonePlaceholder } from "@/lib/phone";
+import { PasswordField, signInError } from "@/components/PasswordField";
 
 type Profile = {
   username: string;
@@ -22,7 +23,6 @@ function AuthForm({ onDone }: { onDone: () => void }) {
   }, []);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
   const [remember, setRemember] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -39,7 +39,7 @@ function AuthForm({ onDone }: { onDone: () => void }) {
       auth.set(r, remember);
       onDone();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Something went wrong");
+      setErr(signInError(e));
     } finally {
       setBusy(false);
     }
@@ -92,26 +92,13 @@ function AuthForm({ onDone }: { onDone: () => void }) {
           <label htmlFor="password" className="text-small font-semibold">
             Password
           </label>
-          <div className="relative mt-1">
-            <input
-              id="password"
-              className="field pr-12"
-              type={show ? "text" : "password"}
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-describedby={mode === "register" ? "password-help" : undefined}
-            />
-            <button
-              type="button"
-              onClick={() => setShow((s) => !s)}
-              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-ink-2"
-              aria-label={show ? "Hide password" : "Show password"}
-              aria-pressed={show}
-            >
-              {show ? <EyeOff size={20} strokeWidth={1.75} aria-hidden /> : <Eye size={20} strokeWidth={1.75} aria-hidden />}
-            </button>
-          </div>
+          <PasswordField
+            id="password"
+            value={password}
+            onChange={setPassword}
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            describedBy={mode === "register" ? "password-help" : undefined}
+          />
           {mode === "register" && (
             <p id="password-help" className="mt-1 text-caption text-muted">
               At least 8 characters.

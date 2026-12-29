@@ -20,6 +20,9 @@ type Props = {
   onOpenSetup: () => void;
 };
 
+/** The server accepts at most this many characters per message (backend/app/api/report.py). */
+const MESSAGE_MAX = 4000;
+
 const STEP: Record<string, [number, string]> = {
   ask_report: [1, "Check-in"],
   intake: [2, "What happened"],
@@ -37,7 +40,8 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   const [pending, setPending] = useState<Msg | null>(null);
   const [dangerPrompt, setDangerPrompt] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [armed, setArmed] = useState<number | null>(null); // seconds left before a one-tap alert is sent
+  const [armed, setArmed] = useState<number | null>(null);
+  const [unreachable, setUnreachable] = useState<{ lat?: number; lng?: number } | null>(null); // seconds left before a one-tap alert is sent
   const [noContact, setNoContact] = useState(false);
   const [locDenied, setLocDenied] = useState<{ seconds: number; reason: string } | null>(null);
   const [locText, setLocText] = useState("");
@@ -126,7 +130,15 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   };
 
   const sendDanger = async (location?: { lat: number; lng: number; accuracy: number }, text?: string) => {
-    await api(`/api/sessions/${sessionId}/danger`, { body: { answer: "yes", location, location_text: text || undefined } });
+    // Offline, or the server cannot be reached: never fail silently. Hand her the call and text buttons instead.
+    const noConnection = () => setUnreachable(location ? { lat: location.lat, lng: location.lng } : {});
+    if (!navigator.onLine) return noConnection();
+    try {
+      await api(`/api/sessions/${sessionId}/danger`, { body: { answer: "yes", location, location_text: text || undefined } });
+    } catch (e) {
+      if (!(e instanceof ApiError)) return noConnection();
+      throw e;
+    }
     lastPost.current = Date.now();
     startTracking();
     await refresh();
@@ -137,12 +149,19 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
     if (!window.isSecureContext)
       return { pos: null, reason: "This page was opened over http://, and phones only share location with secure (https://) pages." };
     if (!navigator.geolocation) return { pos: null, reason: "This browser does not support location." };
+    // The browser's own timeout only starts once the permission prompt is answered. A prompt she does not answer (in
+    // panic, or hidden behind another window) would otherwise hold the alert forever, so each attempt has a hard
+    // deadline of its own; null means "no answer in time".
     const attempt = (high: boolean, timeout: number) =>
-      new Promise<GeolocationPosition | GeolocationPositionError>((resolve) =>
-        navigator.geolocation.getCurrentPosition(resolve, resolve, { enableHighAccuracy: high, timeout, maximumAge: 60000 }),
-      );
+      Promise.race([
+        new Promise<GeolocationPosition | GeolocationPositionError>((resolve) =>
+          navigator.geolocation.getCurrentPosition(resolve, resolve, { enableHighAccuracy: high, timeout, maximumAge: 60000 }),
+        ),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), timeout + 1500)),
+      ]);
     let r = await attempt(true, 7000);
-    if (!("coords" in r) && r.code !== r.PERMISSION_DENIED) r = await attempt(false, 6000);
+    if (r === null) return { pos: null, reason: "Location was not shared in time, so the alert goes without it." };
+    if (!("coords" in r) && r.code !== r.PERMISSION_DENIED) r = (await attempt(false, 6000)) ?? r;
     if ("coords" in r) return { pos: r, reason: "" };
     if (r.code === r.PERMISSION_DENIED) return { pos: null, reason: "Location permission is off for this site. You can allow it in the browser's site settings." };
     return { pos: null, reason: "Your phone could not get a location fix (no GPS signal, or location services are off)." };
@@ -152,6 +171,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
     run(async () => {
       setDangerPrompt(false);
       setArmed(null);
+      setUnreachable(null);
       // Nobody to alert: say so immediately and offer emergency numbers instead of waiting for nothing.
       const latest = await api<SessionInfo>(`/api/sessions/${sessionId}`).catch(() => session);
       if (!latest?.trusted_contact) {
@@ -386,6 +406,13 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
     locText,
     setLocText,
     onSendWithoutLocation: () => setLocDenied((l) => (l ? { ...l, seconds: 0 } : l)),
+    unreachable,
+    contactPhone: tc?.phone ?? null,
+    onRetry: () => {
+      setUnreachable(null);
+      getHelp();
+    },
+    onCloseUnreachable: () => setUnreachable(null),
   };
   const showHelpShortcut = ["ask_report", "intake", "drafting", "review"].includes(phase) && !helpActive(help);
   const step = STEP[phase];
@@ -393,7 +420,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   const mood: Mood =
     phase === "safe" || phase === "sent"
       ? "relieved"
-      : inEmergency
+      : inEmergency || helpActive(help)
         ? "serious"
         : busy || phase === "drafting" || phase === "sending"
           ? "thinking"
@@ -401,7 +428,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
             ? "listening"
             : "idle";
   const moodWord =
-    mood === "relieved" ? (phase === "safe" ? "You are marked safe" : "Your report was sent") : mood === "serious" ? "Alerting your contact" : mood === "thinking" ? "Working on it" : mood === "listening" ? "Listening" : null;
+    mood === "relieved" ? (phase === "safe" ? "You are marked safe" : "Your report was sent") : mood === "serious" ? (inEmergency ? "Alerting your contact" : "Getting help") : mood === "thinking" ? "Working on it" : mood === "listening" ? "Listening" : null;
 
   // ---------------- render ----------------
   return (
@@ -619,6 +646,13 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                     That&apos;s all
                   </button>
                 </div>
+                {/* Shown only near the server's limit, so a long account is never cut off by surprise. */}
+                {input.length > MESSAGE_MAX - 500 && (
+                  <span id="composer-count" className={`tabular ml-auto font-mono text-caption ${input.length >= MESSAGE_MAX ? "text-hold" : "text-muted"}`}>
+                    {input.length}/{MESSAGE_MAX}
+                    {input.length >= MESSAGE_MAX && <span className="font-sans"> · send this, then continue in a new message</span>}
+                  </span>
+                )}
               </div>
               <form
                 className="flex items-end gap-2"
@@ -636,6 +670,8 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                   dir="auto"
                   rows={1}
                   className="field max-h-40 min-h-12 flex-1 resize-none"
+                  maxLength={MESSAGE_MAX}
+                  aria-describedby={input.length > MESSAGE_MAX - 500 ? "composer-count" : undefined}
                   placeholder="Write in English, Roman Urdu or اردو"
                   value={input}
                   onChange={(e) => {

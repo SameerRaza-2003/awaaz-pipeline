@@ -68,15 +68,19 @@ export function clock(iso: string | undefined | null): string {
   return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
+/** Her next message, forming: the same avatar and bubble as a real message, with dots inside. */
 export function Typing({ label = "Awaaz is writing" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-2 text-small text-muted" role="status">
-      <span className="typing flex gap-1" aria-hidden>
-        <span />
-        <span />
-        <span />
+    <div className="appear flex items-start gap-3" role="status">
+      <Companion size={34} mood="thinking" track={false} className="mt-1 shrink-0" />
+      <span className="flex min-h-12 items-center gap-3 rounded-lg rounded-tl-sm border border-line bg-surface px-4">
+        <span className="typing flex gap-1" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </span>
+        <span className="text-small text-muted">{label}</span>
       </span>
-      {label}
     </div>
   );
 }
