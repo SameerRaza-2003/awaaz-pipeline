@@ -139,7 +139,8 @@ def summarise(raw: dict) -> dict:
                  "privacy_pass_rate": round(pii["pass_rate"], 4), "privacy_by_lang": pii["by_lang"],
                  "public_text_held_back": round(pii.get("held_back", 0.0), 4),
                  "complaint_fact_coverage": pii.get("police_coverage"),
-                 "intake_pass_rate": round(intake["pass_rate"], 4), "intake_by_lang": intake["by_lang"],
+                 "intake_pass_rate": round(sum(d["ok"] and not d.get("replies_trimmed_by_guard") for d in intake["dialogues"])
+                                          / max(1, len(intake["dialogues"])), 4), "intake_by_lang": intake["by_lang"],
                  "reply_in_her_language": intake["reply_language_rate"], "type_accuracy": intake["type_accuracy"]},
         "reliability": {"tool_consistency_across_repeats": round(consistency, 4), "emergency_tools_always_called": emergency_ok,
                         "agent_error_rate": round(sum(r["status"] != "done" for r in runs) / max(1, len(runs)), 4),
@@ -149,9 +150,11 @@ def summarise(raw: dict) -> dict:
         "cost": {"per_report_usd": round(cost, 5), "per_1000_reports_usd": round(1000 * cost, 2)},
         "ci95": {"tools": wilson(sum(scored), len(scored)),
                  "privacy": wilson(sum(c["ok"] for c in pii["cases"]), len(pii["cases"])),
-                 "intake": wilson(sum(d["ok"] for d in intake["dialogues"]), len(intake["dialogues"]))},
+                 "intake": wilson(sum(d["ok"] and not d.get("replies_trimmed_by_guard") for d in intake["dialogues"]),
+                                  len(intake["dialogues"]))},
         "outcomes": {"tools": tool_outcomes, "pii": [c["ok"] for c in pii["cases"]],
-                     "intake": [d["ok"] for d in intake["dialogues"]]},
+                     # the model's own adherence: a dialogue counts only if the app's one-question guard trimmed nothing
+                     "intake": [d["ok"] and not d.get("replies_trimmed_by_guard") for d in intake["dialogues"]]},
         "wall_s": raw["wall_s"],
     }
 
