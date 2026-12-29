@@ -125,6 +125,10 @@ class MacroDroidCaller:
         if not url:
             raise RuntimeError("MacroDroid is not configured (MACRODROID_URL + MACRODROID_CALL_ID)")
         if s.sms_provider == "macrodroid":  # same phone: let the texts (and WhatsApp) finish first
+            # The Alert Agent asks for the text and the call in parallel, so the call can arrive first. Give the alert's
+            # texts a moment to start, then wait the gap after the last one. Texts never wait for calls.
+            if time.monotonic() - _last_macrodroid_text > s.macrodroid_call_gap_s:
+                time.sleep(TEXT_SETTLE_S)
             time.sleep(max(0.0, _last_macrodroid_text + s.macrodroid_call_gap_s - time.monotonic()))
         r = httpx.get(url, params={"to": to, "text": say_text[:300]}, timeout=15)
         if r.status_code == 404:
@@ -134,6 +138,7 @@ class MacroDroidCaller:
 
 
 _last_macrodroid_text = float("-inf")  # time.monotonic() of the last text sent through the phone
+TEXT_SETTLE_S = 2.0  # how long a call waits for texts of the same alert that were requested at the same moment
 
 
 def macrodroid_sms(to: str, body: str) -> str:
