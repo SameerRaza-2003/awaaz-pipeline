@@ -9,6 +9,21 @@ It should **not** feel like: a wellness app (affirmations, pastel everything), a
 chrome), or a toy. Warmth comes from the companion and soft background colour, never at the cost of how fast the
 emergency path reads.
 
+## The mark
+
+آ, the first letter of آواز (awaaz, "voice"): an alif, upright like a person standing, with the madda above it, which
+is literally a small wave (`components/Mark.tsx`, also `app/icon.svg`). Drawn as a calligraphic stroke, heavy at the
+head and thin at the foot. It sits beside the wordmark in plum, with no tile behind it.
+
+## No template furniture
+
+Nothing that could belong to any product: no "pill" badges with sparkle icons, no icon-tile feature grids, no stock
+logo glyphs. Each element should only make sense here. The welcome screen opens with a dictionary entry for the name,
+and explains the service as two **voice notes** (`components/VoiceNote.tsx`): press play and a playhead runs along a
+waveform while the transcript lights up at the system's real timings (3 s to cancel, the text at about 11 s, the call
+12 s after the text, location every 2 minutes, escalation at 24 h). The transcript is the content; the waveform only
+illustrates it. It plays once when it scrolls into view and shows every step at once under reduced motion.
+
 ## The companion
 
 A hand-drawn young South Asian woman in a dupatta (`components/Companion.tsx`, pure SVG, no library). Her face says
