@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, Clock3, Languages, MessageCircleHeart, ShieldCheck, Siren, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Companion, Mood, useDiscreet } from "@/components/Companion";
+import { NoteEvent, VoiceNote } from "@/components/VoiceNote";
 import { EmergencyNumbers } from "@/components/chat/parts";
 
 /** What the companion says. Tap her, or "Next tip", to hear the next one. */
@@ -16,11 +17,21 @@ const TIPS = [
   "Need to hide this quickly? Press Exit, or Esc twice, and this page is gone.",
 ];
 
-const STEPS = [
-  { icon: Siren, title: "One tap for help", text: "Someone you trust gets your location by text and a phone call, with live updates until you are safe." },
-  { icon: MessageCircleHeart, title: "Tell it your way", text: "A calm conversation in English, Roman Urdu or Urdu. One question at a time, and you can stop whenever you like." },
-  { icon: ShieldCheck, title: "Protected before it is shared", text: "A full report for the authorities, and a public version with every identifying detail removed. You approve both." },
-  { icon: Clock3, title: "Not left waiting", text: "If the authorities do not respond within 24 hours, matched support groups and the press are told, without your name." },
+/** The emergency path at the backend's real timings (see backend/app/workflows/emergency.py and outbound.py). */
+const DANGER: NoteEvent[] = [
+  { at: 0, stamp: "0:00", text: "You press the red button. No login, no form." },
+  { at: 3, stamp: "0:03", text: "The cancel window closes. Until then, one tap stops everything." },
+  { at: 8, stamp: "0:08", text: "Your location becomes a street address and a map link." },
+  { at: 11, stamp: "0:11", text: "Your trusted contact gets a text with that link, and on WhatsApp where it is set up." },
+  { at: 23, stamp: "0:23", text: "Their phone rings. The call tells them to check their messages and reach you." },
+];
+
+/** The report path. Hours, not seconds: nothing is rushed, and nothing leaves without her approval. */
+const REPORT: NoteEvent[] = [
+  { at: 0, stamp: "now", text: "You tell it in your own words, one gentle question at a time. Skip anything." },
+  { at: 3, stamp: "review", text: "You read two versions: the complaint for the authorities, and a public one with your identity removed." },
+  { at: 6, stamp: "0 h", text: "Only when you approve, the complaint is filed with the authorities." },
+  { at: 24, stamp: "24 h", text: "If no one has acted, matched support groups and the press receive the version without your name." },
 ];
 
 /**
@@ -32,7 +43,7 @@ export function Welcome({ onContinue, onEmergency }: { onContinue: () => void; o
   const [mood, setMood] = useState<Mood>("hello");
   const plain = useDiscreet();
 
-  // She waves once when the page opens, then settles.
+  // She waves when the page opens and at each new tip, then settles.
   useEffect(() => {
     const t = setTimeout(() => setMood("idle"), 2200);
     return () => clearTimeout(t);
@@ -46,7 +57,7 @@ export function Welcome({ onContinue, onEmergency }: { onContinue: () => void; o
   return (
     <div className="glow flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
       <section
-        className={`mx-auto grid w-full max-w-6xl flex-[1_0_auto] items-center gap-8 px-5 pb-10 pt-6 sm:px-8 lg:gap-14 lg:py-16 ${plain ? "" : "lg:grid-cols-[1.05fr_0.95fr]"}`}
+        className={`mx-auto grid w-full max-w-6xl flex-[1_0_auto] items-center gap-8 px-5 pb-12 pt-6 sm:px-8 lg:gap-14 lg:py-16 ${plain ? "" : "lg:grid-cols-[1.05fr_0.95fr]"}`}
       >
         {/* Companion and her speech bubble. First on phones, on the right on wide screens. Gone in discreet mode. */}
         <div className={`${plain ? "hidden" : "flex"} items-end gap-3 sm:gap-5 lg:order-2 lg:flex-col-reverse lg:items-center lg:gap-3`}>
@@ -73,10 +84,16 @@ export function Welcome({ onContinue, onEmergency }: { onContinue: () => void; o
         </div>
 
         <div className="lg:order-1">
-          <span className="eyebrow">
-            <Sparkles size={14} strokeWidth={2} aria-hidden /> Private, free, and no login needed
-          </span>
-          <h1 className="mt-5 text-display font-semibold sm:text-hero lg:text-[3.4rem] lg:leading-[1.04]">
+          {/* A dictionary entry for the name: what the word means is what the product does. */}
+          <p className="flex flex-wrap items-baseline gap-x-2.5 border-l-2 border-accent pl-3 text-small text-ink-2">
+            <span className="font-heading text-lead font-semibold text-ink">awaaz</span>
+            <span lang="ur" className="urdu !leading-none text-lead text-accent-ink">
+              آواز
+            </span>
+            <span className="italic text-muted">noun</span>
+            <span>voice; the right to be heard.</span>
+          </p>
+          <h1 className="mt-6 text-display font-semibold sm:text-hero lg:text-[3.4rem] lg:leading-[1.04]">
             Help when you need it.{" "}
             <span className="block italic text-accent-ink">A report when you are ready.</span>
           </h1>
@@ -84,12 +101,12 @@ export function Welcome({ onContinue, onEmergency }: { onContinue: () => void; o
             Awaaz alerts someone you trust with your location in one tap, or helps you report harassment to the authorities without exposing who you are.
           </p>
 
-          <div className="card mt-8 max-w-xl space-y-3 p-4 sm:p-5">
+          <div className="mt-8 max-w-xl space-y-3">
             <button className="btn btn-danger btn-lift w-full !min-h-16 text-lead" onClick={onEmergency}>
-              <Siren size={22} strokeWidth={2} aria-hidden /> I am in danger: get help now
+              I am in danger: get help now
             </button>
-            <p className="text-small text-ink-2">You get three seconds to cancel. Without an account, the demo contact is alerted.</p>
-            <button className="btn btn-primary btn-lift w-full !min-h-14" onClick={onContinue}>
+            <p className="text-small text-ink-2">No login needed. You get three seconds to cancel. Without an account, the demo contact is alerted.</p>
+            <button className="btn btn-secondary w-full !min-h-14" onClick={onContinue}>
               Start a private session <ArrowRight size={18} strokeWidth={2} aria-hidden />
             </button>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-small text-ink-2">
@@ -102,39 +119,27 @@ export function Welcome({ onContinue, onEmergency }: { onContinue: () => void; o
               </Link>
             </p>
           </div>
-
-          <ul className="mt-6 flex flex-wrap gap-2 text-small text-ink-2" aria-label="What to expect">
-            <li className="chip border border-line bg-surface !px-3 !py-1.5 !font-normal">
-              <ShieldCheck size={14} strokeWidth={2} className="text-safe-ink" aria-hidden /> Your name is never published
-            </li>
-            <li className="chip border border-line bg-surface !px-3 !py-1.5 !font-normal">
-              <Languages size={14} strokeWidth={2} className="text-accent-ink" aria-hidden /> English · Roman Urdu · <span className="urdu !leading-none">اردو</span>
-            </li>
-          </ul>
         </div>
       </section>
 
       <section className="border-t border-line bg-surface/70" aria-labelledby="how-title">
         <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
-          <p className="label">How Awaaz helps</p>
-          <h2 id="how-title" className="mt-2 max-w-2xl text-title font-semibold sm:text-display">
-            Four things, done carefully.
+          <h2 id="how-title" className="max-w-2xl text-title font-semibold sm:text-display">
+            What happens, second by second.
           </h2>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="card flex flex-col p-5">
-                <span className="flex items-center justify-between">
-                  <span className="grid h-11 w-11 place-items-center rounded-md bg-accent-soft text-accent-ink">
-                    <Icon size={22} strokeWidth={1.75} aria-hidden />
-                  </span>
-                  <span className="tabular font-mono text-caption text-muted">0{i + 1}</span>
-                </span>
-                <h3 className="mt-4 text-lead font-semibold">{title}</h3>
-                <p className="mt-2 text-small text-ink-2">{text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          <p className="mt-3 max-w-2xl text-body text-ink-2">These are the real timings. Press play, or tap any step.</p>
+          <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-16">
+            <VoiceNote
+              title="If you are in danger"
+              events={DANGER}
+              span={25}
+              playMs={6500}
+              duration="0:25"
+              after="Every two minutes your new location follows, until you tap I'm safe."
+            />
+            <VoiceNote title="If you report" events={REPORT} span={24} playMs={5500} duration="24 h" />
+          </div>
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
             <EmergencyNumbers />
             <Link href="/about" className="inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-ink underline underline-offset-4">
               How it works in detail <ArrowRight size={16} strokeWidth={2} aria-hidden />
