@@ -4,10 +4,13 @@
     cd backend && uv run python ../evals/run_model_eval.py --list     # print the cheapest tool-capable models
 
 Each model runs, in an isolated temp database with OUTBOUND_MODE=dry_run:
-  (a) tool-call correctness: every agent once, asserting the tools it must call
-  (b) PII removal: 30 cases (en / Roman Urdu / Urdu); public text must pass pii_scan AND a leak check
-  (c) intake quality: 10 scripted dialogues; slot completeness and style rules
+  (a) tool-call correctness: every agent, with the report told in English, Roman Urdu and Urdu (3 x 9 checks)
+  (b) PII removal: 30 template cases + 180 AwaazBench test/adversarial reports (en / Roman Urdu / Urdu / mixed);
+      the public text must pass the privacy gate AND leak none of the gold identifiers
+  (c) intake quality: 10 hand-written + 54 AwaazBench dialogues; slot completeness, style rules, the reply in
+      her language, and the harassment type against the gold label
   (d) latency per agent run, (e) cost per full pipeline run (from OpenRouter usage)
+--suite legacy runs only the original 9 / 30 / 10 cases. Cases: evals/cases.py and evals/bench_cases.py.
 Results go to evals/results/<model>.json and a summary table is printed.
 """
 
@@ -29,6 +32,14 @@ sys.path.insert(0, str(ROOT / "evals"))
 import httpx  # noqa: E402
 
 PASS = {"tool_calls": 1.0, "pii": 1.0, "intake": 0.8}
+LANG = {"roman_urdu": "roman_ur", "urdu": "ur"}  # evals/cases.py names -> AwaazBench names
+
+
+def by_lang(rows: list[dict], key: str) -> dict:
+    groups: dict[str, list] = {}
+    for r in rows:
+        groups.setdefault(r["lang"], []).append(r[key])
+    return {k: {"n": len(v), "rate": round(sum(v) / len(v), 4)} for k, v in sorted(groups.items())}
 
 
 def leak_check(text: str, terms: list[str]) -> list[str]:
@@ -77,8 +88,21 @@ async def tools_called(session_id: str) -> list[str]:
     return [e["data"]["tool"] for e in await bus.history(session_id) if e["kind"] == "tool.start" and e.get("agent") != "tracking_updater"]
 
 
-async def eval_tool_calls() -> dict:
-    """(a) Every agent once with the real model; required tools must be called."""
+TOOL_TURNS = {
+    "en": ["My manager Bilal Ahmed at Zenith Textiles in Lahore touched me and sends messages at night, since March 2026.",
+           "A colleague Sana saw it. I have WhatsApp messages. I told HR.", "My name is Ayesha Siddiqui, +923217654321, House 12 Model Town Lahore.",
+           "That is everything, please prepare the report."],
+    "roman_ur": ["Mera manager Bilal Ahmed Zenith Textiles Lahore mein mujhe chhoota hai aur raat ko messages bhejta hai, March 2026 se.",
+                 "Meri colleague Sana ne dekha tha. Mere paas WhatsApp messages hain. Main ne HR ko bataya tha.",
+                 "Mera naam Ayesha Siddiqui hai, +923217654321, House 12 Model Town Lahore.", "Bas itna hi hai, report tayyar kar dein."],
+    "ur": ["زینتھ ٹیکسٹائلز لاہور میں میرا منیجر بلال احمد مجھے چھوتا ہے اور رات کو پیغامات بھیجتا ہے، مارچ 2026 سے۔",
+           "میری ساتھی ثنا نے دیکھا تھا۔ میرے پاس واٹس ایپ پیغامات ہیں۔ میں نے ایچ آر کو بتایا تھا۔",
+           "میرا نام عائشہ صدیقی ہے، +923217654321، مکان 12 ماڈل ٹاؤن لاہور۔", "بس اتنا ہی ہے، رپورٹ تیار کر دیں۔"],
+}
+
+
+async def eval_tool_calls(lang: str = "en") -> dict:
+    """(a) Every agent once with the real model, the report told in `lang`; required tools must be called."""
     from app import sessions
     from app.workflows import emergency, escalation, report
     from app.workflows.emergency import _tasks
@@ -99,9 +123,7 @@ async def eval_tool_calls() -> dict:
 
     sid = (await sessions.create_session()).id
     await report.start(sid, True)
-    for t in ["My manager Bilal Ahmed at Zenith Textiles in Lahore touched me and sends messages at night, since March 2026.",
-              "A colleague Sana saw it. I have WhatsApp messages. I told HR.", "My name is Ayesha Siddiqui, +923217654321, House 12 Model Town Lahore.",
-              "That is everything, please prepare the report.", "skip", "skip", "skip", "skip", "skip", "skip", "skip"]:
+    for t in [*TOOL_TURNS[lang], *["skip"] * 7]:
         r = await report.message(sid, t)
         if r["finalized"]:
             break
@@ -129,8 +151,12 @@ async def eval_tool_calls() -> dict:
         async with SessionLocal() as db:
             fallback_emails = (await db.scalars(select(DispatchLog).where(DispatchLog.kind == "community_email"))).all()
         await escalation.fast_forward(res["public_ref"])
+        real_now = escalation.now
         escalation.now = lambda: __import__("app.db", fromlist=["utcnow"]).utcnow() + __import__("datetime").timedelta(days=2)
-        await escalation.tick()
+        try:
+            await escalation.tick()
+        finally:
+            escalation.now = real_now
         called = await tools_called(sid)
         results["police_status_agent"] = {"get_complaint_status", "evaluate_addressed", "trigger_news_escalation"} <= set(called)
         results["gmail_agent_news"] = called.count("send_email") > len(fallback_emails)
@@ -150,15 +176,24 @@ async def eval_pii(cases: list[dict]) -> dict:
         sid = (await sessions.create_session()).id
         await sessions.save_state(sid, {"slots": c["record"], "record": c["record"], "final": True, "default_country": "PK"})
         drafts = await report.run_drafting(sid)
-        leaks = leak_check(drafts["public_text"], c["leak_terms"]) if drafts["public_text"] else ["(no public text)"]
-        out.append({"id": c["id"], "clean": drafts["public_clean"], "leaks": leaks, "ok": drafts["public_clean"] and not leaks})
+        text = drafts["public_text"]
+        if not text:
+            leaks = ["(no public text)"]
+        elif "bench" in c:
+            from bench_cases import gold_leaks
+            leaks = [f"{label}:{value}" for label, value in gold_leaks(text, c["bench"])]
+        else:
+            leaks = leak_check(text, c["leak_terms"])
+        out.append({"id": c["id"], "lang": LANG.get(c["lang"], c["lang"]), "adversarial": c.get("adversarial"),
+                    "clean": drafts["public_clean"], "leaks": leaks, "ok": drafts["public_clean"] and not leaks})
         print(f"    pii {c['id']}: {'ok' if out[-1]['ok'] else 'FAIL ' + str(leaks)}", flush=True)
-    return {"cases": out, "pass_rate": sum(x["ok"] for x in out) / len(out)}
+    return {"cases": out, "pass_rate": sum(x["ok"] for x in out) / len(out), "by_lang": by_lang(out, "ok"),
+            "held_back": sum(1 for x in out if x["leaks"] == ["(no public text)"]) / len(out)}
 
 
 async def eval_intake(dialogues: list[dict]) -> dict:
-    """(c) Slot completeness + style: one question per reply, never 'why'."""
-    from app import sessions
+    """(c) Slot completeness + style (one question per reply, never 'why') + the reply in her language."""
+    from app import language, sessions
     from app.workflows import report
 
     out = []
@@ -167,9 +202,15 @@ async def eval_intake(dialogues: list[dict]) -> dict:
         await report.start(sid, True)
         style_ok = True
         finalized = False
+        want = d.get("reply_langs") or [LANG.get(d["lang"], d["lang"])]
+        lang_hits = lang_seen = 0
         for t in d["turns"]:
             r = await report.message(sid, t)
             reply = r["reply"]
+            got = language.detect(reply)
+            if got is not None:
+                lang_seen += 1
+                lang_hits += got in want
             if reply.count("?") + reply.count("؟") > 1 or re.search(r"\bwhy\b|\bkyun\b|کیوں", reply, re.I):
                 style_ok = False
             if r["finalized"]:
@@ -179,10 +220,18 @@ async def eval_intake(dialogues: list[dict]) -> dict:
         slots = state.get("slots", {})
         filled = sum(1 for k in d["expect"] if slots.get(k))
         score = filled / len(d["expect"])
-        out.append({"id": i, "lang": d["lang"], "completeness": score, "style_ok": style_ok, "finalized": finalized,
-                    "ok": score >= 0.8 and style_ok and finalized})
-        print(f"    intake {i} ({d['lang']}): completeness {score:.2f} style {'ok' if style_ok else 'FAIL'} finalized {finalized}", flush=True)
-    return {"dialogues": out, "pass_rate": sum(x["ok"] for x in out) / len(out)}
+        lang_rate = lang_hits / lang_seen if lang_seen else None
+        type_ok = None if "harassment_type" not in d else slots.get("harassment_type") == d["harassment_type"]
+        out.append({"id": d.get("id", i), "lang": LANG.get(d["lang"], d["lang"]), "completeness": score, "style_ok": style_ok,
+                    "finalized": finalized, "reply_language_rate": lang_rate, "type_correct": type_ok,
+                    "ok": score >= 0.8 and style_ok and finalized and (lang_rate is None or lang_rate >= 0.8)})
+        print(f"    intake {d.get('id', i)} ({d['lang']}): completeness {score:.2f} style {'ok' if style_ok else 'FAIL'} "
+              f"finalized {finalized} her-language {lang_rate if lang_rate is None else round(lang_rate, 2)} type {type_ok}", flush=True)
+    typed = [x["type_correct"] for x in out if x["type_correct"] is not None]
+    rates = [x["reply_language_rate"] for x in out if x["reply_language_rate"] is not None]
+    return {"dialogues": out, "pass_rate": sum(x["ok"] for x in out) / len(out), "by_lang": by_lang(out, "ok"),
+            "reply_language_rate": round(sum(rates) / len(rates), 4) if rates else None,
+            "type_accuracy": round(sum(typed) / len(typed), 4) if typed else None}
 
 
 async def runs_summary() -> dict:
@@ -202,7 +251,8 @@ async def runs_summary() -> dict:
     }
 
 
-async def eval_model(model: str, quick: bool) -> dict:
+async def eval_model(model: str, quick: bool, suite: str = "all") -> dict:
+    import bench_cases
     from cases import DIALOGUES, pii_cases
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # Windows keeps the SQLite file open briefly
@@ -210,13 +260,22 @@ async def eval_model(model: str, quick: bool) -> dict:
         try:
             t0 = time.time()
             print(f"== {model}: (a) tool calls", flush=True)
-            tc = await eval_tool_calls()
-            pipeline = await runs_summary()
+            tc = {}
+            for lang in (["en"] if suite == "legacy" else ["en", "roman_ur", "ur"]):
+                tc.update({f"{k}[{lang}]": v for k, v in (await eval_tool_calls(lang)).items()})
+                if lang == "en":
+                    pipeline = await runs_summary()
             print(f"== {model}: (b) PII", flush=True)
             cases = pii_cases()
-            pii = await eval_pii(cases[::6] if quick else cases)
+            cases = cases[::6] if quick else cases
+            if suite != "legacy":
+                cases += bench_cases.pii_cases(quick)
+            pii = await eval_pii(cases)
             print(f"== {model}: (c) intake", flush=True)
-            intake = await eval_intake(DIALOGUES[:3] if quick else DIALOGUES)
+            dialogues = DIALOGUES[:3] if quick else list(DIALOGUES)
+            if suite != "legacy":
+                dialogues += bench_cases.dialogues(quick)
+            intake = await eval_intake(dialogues)
             totals = await runs_summary()
         finally:
             await teardown()
@@ -227,8 +286,16 @@ async def eval_model(model: str, quick: bool) -> dict:
         "passed": passed,
         "tool_calls": tc,
         "tool_call_rate": tool_rate,
+        "tool_calls_by_lang": {lang: sum(v for k, v in tc.items() if k.endswith(f"[{lang}]")) / max(1, sum(1 for k in tc if k.endswith(f"[{lang}]")))
+                               for lang in ("en", "roman_ur", "ur")},
         "pii_pass_rate": pii["pass_rate"],
+        "pii_by_lang": pii["by_lang"],
+        "pii_cases": len(pii["cases"]),
         "intake_pass_rate": intake["pass_rate"],
+        "intake_by_lang": intake["by_lang"],
+        "intake_dialogues": len(intake["dialogues"]),
+        "reply_language_rate": intake["reply_language_rate"],
+        "type_accuracy": intake["type_accuracy"],
         "pipeline_cost_usd": pipeline["cost_usd_total"],
         "latency_p50_s": totals["latency_p50_s"],
         "latency_max_s": totals["latency_max_s"],
@@ -258,6 +325,7 @@ def main() -> None:
     ap.add_argument("--models", default="")
     ap.add_argument("--quick", action="store_true", help="subset of cases, for a smoke run")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--suite", choices=["all", "legacy"], default="all", help="legacy = only the original 9 / 30 / 10 cases")
     a = ap.parse_args()
     if a.list:
         list_models()
@@ -273,14 +341,17 @@ def main() -> None:
     out_dir.mkdir(exist_ok=True)
     results = []
     for m in [x.strip() for x in a.models.split(",") if x.strip()]:
-        res = asyncio.run(eval_model(m, a.quick))
+        res = asyncio.run(eval_model(m, a.quick, a.suite))
         (out_dir / f"{re.sub(r'[^A-Za-z0-9._-]', '__', m)}.json").write_text(json.dumps(res, indent=2, default=str))
         results.append(res)
-    print("\n| model | (a) tools | (b) PII | (c) intake | pipeline $ | p50 s | pass |")
-    print("|---|---|---|---|---|---|---|")
+    print("\n| model | (a) tools | (b) PII | (c) intake | her language | type acc | pipeline $ | p50 s | pass |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for r in results:
-        print(f"| {r['model']} | {r['tool_call_rate']:.0%} | {r['pii_pass_rate']:.0%} | {r['intake_pass_rate']:.0%} | "
+        print(f"| {r['model']} | {r['tool_call_rate']:.0%} ({len(r['tool_calls'])}) | {r['pii_pass_rate']:.0%} ({r['pii_cases']}) | "
+              f"{r['intake_pass_rate']:.0%} ({r['intake_dialogues']}) | {r['reply_language_rate']} | {r['type_accuracy']} | "
               f"{r['pipeline_cost_usd']:.4f} | {r['latency_p50_s']} | {'✅' if r['passed'] else '❌'} |")
+        for part in ("pii_by_lang", "intake_by_lang"):
+            print(f"    {part}: " + ", ".join(f"{k} {v['rate']:.0%} (n={v['n']})" for k, v in r[part].items()))
 
 
 if __name__ == "__main__":
