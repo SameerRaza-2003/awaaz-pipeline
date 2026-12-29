@@ -28,6 +28,30 @@ function DownBanner() {
   );
 }
 
+/** Mobile data drops. Say so at once, and point to the one thing that still works without it: a phone call. */
+function OfflineBanner() {
+  return (
+    <p className="border-t border-line bg-hold-soft px-4 py-2 text-small text-hold sm:px-6" role="alert">
+      You are offline. What you have written stays on this page. A phone call still works without data: <CallLinks />.
+    </p>
+  );
+}
+
+function useOnline() {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
+  return online;
+}
+
 function Wordmark({ sub }: { sub?: string }) {
   return (
     <Link href="/" className="mr-2 flex min-h-11 items-center gap-2 sm:mr-6" aria-label="Awaaz home">
@@ -42,6 +66,7 @@ export function Nav() {
   const path = usePathname();
   const [health, setHealth] = useState<Health | null>(null);
   const [down, setDown] = useState(false);
+  const online = useOnline();
   const [user, setUser] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,11 +85,16 @@ export function Nav() {
     };
   }, []);
 
+  // Checked on load and again whenever the connection comes back, so a stale "cannot reach" banner clears itself.
   useEffect(() => {
+    if (!online) return;
     api<Health>("/healthz")
-      .then(setHealth)
+      .then((h) => {
+        setHealth(h);
+        setDown(false);
+      })
       .catch(() => setDown(true));
-  }, []);
+  }, [online]);
 
   // The staff tools have their own, plainer header: no survivor navigation, no Quick exit.
   const tool = path.startsWith("/authorities")
@@ -85,7 +115,7 @@ export function Nav() {
             <ModeNote health={health} />
           </span>
         </nav>
-        {down && <DownBanner />}
+        {!online ? <OfflineBanner /> : down && <DownBanner />}
       </header>
     );
   }
@@ -152,7 +182,7 @@ export function Nav() {
           </button>
         </div>
       </nav>
-      {down && <DownBanner />}
+      {!online ? <OfflineBanner /> : down && <DownBanner />}
     </header>
   );
 }
