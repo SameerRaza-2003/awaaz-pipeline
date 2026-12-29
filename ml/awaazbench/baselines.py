@@ -149,6 +149,13 @@ def report(method: str, split: str, recs: list[dict], preds: list[list[S]], info
     RESULTS.mkdir(parents=True, exist_ok=True)
     name = re.sub(r"[^A-Za-z0-9_.-]", "_", method)
     (RESULTS / f"{name}__{split}.json").write_text(json.dumps(result, indent=2), encoding="utf8")
+    # Per-document predictions as offsets only (no text, so nothing SafeCity-derived is stored), for paired
+    # significance tests (awaazbench.significance).
+    pred_dir = RESULTS / "predictions"
+    pred_dir.mkdir(exist_ok=True)
+    with (pred_dir / f"{name}__{split}.jsonl").open("w", encoding="utf8") as f:
+        for r, ps in zip(recs, preds):
+            f.write(json.dumps({"id": r["id"], "spans": [[s.start, s.end, s.label] for s in ps]}) + "\n")
     return result
 
 

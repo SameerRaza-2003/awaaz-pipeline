@@ -145,15 +145,21 @@ def eval_sets() -> dict[str, list[dict]]:
     }
 
 
+def fit_tfidf(train: list[dict], task: str):
+    """Character n-gram TF-IDF + logistic regression for one task (strong for Roman Urdu spelling)."""
+    y = targets(train, task)
+    keep = y != -100
+    vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True, max_features=300000)
+    x = vec.fit_transform([r["text"] for r, k in zip(train, keep) if k])
+    clf = LogisticRegression(max_iter=2000, alpha=0.25, class_weight="balanced").fit(x, y[keep])
+    return vec, clf
+
+
 def run_tfidf(args, train: list[dict]) -> dict:
-    """Character n-gram TF-IDF + logistic regression, one model per task (strong for Roman Urdu spelling)."""
+    """The TF-IDF baseline, one model per task, scored on every eval set."""
     res: dict = {}
     for task in args.tasks:
-        y = targets(train, task)
-        keep = y != -100
-        vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True, max_features=300000)
-        x = vec.fit_transform([r["text"] for r, k in zip(train, keep) if k])
-        clf = LogisticRegression(max_iter=2000, alpha=0.25, class_weight="balanced").fit(x, y[keep])
+        vec, clf = fit_tfidf(train, task)
         for name, recs in eval_sets().items():
             if not recs:
                 continue

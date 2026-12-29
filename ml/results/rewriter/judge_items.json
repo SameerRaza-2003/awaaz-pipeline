@@ -1,0 +1,4514 @@
+{
+ "hosted-deepseek-v4-flash": {
+  "test-00266": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00356": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 2
+  },
+  "test-00436": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00114": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00173": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00786": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00230": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 2
+  },
+  "test-00362": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00905": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00140": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00715": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "test-00002": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00089": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00208": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 2
+  },
+  "test-00537": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00497": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00167": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 2
+  },
+  "test-00068": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00222": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00827": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00514": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00143": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00862": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00297": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00026": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00148": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00891": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00911": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00442": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00120": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00019": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00111": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00841": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00316": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "test-00183": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00500": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00341": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00801": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00284": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00876": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00226": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00849": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00423": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00249": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "test-00902": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00440": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00381": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00237": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "test-00820": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00150": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00859": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00144": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "test-00989": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00480": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00689": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00776": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00520": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00242": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "test-00609": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00582": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00353": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00205": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00086": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00419": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00077": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00194": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00885": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00206": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00757": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00686": {
+   "faithfulness": null,
+   "unsupported_facts": 1,
+   "missing_key_facts": 8
+  },
+  "test-00312": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00571": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 7
+  },
+  "test-00178": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 2
+  },
+  "test-00968": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00174": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00725": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00388": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00309": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00359": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00673": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00507": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00093": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00184": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00844": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00881": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00241": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00305": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00327": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 9
+  },
+  "test-00931": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "test-00690": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00898": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00588": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00229": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "test-00139": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00631": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00157": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00146": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 2
+  },
+  "test-00231": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00894": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00563": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00170": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 7
+  },
+  "test-00415": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00320": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00050": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00601": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00338": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00395": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00972": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00281": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00684": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00142": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00010": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00177": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00308": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00085": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00445": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00192": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00391": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "test-00457": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00824": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00156": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00326": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00528": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 2
+  },
+  "test-00825": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00157": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00488": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00346": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "test-00403": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00044": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00357": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00196": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00411": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00048": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00051": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00027": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "test-00664": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00918": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00123": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00010": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00344": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00783": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00372": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00969": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00863": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00252": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00301": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  }
+ },
+ "hosted-gpt-4.1-mini": {
+  "test-00266": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 1
+  },
+  "seeded-test-00356": {
+   "faithfulness": 5.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 2
+  },
+  "test-00436": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00114": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00173": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00786": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00230": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00362": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00905": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00140": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00715": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00002": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00089": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00208": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00537": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00497": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00167": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00068": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00222": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00827": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00514": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00143": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00862": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00297": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00026": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00148": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00891": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00911": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00442": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00120": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "test-00019": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00111": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00841": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00316": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00183": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00500": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00341": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00801": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00284": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00876": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00226": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00849": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00423": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00249": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00902": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00440": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00381": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00237": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 2
+  },
+  "test-00820": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00150": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00859": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00144": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "test-00989": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00480": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00689": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00776": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00520": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00242": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00609": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00582": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00353": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00205": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00086": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00419": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 2
+  },
+  "test-00077": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00194": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00885": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00206": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00757": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00686": {
+   "faithfulness": null,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00312": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00571": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00178": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00968": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00174": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00725": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00388": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 2
+  },
+  "test-00309": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00359": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00673": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00507": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00093": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00184": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 3
+  },
+  "test-00844": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00881": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00241": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00305": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00327": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 8
+  },
+  "test-00931": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00690": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00898": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00588": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00229": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00139": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00631": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00157": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00146": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00231": {
+   "faithfulness": null,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00894": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00563": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00170": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 8
+  },
+  "test-00415": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00320": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00050": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00601": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00338": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00395": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00972": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00281": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00684": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00142": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00010": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00177": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00308": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00085": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00445": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00192": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00391": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00457": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00824": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00156": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00326": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00528": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00825": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00157": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "test-00488": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00346": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00403": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00044": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00357": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00196": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00411": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00048": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00051": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00027": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00664": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 1
+  },
+  "test-00918": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00427": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00123": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00010": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00344": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00783": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00372": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00969": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00863": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00252": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00301": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  }
+ },
+ "qwen3-4b-zeroshot": {
+  "test-00266": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00356": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00436": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00114": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00173": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00786": {
+   "faithfulness": null,
+   "unsupported_facts": 8,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00230": {
+   "faithfulness": null,
+   "unsupported_facts": 6,
+   "missing_key_facts": 4
+  },
+  "test-00362": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00905": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00140": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00715": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 3
+  },
+  "test-00002": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00089": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00208": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 2
+  },
+  "test-00537": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00497": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00167": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00068": {
+   "faithfulness": null,
+   "unsupported_facts": 7,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00222": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00827": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00514": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 8
+  },
+  "seeded-test-00143": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00862": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00297": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00026": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00148": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 1
+  },
+  "test-00891": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00911": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00442": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00120": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00019": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00111": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "test-00841": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00316": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00183": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00500": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00341": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00801": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00284": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00876": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00226": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 3
+  },
+  "test-00849": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00423": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00249": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00902": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00440": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00381": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00237": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 3
+  },
+  "test-00820": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00150": {
+   "faithfulness": null,
+   "unsupported_facts": 6,
+   "missing_key_facts": 4
+  },
+  "test-00859": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00144": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 3
+  },
+  "test-00989": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00480": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00689": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00776": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00520": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00242": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00609": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 7
+  },
+  "test-00582": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00353": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00205": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00086": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 8
+  },
+  "seeded-test-00419": {
+   "faithfulness": null,
+   "unsupported_facts": 7,
+   "missing_key_facts": 5
+  },
+  "test-00077": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00194": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00885": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00206": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 3
+  },
+  "test-00757": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00686": {
+   "faithfulness": null,
+   "unsupported_facts": 6,
+   "missing_key_facts": 8
+  },
+  "test-00312": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00571": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00178": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00968": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00174": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 4
+  },
+  "test-00725": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00388": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00309": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00359": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00673": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00507": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00093": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00184": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00844": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00881": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 6,
+   "missing_key_facts": 8
+  },
+  "test-00241": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00305": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00327": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 7
+  },
+  "test-00931": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00690": {
+   "faithfulness": null,
+   "unsupported_facts": 6,
+   "missing_key_facts": 5
+  },
+  "test-00898": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 7
+  },
+  "test-00588": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00164": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00229": {
+   "faithfulness": null,
+   "unsupported_facts": 6,
+   "missing_key_facts": 5
+  },
+  "test-00139": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00631": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00157": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00146": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00231": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00894": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00563": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00170": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00415": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00320": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00050": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00601": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00338": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00395": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00972": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00281": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00684": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00142": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 7,
+   "missing_key_facts": 4
+  },
+  "test-00010": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00177": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00308": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00085": {
+   "faithfulness": null,
+   "unsupported_facts": 6,
+   "missing_key_facts": 4
+  },
+  "test-00445": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00192": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00391": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00457": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00824": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00156": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00326": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00528": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00825": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00157": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00488": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00346": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00403": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00044": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00357": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00196": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00411": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00048": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00051": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00027": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00664": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00918": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00123": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00010": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00344": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00783": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00372": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00969": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00863": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00252": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00301": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  }
+ },
+ "qwen3-4b-lora": {
+  "test-00266": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00356": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00436": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00114": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00173": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00786": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00230": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00362": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00905": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00140": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00715": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00002": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00089": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00208": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00537": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00497": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00167": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00068": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00222": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00827": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00514": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00143": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00862": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00297": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00026": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00148": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00891": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 8
+  },
+  "test-00911": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00442": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00120": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00019": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00111": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 6,
+   "missing_key_facts": 5
+  },
+  "test-00841": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00316": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00183": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 8
+  },
+  "test-00500": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00341": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00801": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00284": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00876": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00226": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00849": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00423": {
+   "faithfulness": null,
+   "unsupported_facts": 7,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00249": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00902": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00440": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 6,
+   "missing_key_facts": 5
+  },
+  "test-00381": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00237": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 2
+  },
+  "test-00820": {
+   "faithfulness": null,
+   "unsupported_facts": 7,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00150": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00859": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00144": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00989": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00480": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00689": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 9
+  },
+  "test-00776": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "test-00520": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00242": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00609": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00582": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00353": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00205": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00086": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00419": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00077": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00194": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00885": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00206": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00757": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00686": {
+   "faithfulness": null,
+   "unsupported_facts": 3,
+   "missing_key_facts": 8
+  },
+  "test-00312": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00571": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00178": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00968": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00174": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00725": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00388": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 3
+  },
+  "test-00309": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00359": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00673": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00507": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00093": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00184": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00844": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00881": {
+   "faithfulness": null,
+   "unsupported_facts": 1,
+   "missing_key_facts": 8
+  },
+  "test-00241": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00305": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00327": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00931": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00690": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00898": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00588": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00164": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 7,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00229": {
+   "faithfulness": 1.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00139": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00631": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00157": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00146": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00231": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00894": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00563": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00170": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 8
+  },
+  "test-00415": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00320": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00050": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00601": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00338": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00395": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00972": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00281": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00684": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00142": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00010": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00177": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00308": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00085": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00445": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00192": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 6,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00391": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00457": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00824": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00156": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00326": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00528": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00825": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 6,
+   "missing_key_facts": 5
+  },
+  "test-00157": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 3
+  },
+  "test-00488": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00346": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 8
+  },
+  "test-00403": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00044": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00357": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00196": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00411": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00048": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00051": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00027": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00664": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00918": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00123": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00010": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00344": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00783": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00372": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00969": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00863": {
+   "faithfulness": null,
+   "unsupported_facts": 8,
+   "missing_key_facts": 4
+  },
+  "test-00252": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00301": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  }
+ },
+ "qwen3-4b-lora-v2": {
+  "test-00266": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00356": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00436": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 6,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00114": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00173": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00786": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00230": {
+   "faithfulness": null,
+   "unsupported_facts": 7,
+   "missing_key_facts": 5
+  },
+  "test-00362": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00905": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00140": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00715": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00002": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00089": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00208": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00537": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00497": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00167": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00068": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00222": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00827": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00514": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00143": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00862": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00297": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00026": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00148": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00891": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00911": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00442": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00120": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00019": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00111": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 7
+  },
+  "test-00841": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00316": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00183": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00500": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00341": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00801": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00284": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00876": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00226": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00849": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00423": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00249": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00902": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00440": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00381": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00237": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 2
+  },
+  "test-00820": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00150": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00859": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00144": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00989": {
+   "faithfulness": null,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00480": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00689": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00776": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00520": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00242": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 4
+  },
+  "test-00609": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00582": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00353": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00205": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00086": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00419": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00077": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 9
+  },
+  "seeded-test-00194": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00885": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "test-00206": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00757": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 8
+  },
+  "test-00686": {
+   "faithfulness": null,
+   "unsupported_facts": 6,
+   "missing_key_facts": 7
+  },
+  "test-00312": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00571": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00178": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00968": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00174": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00725": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00388": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00309": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00359": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00673": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00507": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00093": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00184": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00844": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00881": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00241": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00305": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00327": {
+   "faithfulness": null,
+   "unsupported_facts": 6,
+   "missing_key_facts": 7
+  },
+  "test-00931": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00690": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00898": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00588": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00164": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00229": {
+   "faithfulness": 1.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00139": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00631": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00157": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00146": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00231": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00894": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00563": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00170": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00415": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00320": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00050": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00601": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 7
+  },
+  "test-00338": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00395": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "test-00972": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00281": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00684": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00142": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00010": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00177": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00308": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00085": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00445": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00427": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00192": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 8
+  },
+  "seeded-test-00391": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00457": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00824": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00156": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00326": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00528": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00825": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00157": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 3
+  },
+  "test-00488": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00346": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00403": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00044": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00357": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00196": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00411": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00048": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00051": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00027": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00664": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00918": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00123": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00010": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00344": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00783": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00372": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "test-00969": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00863": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00252": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00301": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  }
+ },
+ "qwen3-4b-lora-v3": {
+  "test-00266": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00356": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00436": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00114": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00173": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00786": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00230": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00362": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00905": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00140": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00715": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00002": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00089": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00208": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 2
+  },
+  "test-00537": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 7
+  },
+  "test-00497": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00167": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "test-00068": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00222": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00827": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00514": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00143": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00862": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00297": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00026": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00148": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00891": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00911": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00442": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00120": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00019": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 8
+  },
+  "seeded-test-00111": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "test-00841": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00316": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00183": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 7
+  },
+  "test-00500": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00341": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00801": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00284": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00876": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00226": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00849": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00423": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 7,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00249": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00902": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00440": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00381": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00237": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 1
+  },
+  "test-00820": {
+   "faithfulness": null,
+   "unsupported_facts": 8,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00150": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00859": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "seeded-test-00144": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 3
+  },
+  "test-00989": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00480": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00689": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00776": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00520": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00242": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00609": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "test-00582": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00353": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00205": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00086": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00419": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00077": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00194": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00885": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 6,
+   "missing_key_facts": 7
+  },
+  "test-00206": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00757": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00686": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 7
+  },
+  "test-00312": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00571": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00178": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 3
+  },
+  "test-00968": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00174": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00725": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00388": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 4
+  },
+  "test-00309": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00359": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00673": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00507": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00093": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00184": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00844": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00881": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 7
+  },
+  "test-00241": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00305": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00327": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00931": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00690": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 6
+  },
+  "test-00898": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00588": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00229": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 4
+  },
+  "test-00139": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00631": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00157": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00146": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00231": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00894": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00563": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00170": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00415": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00320": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00050": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00601": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 0,
+   "missing_key_facts": 5
+  },
+  "test-00338": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00395": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 8
+  },
+  "test-00972": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00281": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00684": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00142": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 4
+  },
+  "test-00010": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00177": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00308": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00085": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00445": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00192": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 6,
+   "missing_key_facts": 7
+  },
+  "seeded-test-00391": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 4
+  },
+  "test-00457": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "test-00824": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00156": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00326": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00528": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00825": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 5
+  },
+  "test-00157": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00488": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00346": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00403": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00044": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00357": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 2
+  },
+  "seeded-test-00196": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "seeded-test-00411": {
+   "faithfulness": 2.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  },
+  "test-00048": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00051": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00027": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "test-00664": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 5,
+   "missing_key_facts": 5
+  },
+  "test-00918": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 6
+  },
+  "seeded-test-00427": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 4,
+   "missing_key_facts": 7
+  },
+  "test-00123": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 7
+  },
+  "test-00164": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00010": {
+   "faithfulness": 4.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00344": {
+   "faithfulness": null,
+   "unsupported_facts": 4,
+   "missing_key_facts": 6
+  },
+  "test-00783": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 3,
+   "missing_key_facts": 5
+  },
+  "test-00372": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 6
+  },
+  "test-00969": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 1,
+   "missing_key_facts": 5
+  },
+  "test-00863": {
+   "faithfulness": null,
+   "unsupported_facts": 5,
+   "missing_key_facts": 6
+  },
+  "test-00252": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 4
+  },
+  "seeded-test-00301": {
+   "faithfulness": 3.0,
+   "unsupported_facts": 2,
+   "missing_key_facts": 5
+  }
+ }
+}

@@ -41,7 +41,7 @@ def mean_sd(vals: list[float]) -> str:
 
 def pii_section() -> str:
     base = load("baselines")
-    tag = load("tagger")
+    tag = {k: v for k, v in load("tagger").items() if "run" in v}  # training runs only, not the analysis files
     lines = ["## 1. Identifier detection (tagger vs. baselines)", ""]
     rows = []
     for name, r in base.items():
@@ -277,9 +277,71 @@ def dataset_section() -> str:
                       table(["generator", "accepted", "rejected attempts", "acceptance per attempt"], gen), ""])
 
 
+def _ci(x: dict) -> str:
+    return f"{x['value']:.3f} [{x['ci95'][0]:.3f}, {x['ci95'][1]:.3f}]"
+
+
+def _p(p: float) -> str:
+    return "< 0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def significance_section() -> str:
+    p = RES / "significance.json"
+    if not p.exists():
+        return ""
+    d = json.loads(p.read_text(encoding="utf8"))
+    lines = ["## 6. Confidence intervals and significance", "",
+             "95% intervals from a bootstrap that resamples whole documents; paired comparisons use an exact McNemar test "
+             "on the same items (identifiers, documents or queries) and a paired bootstrap for differences. "
+             "Built by `python -m awaazbench.significance`.", ""]
+    if "pii" in d:
+        for split, part in d["pii"].items():
+            rows = [[k, _ci(part["privacy_recall"][k]), _ci(part["strict_f1"][k]) if "strict_f1" in part else "–"] for k in part["privacy_recall"]]
+            lines += [f"### Identifier detection, {split}", "", table(["system", "privacy recall [95% CI]", "strict F1 [95% CI]"], rows), ""]
+            comp = [[k, v["question"], f"{v['recall_diff']['diff']:+.3f} [{v['recall_diff']['ci95'][0]:+.3f}, {v['recall_diff']['ci95'][1]:+.3f}]",
+                     _p(v["mcnemar_identifiers"]["p_exact"]),
+                     f"{v['strict_f1_diff']['diff']:+.3f} (p {_p(v['strict_f1_diff']['p_bootstrap'])})" if "strict_f1_diff" in v else "–"]
+                    for k, v in part["comparisons"].items()]
+            lines += [table(["comparison", "question", "recall difference [95% CI]", "McNemar p", "strict F1 difference"], comp), ""]
+    if "classifier" in d:
+        rows = [[k, _ci(v["accuracy"]["xlmr"]), _ci(v["accuracy"]["tfidf"]), f"{v['macro_f1']['xlmr']:.3f} vs {v['macro_f1']['tfidf']:.3f}",
+                 f"[{v['macro_f1']['diff_ci95'][0]:+.3f}, {v['macro_f1']['diff_ci95'][1]:+.3f}]", _p(v["mcnemar_correct"]["p_exact"])]
+                for k, v in d["classifier"].items()]
+        lines += ["### Report classifier (harassment type): XLM-R vs TF-IDF", "",
+                  table(["test set", "XLM-R accuracy", "TF-IDF accuracy", "macro-F1", "difference CI", "McNemar p"], rows), ""]
+    if "matching" in d:
+        m = d["matching"]
+        rows = [[k, _ci(m["ndcg@5"][k]), _ci(m["p@1"][k])] for k in m["ndcg@5"]]
+        comp = [[k, v["question"], f"{v['ndcg@5']['diff']:+.3f} [{v['ndcg@5']['ci95'][0]:+.3f}, {v['ndcg@5']['ci95'][1]:+.3f}]",
+                 _p(v["ndcg@5"]["p_bootstrap"]), _p(v["mcnemar_p@1"]["p_exact"])] for k, v in m["comparisons"].items()]
+        lines += [f"### Community matching ({m['n_queries']} test queries)", "", table(["method", "nDCG@5", "P@1"], rows), "",
+                  table(["comparison", "question", "nDCG@5 difference", "p", "McNemar p (P@1)"], comp), ""]
+    if "rewriter" in d:
+        r = d["rewriter"]
+        rows = [[k, _ci(r["identifier_leak_rate"][k]), _ci(r["docs_with_leak"][k]), _ci(r["invented_city"][k])] for k in r["identifier_leak_rate"]]
+        comp = [[k, v["question"], f"{v['rate_a']:.3f} vs {v['rate_b']:.3f}", _p(v["mcnemar_docs"]["p_exact"])] for k, v in r["comparisons"].items()]
+        lines += [f"### Public-summary drafting ({r['n_docs']} test reports)", "",
+                  table(["system", "identifier leak rate", "summaries with a leak", "invented city"], rows), "",
+                  table(["comparison", "question", "rates", "McNemar p"], comp), ""]
+        if r.get("judge_faithfulness"):
+            rows = [[k, f"{v['mean_a']:.2f} vs {v['mean_b']:.2f}", f"{v['diff']:+.2f} [{v['ci95'][0]:+.2f}, {v['ci95'][1]:+.2f}]", _p(v["p_bootstrap"]), v["n"]]
+                    for k, v in r["judge_faithfulness"].items()]
+            lines += [table(["judge faithfulness (1-5)", "means", "difference [95% CI]", "p", "reports"], rows), ""]
+    if "gate" in d:
+        for system, g in d["gate"].items():
+            rows = [[k, _ci(g["catch_rate"][k]), f"{g['false_flag_rate'][k]['value']:.3f}"] for k in g["catch_rate"]]
+            comp = [[k, v["question"], v["mcnemar_on_leaky_drafts"]["a_only"], v["mcnemar_on_leaky_drafts"]["b_only"],
+                     _p(v["mcnemar_on_leaky_drafts"]["p_exact"])] for k, v in g["comparisons"].items()]
+            lines += [f"### Privacy gate components, drafts by {system} ({g['n_leaky']} leaking of {g['n_drafts']})", "",
+                      table(["gate", "leaking drafts caught [95% CI]", "clean drafts flagged"], rows), "",
+                      table(["comparison", "question", "caught only by first", "caught only by second", "McNemar p"], comp), ""]
+    return "\n".join(lines)
+
+
 def main() -> None:
     parts = ["# AwaazBench results", "", "Generated by `python -m awaazbench.report` from `ml/results/*/*.json`.", "",
-             dataset_section(), pii_section(), classifier_section(), matching_section(), rewriter_section()]
+             dataset_section(), pii_section(), classifier_section(), matching_section(), rewriter_section(),
+             significance_section()]
     (RES / "REPORT.md").write_text("\n".join(p for p in parts if p), encoding="utf8")
     print(f"wrote {RES / 'REPORT.md'}")
 

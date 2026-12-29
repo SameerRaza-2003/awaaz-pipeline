@@ -81,6 +81,7 @@ def main() -> None:
     for t in (None, 0.7, 0.8, 0.9):
         known["tagger " + ("argmax" if t is None else f"o_threshold={t}")] = extracted(t)
     result = {"model": a.model, "systems": {}}
+    flag_data: dict = {}
     for system in a.systems:
         outs = [o for o in read(ML / "results" / "rewriter" / "outputs" / f"{system}__test.jsonl") if o["id"] in recs]
         leaky = [bool(validate.leaks(o["output"], [Span(**s) for s in recs[o["id"]]["spans"]],
@@ -102,8 +103,12 @@ def main() -> None:
         for name in ("tagger on summary only", "full gate: scanner(tagger argmax) + tagger on summary"):
             print(f"{system:26s} {name:28s} {rows[name]}")
         result["systems"][system] = rows
+        flag_data[system] = {"leaky": leaky, "flags": {  # per draft, for awaazbench.significance (no text stored)
+            "regex only": scans["regex only"], "scanner + tagger identifiers": scans["tagger argmax"],
+            "tagger on draft only": summ, "full gate": [x or y for x, y in zip(scans["tagger argmax"], summ)]}}
     out = ML / "results" / "tagger" / f"narrative_extraction__{Path(a.model).parent.name}.json"
     out.write_text(json.dumps(result, indent=1), encoding="utf8")
+    (ML / "results" / "tagger" / "narrative_extraction_flags.json").write_text(json.dumps(flag_data), encoding="utf8")
 
 
 if __name__ == "__main__":
