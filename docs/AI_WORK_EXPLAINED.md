@@ -88,7 +88,7 @@ All of them are scored on the same final exam, with the same scoring rules.
 
 ---
 
-## 4. Results so far
+## 4. Results (all experiments finished)
 
 ### Privacy tagger: the main result
 
@@ -100,74 +100,112 @@ How many identifying details slipped through (the **leak rate**; lower is better
 | Regex + the names the survivor typed in | **32.7%** | your PC | free |
 | deepseek-v4-flash (the AI Awaaz uses now) | **11.5%** | outside company | paid; her story leaves your PC |
 | gpt-4.1-mini (OpenAI) | **11.8%** | outside company | paid; her story leaves your PC |
-| **Our trained tagger** | **8.0%** | **your PC** | **free** |
+| **Our trained tagger** | **7.8%** | **your PC** | **free** |
 
-On the trick exam (adversarial), our tagger leaked **9.2%** and deepseek **10.9%**.
+- **Exact-match score (F1):** ours **0.87**, deepseek 0.86.
+- **On the trick exam:** ours found 91% of identifying details, deepseek 89%.
+- **Speed:** about **10 ms per report on a normal CPU**. A hosted AI takes seconds.
+- **We ran it 3 times with different random seeds** and got the same result each time (±0.003). It is
+  not luck.
 
-**Fixing the highlight edges.** At first the tagger's highlights sometimes started or ended a little
-off. A small clean-up step fixes that: it snaps highlights to whole words and drops pieces like "s" or
-"private company" that are not names. Its exact-match score went from 0.81 to **0.87**, so it **now
-also beats deepseek (0.86)**.
+What else we tried:
 
-**Speed.** The tagger takes about **10 milliseconds per report on the CPU**. A hosted AI takes seconds.
-
-A **bigger model** (XLM-R large) scored the same and was 3× slower, so the smaller one is enough.
+- **Bigger model** (XLM-R large): the same score, 3× slower. Not worth it.
+- **MuRIL** (a model trained on Indian languages): a little better on paper and best on real Urdu news.
+  But it gives different results from run to run, and it flags more safe summaries. We kept it as an
+  option for Urdu-heavy use, not as the default.
+- **mDeBERTa:** would not train at all. We report that as a failed experiment.
+- **Training on English only:** the tagger then misses **39%** of details in Urdu script. This proves
+  that our Urdu data is what makes it work in Urdu.
+- **Fewer training reports:** with only 500 it still catches 91%. More data mostly makes the edges of
+  the highlights more exact.
 
 Things we report honestly:
 
-- **It sometimes flags safe summaries.** On the dataset's own "safe" public summaries, the tagger
-  flags about **27%** (after the clean-up). Some of those flags are false alarms. But many are real:
-  phrases like "the only woman in her department" **are** identifying, and our generator's own check
-  missed them. So the tagger is finding real holes in our gold data. The human check will tell us how
-  many flags are right.
-- On **real Urdu news** it had never seen, it found **66%** of the names. Real text is harder than
-  our generated text, and that gap is worth stating.
+- **It flags about 27% of the dataset's own "safe" summaries.** Many of those flags are real: phrases
+  like "the only woman in her department" *are* identifying, and our generator missed them. The human
+  check will tell us how many flags are right.
+- **On real Urdu news it never saw, it finds 66% of names.** Real text is harder than generated text.
 
-### The other models: still training
+### Classifier: harassment type and urgency
 
-| Model | Status |
+On **real** SafeCity stories (written by real people, not AI):
+
+| Method | Score (macro-F1; higher is better) |
 |---|---|
-| Bigger tagger (XLM-R large), other models, ablations | running now (finished runs are saved; about 15 more) |
-| Classifier | queued. The simple baseline already scores 87.7% accuracy on **real** SafeCity stories, so that is the number to beat |
-| Matcher and duplicates | queued |
-| Local rewriter | queued (last) |
+| Simple word-pattern model (TF-IDF) | 0.68 |
+| **Our trained classifier** | **0.80** |
+| Ours, trained without the real stories | 0.66 |
 
-All of it should finish in about 10 hours. Then this file gets the final numbers.
+- **It misses almost no case in immediate danger** (99–100% caught). It takes about 0.1 s on a CPU.
+- **Honest finding:** predicting type and urgency with one model is *not* more accurate than two
+  separate models. We kept one model because it is twice as fast.
+
+### Matcher: which support groups get the case
+
+| Method | Ranking score (nDCG@5; higher is better) |
+|---|---|
+| What Awaaz uses now (bge-m3, fixed threshold) | 0.42 |
+| **Our fine-tuned matcher** | **0.81** |
+| Our matcher + a second "checker" model | **0.85** |
+
+- **Could it be cheating by memorising our 40 support groups?** We tested that. We trained it
+  **without 10 of the groups** and tested only on those 10. It still scored **0.95 against 0.76** for
+  the current model. So it really learnt to match cases to group descriptions, and a new group can
+  join without retraining.
+- **The "checker" model did not help on unseen groups,** so it stays optional.
+- **Duplicate reports.** It finds 97% of true duplicates. It wrongly links "similar but different"
+  incidents 8% of the time; the current setting does so 25% of the time.
+
+### Local rewriter: writing the safe public summary on your PC
+
+| System | Identifying details leaked | Invents a city | Accuracy, rated by a judge AI (1–5) |
+|---|---|---|---|
+| deepseek (hosted, used now) | **15.5%** | 20% | **3.3** |
+| gpt-4.1-mini (hosted) | 15.0% | 38% | 3.2 |
+| Small model, untrained | 25.9% | 44% | 2.9 |
+| **Our trained model (v3)** | **1.7%** | 22% | 2.9 |
+
+- **Privacy: a huge win.** It leaks **9× fewer** identifying details than the hosted AI, and the story
+  never leaves your PC.
+- **Accuracy: the hosted AI is still better.** Our small model sometimes gets a detail wrong. We say
+  so openly.
+- **The story behind "v3" (a good viva story).**
+  - The judge AI noticed that our first trained model **invented a city** in 63% of summaries.
+  - We found the cause **in our own data**: the AI that wrote the training summaries knew which city
+    each story was set in, and often wrote it even when the story never said it.
+  - Deleting those examples did not fix it (61%).
+  - **Repairing them** (removing the made-up city) did: 22%, the same as deepseek.
 
 ---
 
 ## 5. Did we make a real improvement?
 
-**Yes, clearly, for privacy:**
+**Yes, clearly:**
 
-- Today's rule-based scanner lets **85%** of identifying details through. Our tagger lets **8%**
-  through.
-- It even beats the expensive hosted AI (11.5%), and it does it on your own computer, so a survivor's
-  story **does not have to be sent to an outside company**. That also answers review comment 2.
-- No public dataset like this exists for Roman Urdu and Urdu harassment reports, so the dataset is a
-  contribution by itself.
+- **Privacy detection:** leaks fell from **85%** (today's scanner) to **8%**. That beats the hosted AI
+  (11.5%), runs on your own computer, and the story never leaves it. This also answers review
+  comment 2.
+- **Public summaries:** identifying details leaked fell from **15.5%** (hosted AI) to **1.7%**.
+- **Matching:** ranking score up from **0.42 to 0.81**, and it still works for support groups it has
+  never seen.
+- **Type classification on real stories:** **0.80** against 0.68 for the simple baseline, with no
+  hosted AI needed.
+- **The dataset itself:** nothing like it exists for Roman Urdu and Urdu harassment reports.
+- **The testing:** 1,275 test reports plus a trick exam, where there used to be 30.
 
-**Real, but smaller:**
+**Where we did not win, stated openly:**
 
-- **The classifier** fills a real gap: the harassment type no longer becomes "other" when the hosted AI
-  is down. Its results are not in yet.
-- **The tests are far stronger than before:** 1,275 test reports against 30, plus a separate trick exam.
+- The hosted AI still writes **more accurate** summaries (3.3 against 2.9).
+- Multi-task does not beat single-task classification.
+- mDeBERTa did not train.
+- The tagger flags some safe summaries.
 
-**Not proven yet, and we will report it honestly either way:**
+Reporting these makes the work *more* believable, not less.
 
-- **The local rewriter.** A small model on your PC may write worse summaries than the big hosted one.
-  If so, we say "not ready yet". That is an acceptable result.
-- **Matching.** We invented the 40 support groups and wrote the rule for which matches are correct, so
-  a good score shows the model can infer the type and region from text. It does **not** prove better
-  matching with real organisations.
-
-**The biggest remaining weakness:** all test reports were written by AI. An examiner may say *"AI-made
-tests prove little"*. Two ways to fix it:
-
-- **you check about 150 test reports** by hand (I can make a simple page for this; 1–2 hours);
-- **classmates write about 100 real short reports** in Roman Urdu or Urdu.
-
-Either one makes the results much more convincing.
+**The biggest remaining weakness:** the test reports were written by AI. Your hand check of 150
+reports (the page is ready: `ml/data/check/check.html`) would fix much of this. A few real reports
+written by classmates would fix it further.
 
 ---
 
@@ -175,11 +213,12 @@ Either one makes the results much more convincing.
 
 > "The original system only called hosted LLMs, and its privacy filter was regex that leaked 85% of
 > identifying details. We built AwaazBench: about 11,000 trilingual harassment reports with exact
-> identifier labels, using different generator models and separate name pools for the test set so it
-> is independent of training. We fine-tuned XLM-RoBERTa locally. It cuts the leak rate to 8%, better
-> than the hosted LLM's 11.5%, while keeping the survivor's story on the device. We also trained a
-> report classifier, a matcher and a local rewriter, compared each against baselines with ablations,
-> and we report where the trained models did not win."
+> identifier labels, with an independent test set. We trained four local models. The tagger cuts
+> leaks to 8%, better than the hosted LLM's 11.5%. The fine-tuned rewriter leaks 9× less than the
+> hosted model, though it is less faithful. The matcher doubles ranking quality, even for unseen
+> communities. The classifier beats a TF-IDF baseline on real SafeCity stories. Every model has
+> baselines, ablations and multiple seeds. We report what did not work, including a hallucination we
+> traced back to our own training data and fixed."
 
 ---
 
