@@ -1,0 +1,45 @@
+{
+ "provider": "openrouter:baai/bge-m3",
+ "overall": {
+  "n": 756,
+  "ndcg@5": 0.439,
+  "p@1": 0.4405,
+  "selection_precision": 0.2987,
+  "selection_recall": 0.4577,
+  "selection_f1": 0.3615
+ },
+ "by_source_language": {
+  "en": {
+   "n": 212,
+   "ndcg@5": 0.449,
+   "p@1": 0.4575,
+   "selection_precision": 0.2982,
+   "selection_recall": 0.4568,
+   "selection_f1": 0.3608
+  },
+  "mixed": {
+   "n": 64,
+   "ndcg@5": 0.3959,
+   "p@1": 0.4531,
+   "selection_precision": 0.3067,
+   "selection_recall": 0.4207,
+   "selection_f1": 0.3548
+  },
+  "roman_ur": {
+   "n": 326,
+   "ndcg@5": 0.4369,
+   "p@1": 0.4356,
+   "selection_precision": 0.2924,
+   "selection_recall": 0.4559,
+   "selection_f1": 0.3563
+  },
+  "ur": {
+   "n": 154,
+   "ndcg@5": 0.4475,
+   "p@1": 0.4221,
+   "selection_precision": 0.3099,
+   "selection_recall": 0.4796,
+   "selection_f1": 0.3765
+  }
+ }
+}
