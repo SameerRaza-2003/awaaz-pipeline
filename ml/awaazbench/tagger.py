@@ -98,11 +98,20 @@ class Windows(Dataset):
         return self.items[i]
 
 
-def decode(recs: list[dict], ds: Windows, logits: list[np.ndarray]) -> list[list[S]]:
-    """Merge window predictions (argmax per token, first window wins overlaps) into char spans."""
+def decode(recs: list[dict], ds: Windows, logits: list[np.ndarray], o_threshold: float | None = None) -> list[list[S]]:
+    """Merge window predictions (argmax per token, first window wins overlaps) into char spans.
+
+    o_threshold: a token is "O" only if P(O) >= o_threshold; otherwise it takes its best identifier label.
+    None is plain argmax. Values above 0.5 trade precision for recall (scripts/tune_tagger_threshold.py)."""
     per_rec: list[dict[int, tuple[int, int, str]]] = [dict() for _ in recs]
+    o = LABELS.index("O")
     for (ri, offsets), lg in zip(ds.owners, logits):
         pred = lg.argmax(-1)
+        if o_threshold is not None:
+            prob = np.exp(lg - lg.max(-1, keepdims=True))
+            prob /= prob.sum(-1, keepdims=True)
+            alt = np.where(np.arange(lg.shape[-1]) == o, -np.inf, lg).argmax(-1)
+            pred = np.where(prob[:, o] >= o_threshold, o, alt)
         text = recs[ri]["text"]
         for (a, b), p in zip(offsets, pred[: len(offsets)]):
             while a < b and text[a].isspace():  # some tokenizers (DeBERTa, BERT-style) include the leading space
@@ -160,22 +169,33 @@ def score(recs: list[dict], preds: list[list[S]], labels: tuple[str, ...] | None
 class Tagger:
     """Inference wrapper used by the ML server: texts -> character spans."""
 
-    def __init__(self, path: str | Path, device: str | None = None, postprocess: bool = True):
+    def __init__(self, path: str | Path, device: str | None = None, postprocess: bool = True,
+                 o_threshold: float | None = None):
+        path = Path(path)
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self.tok = AutoTokenizer.from_pretrained(str(path))
         self.model = AutoModelForTokenClassification.from_pretrained(str(path)).to(self.device).eval()
         self.postprocess = postprocess  # word snapping + fragment/generic filtering (see postprocess.py)
+        # decision.json is written by scripts/tune_tagger_threshold.py (threshold chosen on dev)
+        cfg = path / "decision.json"
+        if o_threshold is None and cfg.exists():
+            o_threshold = json.loads(cfg.read_text())["o_threshold"]
+        self.o_threshold = o_threshold
 
     @torch.no_grad()
-    def __call__(self, texts: list[str]) -> list[list[dict]]:
+    def logits(self, texts: list[str]) -> tuple[list[dict], Windows, list[np.ndarray]]:
         recs = [{"text": t, "spans": []} for t in texts]
         ds = Windows(recs, self.tok, with_labels=False)
-        logits = []
+        out = []
         for item in ds.items:
             ids = torch.tensor([item["input_ids"]], device=self.device)
             mask = torch.tensor([item["attention_mask"]], device=self.device)
-            logits.append(self.model(input_ids=ids, attention_mask=mask).logits[0].float().cpu().numpy())
-        decoded = decode(recs, ds, logits)
+            out.append(self.model(input_ids=ids, attention_mask=mask).logits[0].float().cpu().numpy())
+        return recs, ds, out
+
+    def __call__(self, texts: list[str]) -> list[list[dict]]:
+        recs, ds, logits = self.logits(texts)
+        decoded = decode(recs, ds, logits, self.o_threshold)
         if self.postprocess:
             from .postprocess import clean
             decoded = [clean(t, spans) for t, spans in zip(texts, decoded)]
