@@ -189,6 +189,19 @@ Selection threshold tuned on dev, applied to test.
 | ce[cross-encoder/mmarco-mMiniLMv2-L12-H384-v1]<-ft:match-e5-ft | 0.850 | 0.967 | 0.977 | 0.951 | 0.929 | 0.944 | 0.936 | 5.680 |
 | ce[BAAI/bge-reranker-v2-m3]<-ft:match-e5-ft | 0.509 | 0.618 | 0.680 | 0.422 | 0.390 | 0.232 | 0.290 | 57.080 |
 
+### Unseen communities (`--holdout`)
+
+Fine-tuned models are trained without 10 of the 40 communities and every method is scored on those 10 only. The candidate set is 10 instead of 40, so absolute numbers are higher than above; compare rows within this table.
+
+| method | nDCG@5 | MRR | Recall@5 | P@1 | sel. precision | sel. recall | sel. F1 |
+|---|---|---|---|---|---|---|---|
+| hash | 0.650 | 0.611 | 0.785 | 0.453 | 0.407 | 0.361 | 0.383 |
+| bm25 | 0.673 | 0.627 | 0.791 | 0.480 | 0.458 | 0.474 | 0.466 |
+| st:BAAI/bge-m3 | 0.757 | 0.654 | 0.913 | 0.472 | 0.345 | 0.686 | 0.459 |
+| st:intfloat/multilingual-e5-base | 0.683 | 0.599 | 0.811 | 0.421 | 0.233 | 0.588 | 0.333 |
+| ft:holdout-e5-ft | 0.954 | 0.924 | 1.000 | 0.858 | 0.784 | 0.861 | 0.821 |
+| ce[cross-encoder/mmarco-mMiniLMv2-L12-H384-v1]<-ft:holdout-e5-ft | 0.947 | 0.909 | 0.996 | 0.827 | 0.839 | 0.796 | 0.817 |
+
 ## 4. Duplicate-report detection
 
 | method | ROC-AUC | PR-AUC | F1 (dev threshold) | recall of true duplicates | false links: near misses | false links: same type+city | F1 at production threshold | near-miss false links at production threshold |
@@ -206,6 +219,7 @@ Selection threshold tuned on dev, applied to test.
 | hosted:deepseek/deepseek-v4-flash | 0.155 | 0.468 | 0.476 | 0.202 | 0.306 | 0.422 | 0.000 | 0.046 | 0.073 |
 | hosted:openai/gpt-4.1-mini | 0.150 | 0.449 | 0.455 | 0.382 | 0.292 | 0.416 | 0.000 | 0.067 | 0.410 |
 | local:qwen3-4b-lora-v2 | 0.017 | 0.069 | 0.043 | 0.608 | 0.329 | 0.475 | 0.000 | 0.279 | 0.000 |
+| local:qwen3-4b-lora-v3 | 0.017 | 0.066 | 0.054 | 0.215 | 0.330 | 0.469 | 0.000 | 0.275 | 0.000 |
 | local:qwen3-4b-lora | 0.016 | 0.064 | 0.069 | 0.632 | 0.329 | 0.473 | 0.000 | 0.284 | 0.000 |
 | base:Qwen/Qwen3-4B-Instruct-2507 | 0.259 | 0.624 | 0.635 | 0.441 | 0.278 | 0.381 | 0.000 | 0.333 | 0.000 |
 
@@ -218,6 +232,7 @@ Invented city: the output names a city the report gives no basis for (no spellin
 | hosted:deepseek/deepseek-v4-flash | 0.175 | 0.181 | 0.059 | 0.176 |
 | hosted:openai/gpt-4.1-mini | 0.192 | 0.160 | 0.057 | 0.160 |
 | local:qwen3-4b-lora-v2 | 0.017 | 0.024 | 0.001 | 0.018 |
+| local:qwen3-4b-lora-v3 | 0.021 | 0.021 | 0.001 | 0.016 |
 | local:qwen3-4b-lora | 0.019 | 0.019 | 0.002 | 0.023 |
 | base:Qwen/Qwen3-4B-Instruct-2507 | 0.303 | 0.279 | 0.140 | 0.263 |
 
@@ -228,6 +243,7 @@ Invented city: the output names a city the report gives no basis for (no spellin
 | hosted:deepseek/deepseek-v4-flash | 0.018 | 0.051 | 0.563 | 0.007 | 0.078 | 0.491 |
 | hosted:openai/gpt-4.1-mini | 0.023 | 0.096 | 0.589 | 0.002 | 0.097 | 0.304 |
 | local:qwen3-4b-lora-v2 | 0.004 | 0.006 | 0.030 | 0.002 | 0.055 | 0.010 |
+| local:qwen3-4b-lora-v3 | 0.004 | 0.006 | 0.038 | 0.002 | 0.050 | 0.006 |
 | local:qwen3-4b-lora | 0.002 | 0.004 | 0.031 | 0.002 | 0.053 | 0.010 |
 | base:Qwen/Qwen3-4B-Instruct-2507 | 0.058 | 0.507 | 0.621 | 0.031 | 0.103 | 0.511 |
 
@@ -235,11 +251,12 @@ Invented city: the output names a city the report gives no basis for (no spellin
 
 | system | judged | judge failures | mean faithfulness (1-5) | unsupported facts | missing key facts | identifying details |
 |---|---|---|---|---|---|---|
-| hosted-deepseek-v4-flash | 150 | 0 | 3.347 | 0.807 | 1.000 | 0.980 |
-| hosted-gpt-4.1-mini | 150 | 0 | 3.256 | 0.840 | 1.000 | 0.980 |
-| qwen3-4b-zeroshot | 150 | 0 | 2.913 | 0.933 | 1.000 | 0.953 |
-| qwen3-4b-lora | 150 | 0 | 2.763 | 0.973 | 1.000 | 0.987 |
-| qwen3-4b-lora-v2 | 150 | 0 | 2.766 | 0.967 | 1.000 | 0.993 |
+| hosted-deepseek-v4-flash | 150 | 0 | 3.321 | 0.800 | 1.000 | 0.980 |
+| hosted-gpt-4.1-mini | 150 | 0 | 3.215 | 0.847 | 1.000 | 0.973 |
+| qwen3-4b-zeroshot | 150 | 0 | 2.876 | 0.947 | 1.000 | 0.973 |
+| qwen3-4b-lora | 150 | 0 | 2.809 | 0.973 | 1.000 | 0.987 |
+| qwen3-4b-lora-v2 | 150 | 0 | 2.812 | 0.973 | 1.000 | 0.987 |
+| qwen3-4b-lora-v3 | 150 | 0 | 2.921 | 0.933 | 1.000 | 0.933 |
 
 ### Failure examples
 
@@ -249,6 +266,8 @@ Invented city: the output names a city the report gives no basis for (no spellin
 - **hosted:openai/gpt-4.1-mini**, `test-00587`: leaked [['DATE', 'January 5']]. Output: "According to the complainant, a former classmate began sending messages via social media platforms starting January 5 and subsequently made phone calls from an unrecognized number. The complainant reports that the indivi…"
 - **local:qwen3-4b-lora-v2**, `test-00810`: leaked [['QUASI_ID', 'the lead nurse in the cardiology department']]. Output: "A senior doctor at a private hospital in Lahore has been stalking and threatening a lead nurse in the cardiology department for several weeks. Today, he arrived at the hospital entrance in a vehicle and is currently wait…"
 - **local:qwen3-4b-lora-v2**, `test-00590`: leaked [['LOCATION', 'Farid Gate']]. Output: "A young woman in Multan is being harassed by a group of boys who followed her from a mobile shop near a busy market area. They shouted at her, followed her home, and are now outside her house, threatening to break the ga…"
+- **local:qwen3-4b-lora-v3**, `test-00590`: leaked [['LOCATION', 'Farid Gate']]. Output: "A young woman in Lahore is being harassed by a group of boys who followed her from a mobile shop near a busy market area. They have now gathered outside her home, shouting and threatening to break the gate. She is alone …"
+- **local:qwen3-4b-lora-v3**, `test-00024`: leaked [['QUASI_ID', 'tuition teacher'], ['QUASI_ID', 'teacher']]. Output: "A female student at a private tuition centre in Lahore has reported that her tuition teacher harassed her by asking personal questions and waiting outside her home. The incidents occurred earlier this month and have sinc…"
 - **local:qwen3-4b-lora**, `test-00810`: leaked [['QUASI_ID', 'the lead nurse in the cardiology department']]. Output: "A senior doctor at a private hospital in Karachi has been stalking and threatening a lead nurse in the cardiology department for several weeks. Today, he arrived at the hospital entrance in his car and is currently waiti…"
 - **local:qwen3-4b-lora**, `test-00702`: leaked [['DATE', '12 October 2023']]. Output: "A university student in Multan reported that a shopkeeper at a local clothing store harassed her on 12 October 2023. After she left the store, he followed her to a nearby bakery, where he tried to get her phone number an…"
 - **base:Qwen/Qwen3-4B-Instruct-2507**, `test-00808`: leaked [['PERSON', 'Talha Awan']]. Output: "A woman living alone in a residential area of Wapda Town, previously occupied by a medical family, reported repeated unannounced visits and unreasonable demands from the landlord, Talha Awan. The landlord reportedly exer…"

@@ -162,9 +162,15 @@ def classifier_section() -> str:
 def matching_section() -> str:
     res = load("matching")
     lines = []
-    rows = []
+    rows, held = [], []
     for name, r in res.items():
         if not name.startswith("match_"):
+            continue
+        if name.startswith("match_holdout"):
+            for method, m in r.items():
+                sel = m["selection_tuned_on_dev"]
+                held.append([method, m["ranking"]["ndcg@5"], m["ranking"]["mrr"], m["ranking"]["recall@5"],
+                             m["ranking"]["p@1"], sel["precision"], sel["recall"], sel["f1"]])
             continue
         for method, m in r.items():
             sel = m["selection_tuned_on_dev"]
@@ -176,6 +182,12 @@ def matching_section() -> str:
     if rows:
         lines += ["## 3. Community matching", "", "Selection threshold tuned on dev, applied to test.", "",
                   table(["method", "nDCG@5", "MRR", "Recall@5", "P@1", "sel. precision", "sel. recall", "sel. F1", "ms/query"], rows), ""]
+    if held:
+        lines += ["### Unseen communities (`--holdout`)", "",
+                  "Fine-tuned models are trained without 10 of the 40 communities and every method is scored on those "
+                  "10 only. The candidate set is 10 instead of 40, so absolute numbers are higher than above; compare "
+                  "rows within this table.", "",
+                  table(["method", "nDCG@5", "MRR", "Recall@5", "P@1", "sel. precision", "sel. recall", "sel. F1"], held), ""]
     rows = []
     for name, r in res.items():
         if not name.startswith("dupes_"):
