@@ -6,8 +6,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 
-from app import db, llm
+from app import db, gateway, llm
 from app.api import accounts as accounts_api
+from app.api import gateway as gateway_api
 from app.api import oversight as oversight_api
 from app.api import report as report_api
 from app.api import review as review_api
@@ -35,6 +36,7 @@ async def _seed_if_empty() -> None:
 async def lifespan(app: FastAPI):
     await db.init_db()
     await police_db.init_police_db()
+    await gateway.load()  # runtime model choices saved from the gateway page
     if get_settings().openrouter_api_key:
         await llm.load_pricing()
     await _seed_if_empty()
@@ -65,6 +67,7 @@ def create_app(with_lifespan: bool = True) -> FastAPI:
     app.include_router(police_router)
     app.include_router(review_api.router)
     app.include_router(oversight_api.router)
+    app.include_router(gateway_api.router)
 
     @app.get("/healthz")
     async def healthz():

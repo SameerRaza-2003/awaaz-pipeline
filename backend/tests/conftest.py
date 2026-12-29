@@ -9,7 +9,7 @@ os.environ["EMBEDDING_PROVIDER"] = "hash"
 
 @pytest.fixture(autouse=True)
 async def fresh_env(tmp_path, monkeypatch):
-    from app import crypto, db, llm, outbound
+    from app import config, crypto, db, gateway, llm, outbound  # noqa: F401 - gateway registers its table
     from app.config import get_settings
     from app.oversight import reports  # noqa: F401 - registers its table
     from app.police import db as police_db
@@ -32,7 +32,7 @@ async def fresh_env(tmp_path, monkeypatch):
                  "OVERSIGHT_USER": "oversight", "OVERSIGHT_PASSWORD": "awaaz-oversight", "OVERSIGHT_EXTRA_ACCOUNTS": "",
                  "HIGHER_AUTHORITY_EMAILS": ""}.items():
         monkeypatch.setenv(k, v)
-    get_settings.cache_clear()
+    config.set_overrides({})  # gateway choices are process state; no test inherits another's
     crypto.reset()
 
     def _no_network(*a, **k):
@@ -56,6 +56,7 @@ async def fresh_env(tmp_path, monkeypatch):
     await police_db.init_police_db()
     yield
     llm.set_model_override(None)
+    config.set_overrides({})
     await db.close_db()
     await police_db.close_police_db()
     get_settings.cache_clear()

@@ -744,6 +744,43 @@ The models run in a **local ML server** (`ml/awaazbench/serve.py`, FastAPI, port
 does not need PyTorch. The backend talks to it through `backend/app/ml_client.py`. **Every call has a
 fallback**: if the server is off, slow or broken, the backend keeps its current behaviour.
 
+### Model gateway (`/gateway`)
+
+Staff choose, while the app runs, which model serves each task. There is no `.env` edit and no restart.
+
+- **Page:** `frontend/app/gateway/page.tsx`. It uses the reviewer login.
+- **API:** `GET /api/gateway`, `PUT /api/gateway` (changes; `null` resets a value to `.env`), and
+  `POST /api/gateway/preset`.
+- **Logic:** `backend/app/gateway.py`.
+- **What can be chosen:**
+  - the hosted model and the hosted drafting model;
+  - the local model, and which agents run on it;
+  - the trained-model server address;
+  - the privacy detector (regex / trained tagger / both);
+  - the LLM second read;
+  - the drafter (hosted agent / trained rewriter);
+  - the classifier and its confidence threshold;
+  - the embedding model;
+  - the reranker.
+
+  Each option shows the measured result behind it.
+- **Presets:**
+  - **Original:** everything as before this work.
+  - **Trained models** (recommended): tagger, classifier and fine-tuned encoders; agents and drafting
+    stay hosted.
+  - **Private:** local tagger, local rewriter, and the intake, privacy and misuse agents on the local
+    LLM.
+- **Provider health:** hosted API key, ML server (with its loaded models) and Ollama (with its models).
+- **How a change is applied:**
+  - every value is validated; if any is invalid, nothing changes;
+  - it is saved in the database and loaded at startup;
+  - it is applied at once through `config.set_overrides`, so every `get_settings()` caller follows it;
+  - it is written to the append-only audit log, which the page shows as "Recent changes".
+- **Safety:**
+  - the gateway exposes only model-routing settings, never outbound or staff settings;
+  - the location and alert agents can never be routed to the local LLM.
+- **Tests:** `backend/tests/test_gateway.py` (8 tests).
+
 | Setting (`.env`) | What it does | Where |
 |---|---|---|
 | `ML_SERVER_URL=http://127.0.0.1:8100` | turns the ML server on | `config.py` |
