@@ -9,13 +9,16 @@ export const STROKE = 1.75;
 
 export type Msg = { role: "user" | "assistant"; text: string };
 
+/** Messages with Urdu script get the Nastaliq font; Latin letters in the same message keep the normal one. */
+const urdu = (t: string) => (/[؀-ۿ]/.test(t) ? " urdu" : "");
+
 /** A conversation, not a widget: Awaaz speaks in plain text, her words sit in a quiet block on the right. */
 export function Message({ m }: { m: Msg }) {
   if (m.role === "assistant")
     return (
       <div className="appear max-w-prose">
         <p className="sr-only">Awaaz:</p>
-        <p dir="auto" className="whitespace-pre-wrap text-body text-ink">
+        <p dir="auto" className={`whitespace-pre-wrap text-body text-ink${urdu(m.text)}`}>
           {m.text}
         </p>
       </div>
@@ -23,7 +26,7 @@ export function Message({ m }: { m: Msg }) {
   return (
     <div className="appear flex justify-end">
       <p className="sr-only">You:</p>
-      <p dir="auto" className="max-w-[85%] whitespace-pre-wrap rounded-md bg-sunken px-4 py-3 text-body text-ink">
+      <p dir="auto" className={`max-w-[85%] whitespace-pre-wrap rounded-md bg-sunken px-4 py-3 text-body text-ink${urdu(m.text)}`}>
         {m.text}
       </p>
     </div>
