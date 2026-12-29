@@ -7,6 +7,8 @@
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-backend-17564D?style=for-the-badge&logo=fastapi&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-0A2421?style=for-the-badge&logo=nextdotjs&logoColor=white">
   <img alt="LangChain" src="https://img.shields.io/badge/LangChain-agents-0A2421?style=for-the-badge&logo=langchain&logoColor=white">
+  <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-trained_models-0A2421?style=for-the-badge&logo=pytorch&logoColor=white">
+  <img alt="English, Roman Urdu, Urdu" src="https://img.shields.io/badge/Reports-English_·_Roman_Urdu_·_Urdu-B7791F?style=for-the-badge">
   <img alt="Global scope" src="https://img.shields.io/badge/Scope-Global-B7791F?style=for-the-badge">
 </p>
 
@@ -15,6 +17,7 @@
   <a href="#the-solution"><b>Solution</b></a> &nbsp;·&nbsp;
   <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp;
   <a href="#the-agents"><b>Agents</b></a> &nbsp;·&nbsp;
+  <a href="#trained-models"><b>Trained models</b></a> &nbsp;·&nbsp;
   <a href="#global-scope"><b>Global scope</b></a> &nbsp;·&nbsp;
   <a href="#architecture"><b>Architecture</b></a> &nbsp;·&nbsp;
   <a href="#getting-started"><b>Getting started</b></a>
@@ -27,7 +30,7 @@
 
 **Awaaz** (Urdu for *voice*) is a survivor first, multi agent platform for people facing harassment and gender based violence. It turns one simple question, **"Are you in danger right now?"**, into one of two guided paths: an emergency path that gets the survivor's live location to a trusted person within seconds, and a reporting path that files a complaint with the authorities, shares an anonymised version with the communities able to amplify it, and automatically escalates to the press if nobody acts.
 
-Every step is carried out by a specialised AI agent with its own tools, while every decision that affects safety (who is contacted, what is published, when to escalate) is enforced in code.
+Every step is carried out by a specialised AI agent with its own tools, while every decision that affects safety (who is contacted, what is published, when to escalate) is enforced in code. Survivors can report in **English, Roman Urdu or Urdu**, and four models we trained on our own trilingual dataset, **AwaazBench**, find identifying details, classify reports, match communities and write the anonymised summary on Awaaz's own server.
 
 <br>
 
@@ -181,6 +184,36 @@ This agent carries the most urgent job in the system, so its logic is deliberate
 
 <br>
 
+## Trained models
+
+Beyond the agents, Awaaz runs four models we trained ourselves (`ml/`). They are served by a local ML server, so the work they do needs no hosted AI and the survivor's account does not leave the machine for it.
+
+**AwaazBench** is our dataset. It has 8,935 training, 757 dev, 1,275 test and 277 adversarial harassment reports in English, Roman Urdu, Urdu script and code-mixed text. Every identifying detail is marked with exact character offsets across 12 categories, including indirect clues such as *"the only female engineer on the third floor"*. Each report also has its harassment type, its urgency and a safe public summary. Real data is added: 3,673 SafeCity stories and 17,288 Urdu news sentences. The test set is written by model families never used for the training data, with disjoint names and places, and it is scored once.
+
+<table>
+  <tr><th align="left">Model</th><th align="left">What it does</th><th align="left">Result on the test set</th></tr>
+  <tr><td><b>Privacy tagger</b><br><sub>XLM-RoBERTa, token classification</sub></td><td>Finds identifying details in all three languages</td><td>Misses <b>7.9%</b> of identifiers. The old regex scanner missed 85.1%, the hosted LLM 11.5%. +3.3 points recall over the hosted LLM, 95% CI [+2.5, +4.0]</td></tr>
+  <tr><td><b>Report classifier</b><br><sub>multi-task XLM-RoBERTa</sub></td><td>Harassment type and urgency</td><td>Macro-F1 <b>0.80</b> on real SafeCity stories (TF-IDF 0.68). 99% of cases in immediate danger flagged</td></tr>
+  <tr><td><b>Matching and duplicate encoders</b><br><sub>fine-tuned multilingual e5, cross-encoder reranker</sub></td><td>Picks the communities for a case; links reports of the same incident</td><td>nDCG@5 <b>0.81</b> (bge-m3 0.42), and 0.95 on communities never seen in training. Duplicate ROC-AUC 0.983</td></tr>
+  <tr><td><b>Public-summary rewriter</b><br><sub>Qwen3-4B with LoRA</sub></td><td>Writes the anonymised summary locally</td><td>Leaves <b>1.7%</b> of identifiers (hosted LLM 15.5%). It is less faithful than the hosted model, so hosted drafting stays the default</td></tr>
+</table>
+
+Inside the real pipeline, switching on the trained tagger cuts public summaries published with a leak from **12.9% to 4.8%** (210 reports, McNemar p ≈ 0.0002). The old regex gate caught 0.7% of leaking drafts; the full gate catches 88–94%.
+
+**Reporting in Urdu and Roman Urdu.** Awaaz follows the language she writes in, message by message: the interview, the fallback questions and the system replies all come in English, Roman Urdu or Urdu, and Urdu renders in Nastaliq. A guard keeps one question per reply in every language. The drafts for the authorities stay in English, and the review screen explains this in her language.
+
+**Model gateway.** At `/gateway`, staff choose live which model serves each task: the hosted LLM or a local LLM per agent, the regex scanner or the trained tagger, hosted or local drafting, the classifier, and the embeddings. There are presets (Original, Trained models, Private), live provider health and an audit log. The emergency agents always stay on the hosted model.
+
+Full write-ups:
+
+* [WORK_DONE.md](docs/WORK_DONE.md): the dataset, the training and every result.
+* [COMPONENT_EVALUATION.md](docs/COMPONENT_EVALUATION.md): confidence intervals and significance tests.
+* [MODEL_SELECTION.md](docs/MODEL_SELECTION.md): the model comparison.
+* [URDU_SUPPORT_AND_EVALUATION.md](docs/URDU_SUPPORT_AND_EVALUATION.md): Urdu support and the larger evaluation.
+* [MODEL_GATEWAY.md](docs/MODEL_GATEWAY.md): the gateway.
+
+<br>
+
 ## Global scope
 
 <p align="center">
@@ -240,7 +273,7 @@ Awaaz treats every model output as untrusted. These guarantees hold even if a mo
 
 <table>
   <tr>
-    <td width="50%" valign="top"><b>No personal information goes public.</b><br>A deterministic scanner and an independent model review must both pass. The scan runs again at confirmation and inside every email send. If cleanliness cannot be confirmed, nothing is shared publicly, while the complaint to the authorities still goes through.</td>
+    <td width="50%" valign="top"><b>No personal information goes public.</b><br>A deterministic scanner, our trained privacy tagger (when switched on) and an independent model review must all pass. The scan runs again at confirmation and inside every email send. If cleanliness cannot be confirmed, nothing is shared publicly, while the complaint to the authorities still goes through.</td>
     <td width="50%" valign="top"><b>Only approved recipients are contacted.</b><br>Recipients are chosen by code from scores it computed itself. An agent cannot email or message anyone outside the approved list for its step.</td>
   </tr>
   <tr>
@@ -296,7 +329,7 @@ A name that is not in the complaint, such as when it was filed anonymously, cann
   <tr>
     <td width="25%" valign="top"><b>Backend</b><br>Python 3.12, FastAPI, Uvicorn, SQLAlchemy with SQLite, Pydantic, LangChain and LangGraph, httpx, cryptography</td>
     <td width="25%" valign="top"><b>Frontend</b><br>Next.js 16, React 19, TypeScript, Tailwind CSS 4, React Flow, Lucide</td>
-    <td width="25%" valign="top"><b>AI</b><br>OpenRouter models, DeepSeek V4 Flash by default, BGE M3 multilingual embeddings, offline fallbacks</td>
+    <td width="25%" valign="top"><b>AI</b><br>OpenRouter models, DeepSeek V4.1 Flash by default (chosen by comparison), our trained models on a local ML server (PyTorch, Transformers, PEFT), optional local LLM through Ollama, offline fallbacks</td>
     <td width="25%" valign="top"><b>Channels</b><br>Gmail SMTP, Twilio, MacroDroid, Discord webhooks, OpenStreetMap Nominatim, Google Maps</td>
   </tr>
 </table>
@@ -327,7 +360,23 @@ make dev
   <tr>
     <td colspan="3" valign="top"><b>Higher authority oversight</b><br>Open <code>/oversight</code> and sign in with <code>OVERSIGHT_USER</code> and <code>OVERSIGHT_PASSWORD</code>. Set <code>HIGHER_AUTHORITY_EMAILS</code> to receive the reports by email; in sandbox mode, add the same addresses to <code>OUTBOUND_ALLOWLIST</code>.</td>
   </tr>
+  <tr>
+    <td colspan="3" valign="top"><b>Model gateway</b><br>Open <code>/gateway</code> and sign in with the reviewer account to choose, live, which model serves each task.</td>
+  </tr>
 </table>
+
+### Running the trained models
+
+The trained models live in `ml/` with their own environment: PyTorch with CUDA 12.8, so a recent NVIDIA GPU is needed to train; inference also runs on a CPU, except the rewriter.
+
+```bash
+cd ml
+uv sync                                                   # PyTorch, Transformers, sentence-transformers, PEFT
+# put the model folders in ml/models/ (shared separately), or train them: bash scripts/run_experiments.sh
+uv run uvicorn awaazbench.serve:app --port 8100           # loads the models listed in ml/serve.json at startup
+```
+
+Then open `/gateway` and apply **Trained models**, or set `ML_SERVER_URL=http://127.0.0.1:8100` and the switches below in `.env`. Every feature falls back to the original behaviour if the server is off, and the privacy checks fail closed.
 
 <details>
 <summary><b>Configuration reference</b></summary>
@@ -345,6 +394,8 @@ All settings live in [.env.example](.env.example).
   <tr><td><b>Demo inboxes</b></td><td><code>SEED_EMAIL_BASE</code> <code>COMMUNITY_EMAIL_BASE</code> <code>NEWS_EMAIL_BASE</code></td><td>Route fictional organisations to your inbox with plus addressing.</td></tr>
   <tr><td><b>AI</b></td><td><code>OPENROUTER_API_KEY</code> <code>MODEL_DEFAULT</code> <code>MODEL_DRAFTING</code> <code>AGENT_TIMEOUT_S</code></td><td>Models and the per agent timeout before fallbacks take over.</td></tr>
   <tr><td><b>Matching</b></td><td><code>EMBEDDING_PROVIDER</code> <code>EMBEDDING_MODEL</code> <code>MATCH_THRESHOLD</code> <code>MATCH_MARGIN</code> <code>MATCH_TOP_K</code></td><td>Community selection.</td></tr>
+  <tr><td><b>Trained models</b></td><td><code>ML_SERVER_URL</code> <code>PII_BACKEND</code> <code>DRAFTING_BACKEND</code> <code>CLASSIFY_REPORTS</code> <code>CLASSIFY_MIN_CONFIDENCE</code> <code>MATCHING_RERANK</code></td><td>The local ML server and which tasks use the trained models. These can also be changed live in <code>/gateway</code>.</td></tr>
+  <tr><td><b>Local LLM</b></td><td><code>LOCAL_LLM_BASE_URL</code> <code>LOCAL_LLM_MODEL</code> <code>LOCAL_LLM_AGENTS</code></td><td>Run chosen agents on an Ollama model; the location and alert agents always stay hosted.</td></tr>
   <tr><td><b>Workflow</b></td><td><code>ESCALATION_DELAY_SECONDS</code> <code>ADDRESSED_STATUSES</code> <code>TRACKING_INTERVAL_S</code> <code>TRACKING_MAX_UPDATES</code> <code>PURGE_TRANSCRIPT</code></td><td>Deadline (86400 seconds by default), what counts as addressed, live tracking and retention.</td></tr>
   <tr><td><b>Security</b></td><td><code>DATA_ENCRYPTION_KEY</code> <code>POLICE_SERVICE_KEY</code> <code>POLICE_DEMO_USER</code> <code>POLICE_DEMO_PASSWORD</code> <code>ENABLE_DEMO_ROUTES</code></td><td>Encryption key (always set outside development), service secret, dashboard login and demo routes.</td></tr>
   <tr><td><b>Oversight</b></td><td><code>OVERSIGHT_USER</code> <code>OVERSIGHT_PASSWORD</code> <code>OVERSIGHT_EXTRA_ACCOUNTS</code> <code>HIGHER_AUTHORITY_EMAILS</code> <code>POLICE_OFFICE</code> <code>POLICE_EXTRA_ACCOUNTS</code></td><td>Higher authority logins and inboxes, the office named in reports, and logins for more offices.</td></tr>
@@ -377,32 +428,35 @@ All settings live in [.env.example](.env.example).
 ```bash
 make test             # unit and integration tests: scripted LLM, fake providers, injected clock
 make e2e              # drives both scenarios through a running backend; refuses live mode
-make matching-eval    # checks each case ranks the right community first
+make matching-eval    # checks each case ranks the right community first; evals/matching_eval.py --bench runs 756 cases
 make misuse-eval      # checks the Misuse Agent on invented cases (needs OPENROUTER_API_KEY)
-make eval MODELS=a,b  # model selection evaluation (needs OPENROUTER_API_KEY)
+make eval MODELS=a,b  # agent evaluation in three languages (needs OPENROUTER_API_KEY)
 make lint             # TypeScript type check and ESLint
+cd backend && uv run python ../evals/compare_models.py   # compare candidate models
+cd ml && uv run python -m awaazbench.significance        # confidence intervals and significance tests
 ```
 
-The model is chosen by evaluation, not preference: the cheapest model that passes every check becomes the default.
+The agent evaluation draws its cases from AwaazBench's independent test split:
+
+* 27 tool-call checks, with every agent run in English, Roman Urdu and Urdu;
+* 210 end-to-end privacy cases;
+* 64 interview dialogues;
+* 756 matching cases.
+
+It measures whether each reply is in her language, the harassment type, how many facts the police complaint keeps, and how many public summaries are published with a leak.
+
+**The model is chosen by comparison, not by price.** Seven hosted candidates and one local model ran the same cases, with repeats. Each was measured on task performance, reliability, p95 latency and cost per 1,000 reports, then gated on three things: the emergency agents always complete, the p95 step stays within the agent timeout, and the model is not significantly worse than the best on any task.
 
 <table>
-  <tr>
-    <th>Model</th>
-    <th>Tool calls</th>
-    <th>Privacy (30 cases in 3 languages)</th>
-    <th>Interview quality</th>
-    <th>Cost per full run</th>
-  </tr>
-  <tr>
-    <td>DeepSeek V4 Flash</td>
-    <td align="center"><b>9 / 9</b></td>
-    <td align="center"><b>30 / 30</b></td>
-    <td align="center"><b>10 / 10</b></td>
-    <td align="center"><b>$0.0106</b></td>
-  </tr>
+  <tr><th>Model</th><th>Tool calls</th><th>Privacy</th><th>Interview</th><th>p95 step</th><th>$ / 1,000 reports</th><th>Verdict</th></tr>
+  <tr><td><b>DeepSeek V4.1 Flash</b></td><td align="center"><b>100%</b></td><td align="center"><b>98%</b></td><td align="center"><b>100%</b></td><td align="center">21 s</td><td align="center">7.38</td><td><b>Default</b>: best on every task</td></tr>
+  <tr><td>Gemma 4 31B</td><td align="center">92%</td><td align="center">95%</td><td align="center">94%</td><td align="center"><b>7.8 s</b></td><td align="center">6.46</td><td>Cheapest eligible, open weights</td></tr>
+  <tr><td>DeepSeek V4 Flash</td><td align="center">88%</td><td align="center">88%</td><td align="center">56%</td><td align="center">33 s</td><td align="center">5.62</td><td>Previous default; missed an emergency deadline</td></tr>
+  <tr><td>Qwen 4 35B</td><td align="center">96%</td><td align="center">98%</td><td align="center">100%</td><td align="center">52 s</td><td align="center">3.74</td><td>Too slow: p95 over the 45 s agent timeout</td></tr>
+  <tr><td>GPT-4.1 mini</td><td align="center">96%</td><td align="center">93%</td><td align="center">67%</td><td align="center">35 s</td><td align="center">46.78</td><td>Missed an emergency deadline; keeps 47% of complaint facts</td></tr>
 </table>
 
-The full method and results are in [docs/MODEL_CHOICE.md](docs/MODEL_CHOICE.md).
+The full method and results are in [docs/MODEL_SELECTION.md](docs/MODEL_SELECTION.md). Earlier history is in [docs/MODEL_CHOICE.md](docs/MODEL_CHOICE.md).
 
 <br>
 
@@ -416,6 +470,8 @@ The full method and results are in [docs/MODEL_CHOICE.md](docs/MODEL_CHOICE.md).
 6. Open `/authorities` in a second window; the complaint is there with a countdown.
 7. Press the demo fast forward button. The Status Agent sees `NEW` and escalates to the news inbox.
 8. Repeat after setting a complaint to `IN_PROGRESS`; this time there is no escalation.
+9. Start another report and write in Roman Urdu or Urdu, for example *"Mera boss office mein mujhe tang karta hai"*. Awaaz answers in your language, one question at a time.
+10. Open `/gateway`, apply **Trained models**, and run a report again: the privacy check, classifier and matching now use the models we trained.
 
 <br>
 
@@ -429,16 +485,24 @@ backend/app/
   workflows/    emergency, report and escalation workflows
   police/       authorities service: routes, service, client, database
   tools/        PII scanner, privacy review, similarity, maps
-  api/          sessions, reports, accounts and event stream routes
+  api/          sessions, reports, accounts, event stream and model gateway routes
   outbound.py   the single Outbound Guard
   audit.py      append only audit log
   crypto.py     encryption at rest
+  gateway.py    live choice of the model behind each task
+  language.py   the survivor's language and the trilingual fixed messages
+  ml_client.py  client for the local ML server, with fallbacks
 frontend/
-  app/          home, how it works, account, authorities, case review and oversight pages
+  app/          home, how it works, account, authorities, case review, oversight and model gateway pages
   components/   chat, workflow graph, agent console, event log
-  lib/          API client, live event stream, workflow state
-evals/          model, matching and misuse evaluations
-docs/           model choice report and README assets
+  lib/          API client, live event stream, workflow state, language detection
+ml/
+  awaazbench/   dataset generator, metrics, trainers, significance tests, local ML server
+  scripts/      every experiment (run_experiments.sh), calibration and evaluation scripts
+  data/         the synthetic AwaazBench splits
+  results/      every result file and REPORT.md
+evals/          agent evaluation in three languages, model comparison, matching and misuse evaluations
+docs/           write-ups for the AI work, model selection, component evaluation, Urdu support and the gateway
 ```
 
 <br>
@@ -451,7 +515,9 @@ docs/           model choice report and README assets
       <b>Next</b><br>
       Country packs with localised helplines<br>
       Adapters for real national complaint systems<br>
-      Localised interface in more languages<br>
+      Localised interface (the conversation is already in English, Roman Urdu and Urdu)<br>
+      Drafts shown to the survivor in her language<br>
+      A larger local rewriter to close the faithfulness gap<br>
       Secure evidence uploads
     </td>
     <td width="50%" valign="top">
