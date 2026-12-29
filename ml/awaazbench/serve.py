@@ -5,14 +5,17 @@
 Each model loads only if its path is set (env var or ml/serve.json), so the server can run any subset:
   AWAAZ_TAGGER      ml/models/tagger-<run>/final            -> POST /tag
   AWAAZ_CLASSIFIER  ml/models/classifier-<run>              -> POST /classify
-  AWAAZ_EMBEDDER    ml/models/<run> (sentence-transformers)  -> POST /embed
+  AWAAZ_EMBEDDER    ml/models/<run> (sentence-transformers)  -> POST /embed (kind query | passage: matching)
+  AWAAZ_DUP_EMBEDDER ml/models/<run> (sentence-transformers) -> POST /embed (kind duplicate: same-event linking)
   AWAAZ_RERANKER    ml/models/<run> (cross-encoder)          -> POST /rerank
   AWAAZ_REWRITER    ml/models/rewriter-<run>/adapter         -> POST /rewrite
 The backend treats every endpoint as optional and falls back to its deterministic path on any error.
 """
 
 import json
+import math
 import os
+from contextlib import asynccontextmanager
 import threading
 import time
 from pathlib import Path
@@ -22,7 +25,7 @@ from pydantic import BaseModel, Field
 
 ML = Path(__file__).resolve().parents[1]
 CONFIG = ML / "serve.json"
-KEYS = ("tagger", "classifier", "embedder", "reranker", "rewriter")
+KEYS = ("tagger", "classifier", "embedder", "dup_embedder", "reranker", "rewriter")
 
 
 def configured() -> dict[str, Path]:
@@ -58,7 +61,7 @@ class Models:
         if key == "classifier":
             from .classifier import Classifier
             return Classifier(path)
-        if key == "embedder":
+        if key in ("embedder", "dup_embedder"):
             from sentence_transformers import SentenceTransformer
             return SentenceTransformer(str(path))
         if key == "reranker":
@@ -69,7 +72,19 @@ class Models:
 
 
 models = Models()
-app = FastAPI(title="Awaaz local ML server")
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    # Load every configured model before serving: lazily, the first rewrite took ~26 s, past the backend's
+    # ML_TIMEOUT_S, so the first request after a restart fell back. AWAAZ_PRELOAD=0 keeps lazy loading.
+    if os.environ.get("AWAAZ_PRELOAD", "1") != "0":
+        for key in models.paths:
+            models.get(key)
+    yield
+
+
+app = FastAPI(title="Awaaz local ML server", lifespan=lifespan)
 
 
 class Texts(BaseModel):
@@ -77,7 +92,9 @@ class Texts(BaseModel):
 
 
 class EmbedIn(Texts):
-    kind: str = "query"  # query | passage (e5-style models use prefixes)
+    # query | passage: matching encoder (e5-style models use prefixes); duplicate: the duplicate encoder. One
+    # encoder cannot do both: trained jointly, duplicate ROC-AUC fell from 0.983 to 0.919 (results/matching/).
+    kind: str = "query"
 
 
 class RerankIn(BaseModel):
@@ -118,21 +135,24 @@ def classify(body: Texts) -> dict:
 
 @app.post("/embed")
 def embed(body: EmbedIn) -> dict:
-    m = models.get("embedder")
+    key = "dup_embedder" if body.kind == "duplicate" else "embedder"
+    m = models.get(key)
     texts = body.texts
-    if "e5" in str(models.paths["embedder"]).lower():
-        texts = [("query: " if body.kind == "query" else "passage: ") + t for t in texts]
+    if "e5" in str(models.paths[key]).lower():
+        texts = [("passage: " if body.kind == "passage" else "query: ") + t for t in texts]
     with models.lock:
         vecs, ms = timed(lambda: m.encode(texts, normalize_embeddings=True).tolist())
-    return {"vectors": vecs, "model": f"local:{models.paths['embedder'].name}", "ms": ms}
+    return {"vectors": vecs, "model": f"local:{models.paths[key].name}", "ms": ms}
 
 
 @app.post("/rerank")
 def rerank(body: RerankIn) -> dict:
     m = models.get("reranker")
-    with models.lock:
-        scores, ms = timed(lambda: [float(s) for s in m.predict([(body.query, d) for d in body.docs])])
-    return {"scores": scores, "ms": ms}
+    import torch
+    pairs = [(body.query, d) for d in body.docs]
+    with models.lock:  # raw logits -> probabilities, the scale the dev threshold was tuned on (matching.py)
+        logits, ms = timed(lambda: m.predict(pairs, activation_fn=torch.nn.Identity(), convert_to_numpy=True))
+    return {"scores": [round(1 / (1 + math.exp(-float(x))), 6) for x in logits], "ms": ms}
 
 
 @app.post("/rewrite")

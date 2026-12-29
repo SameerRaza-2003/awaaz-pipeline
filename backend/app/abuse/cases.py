@@ -68,7 +68,7 @@ async def register(public_ref: str, session_id: str, record: dict[str, Any], *, 
     story = (record.get("incident_summary") or "").strip()
     provider, vec = None, None
     if story:
-        provider, [vec] = await embed_with_fallback([story])
+        provider, [vec] = await embed_with_fallback([story], kind="duplicate")
     async with SessionLocal() as db:
         sess = await db.get(SessionRow, session_id)
         fp = {

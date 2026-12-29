@@ -13,9 +13,11 @@ class FakeServer:
     def __init__(self, up: bool = True):
         self.up = up
         self.calls: list[str] = []
+        self.payloads: list[dict] = []
 
     async def __call__(self, path, payload):
         self.calls.append(path)
+        self.payloads.append(payload)
         if not self.up:
             return None
         if path == "/tag":
@@ -162,3 +164,11 @@ async def test_local_drafts_use_the_rewriter_and_the_record(monkeypatch, server)
     server.up = False
     held = await report.local_drafts(rec, {"transcript": []}, None)
     assert held["public_text"] == ""  # no rewriter: the public text is held, never sent unchecked
+
+
+async def test_duplicate_linking_asks_for_the_duplicate_encoder(monkeypatch, server):
+    use(monkeypatch, EMBEDDING_PROVIDER="local")
+    embeddings.reset_provider()
+    provider, _ = await embeddings.embed_with_fallback(["the same story"], kind="duplicate")
+    assert provider.startswith("local") and server.payloads[-1]["kind"] == "duplicate"
+    embeddings.reset_provider()

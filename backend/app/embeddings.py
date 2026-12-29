@@ -127,7 +127,8 @@ def reset_provider() -> None:
 async def embed_with_fallback(texts: list[str], kind: str = "query") -> tuple[str, list[list[float]]]:
     """Embed with the configured provider; on failure drop to the hashing provider.
 
-    kind is "query" (a case) or "passage" (a community description); only the local encoder uses it.
+    kind is "query" (a case), "passage" (a community description) or "duplicate" (a story compared with other
+    stories, served by the separate duplicate encoder); only the local encoder uses it.
     """
     global _cached
     p = get_provider()
