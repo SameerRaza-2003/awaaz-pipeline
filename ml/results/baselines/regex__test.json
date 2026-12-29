@@ -1,8 +1,8 @@
 {
   "method": "regex",
   "split": "test",
-  "seconds_total": 0.67,
-  "ms_per_doc": 0.53,
+  "seconds_total": 0.5,
+  "ms_per_doc": 0.39,
   "overall": {
     "strict": {
       "precision": 0.7736,
