@@ -54,10 +54,10 @@ class Settings(BaseSettings):
     drafting_backend: Literal["hosted", "local"] = "hosted"
     classify_reports: bool = False  # fill harassment type / urgency with the local classifier when intake did not
     classify_min_confidence: float = 0.90  # ml/scripts/calibrate_classifier.py: 93.6% accurate on real SafeCity dev, 94% coverage
-    match_threshold_local: float = 0.50  # tuned on the AwaazBench dev split for the fine-tuned encoder
+    match_threshold_local: float = 0.55  # dev-tuned for models/match-e5-ft (ml/results/matching/match_match-e5-ft.json)
     matching_rerank: bool = False  # rerank the top communities with the local cross-encoder
-    match_threshold_rerank: float = 0.50
-    duplicate_threshold_local: float = 0.80
+    match_threshold_rerank: float = 0.72  # dev-tuned for models/rerank-ft (ml/results/matching/match_rerank-ft.json)
+    duplicate_threshold_local: float = 0.61  # dev-tuned for models/dup-e5-ft (ml/results/matching/dupes_dup-e5-ft.json)
 
     call_provider: Literal["twilio", "macrodroid"] = "twilio"
     sms_provider: Literal["twilio", "macrodroid"] = "twilio"
