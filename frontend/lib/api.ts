@@ -75,7 +75,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   const headers: Record<string, string> = {};
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   // Staff calls pass their own token; everything else carries her account token when she is signed in.
-  const token = opts.token ?? (["/api/police", "/api/review", "/api/oversight"].some((p) => path.startsWith(p)) ? null : auth.token());
+  const token = opts.token ?? (["/api/police", "/api/review", "/api/oversight", "/api/gateway"].some((p) => path.startsWith(p)) ? null : auth.token());
   if (token) headers["Authorization"] = `Bearer ${token}`;
   if (path === "/api/sessions") headers["X-Awaaz-Device"] = deviceId();
   const res = await fetch(`${API}${path}`, {

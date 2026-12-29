@@ -71,7 +71,9 @@ export function Nav() {
       ? ["Reviewer", "Case review"]
       : path.startsWith("/oversight")
         ? ["Higher authority", "Oversight"]
-        : null;
+        : path.startsWith("/gateway")
+          ? ["Operator", "Model gateway"]
+          : null;
   if (tool) {
     return (
       <header className="sticky top-0 z-(--z-header) border-b border-line bg-surface">
