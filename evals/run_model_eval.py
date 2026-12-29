@@ -267,6 +267,7 @@ async def eval_intake(dialogues: list[dict]) -> dict:
         type_ok = None if "harassment_type" not in d else slots.get("harassment_type") == d["harassment_type"]
         row = {"id": d.get("id", i), "lang": LANG.get(d["lang"], d["lang"]), "completeness": score, "style_ok": style_ok,
                "finalized": finalized, "reply_language_rate": lang_rate, "type_correct": type_ok, "style_violations": violations,
+               "replies_trimmed_by_guard": state.get("style_guard_trims", 0), "replies": lang_seen,
                "ok": score >= 0.8 and style_ok and finalized and (lang_rate is None or lang_rate >= 0.8)}
         print(f"    intake {d.get('id', i)} ({d['lang']}): completeness {score:.2f} style {'ok' if style_ok else 'FAIL'} "
               f"finalized {finalized} her-language {lang_rate if lang_rate is None else round(lang_rate, 2)} type {type_ok}", flush=True)
@@ -277,7 +278,9 @@ async def eval_intake(dialogues: list[dict]) -> dict:
     rates = [x["reply_language_rate"] for x in out if x["reply_language_rate"] is not None]
     return {"dialogues": out, "pass_rate": sum(x["ok"] for x in out) / len(out), "by_lang": by_lang(out, "ok"),
             "reply_language_rate": round(sum(rates) / len(rates), 4) if rates else None,
-            "type_accuracy": round(sum(typed) / len(typed), 4) if typed else None}
+            "type_accuracy": round(sum(typed) / len(typed), 4) if typed else None,
+            # the model's own adherence to one question per reply, before the app's guard (language.one_question)
+            "guard_trim_rate": round(sum(x["replies_trimmed_by_guard"] for x in out) / max(1, sum(x["replies"] for x in out)), 4)}
 
 
 async def runs_summary() -> dict:
