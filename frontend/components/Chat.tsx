@@ -40,7 +40,8 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   const [pending, setPending] = useState<Msg | null>(null);
   const [dangerPrompt, setDangerPrompt] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [armed, setArmed] = useState<number | null>(null); // seconds left before a one-tap alert is sent
+  const [armed, setArmed] = useState<number | null>(null);
+  const [unreachable, setUnreachable] = useState<{ lat?: number; lng?: number } | null>(null); // seconds left before a one-tap alert is sent
   const [noContact, setNoContact] = useState(false);
   const [locDenied, setLocDenied] = useState<{ seconds: number; reason: string } | null>(null);
   const [locText, setLocText] = useState("");
@@ -129,7 +130,15 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   };
 
   const sendDanger = async (location?: { lat: number; lng: number; accuracy: number }, text?: string) => {
-    await api(`/api/sessions/${sessionId}/danger`, { body: { answer: "yes", location, location_text: text || undefined } });
+    // Offline, or the server cannot be reached: never fail silently. Hand her the call and text buttons instead.
+    const noConnection = () => setUnreachable(location ? { lat: location.lat, lng: location.lng } : {});
+    if (!navigator.onLine) return noConnection();
+    try {
+      await api(`/api/sessions/${sessionId}/danger`, { body: { answer: "yes", location, location_text: text || undefined } });
+    } catch (e) {
+      if (!(e instanceof ApiError)) return noConnection();
+      throw e;
+    }
     lastPost.current = Date.now();
     startTracking();
     await refresh();
@@ -155,6 +164,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
     run(async () => {
       setDangerPrompt(false);
       setArmed(null);
+      setUnreachable(null);
       // Nobody to alert: say so immediately and offer emergency numbers instead of waiting for nothing.
       const latest = await api<SessionInfo>(`/api/sessions/${sessionId}`).catch(() => session);
       if (!latest?.trusted_contact) {
@@ -389,6 +399,13 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
     locText,
     setLocText,
     onSendWithoutLocation: () => setLocDenied((l) => (l ? { ...l, seconds: 0 } : l)),
+    unreachable,
+    contactPhone: tc?.phone ?? null,
+    onRetry: () => {
+      setUnreachable(null);
+      getHelp();
+    },
+    onCloseUnreachable: () => setUnreachable(null),
   };
   const showHelpShortcut = ["ask_report", "intake", "drafting", "review"].includes(phase) && !helpActive(help);
   const step = STEP[phase];

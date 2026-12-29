@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, MapPinOff, Phone, UserRoundX } from "lucide-react";
+import { Loader2, MapPinOff, MessageSquare, Phone, UserRoundX, WifiOff } from "lucide-react";
 import { Companion } from "@/components/Companion";
 import { EmergencyNumbers, ICON, STROKE } from "./parts";
 import { useEmergency } from "@/lib/emergency";
@@ -18,14 +18,20 @@ export type HelpProps = {
   locText: string;
   setLocText: (v: string) => void;
   onSendWithoutLocation: () => void;
+  /** The alert could not reach the server (no connection). Holds her position if the phone found one. */
+  unreachable: { lat?: number; lng?: number } | null;
+  contactPhone: string | null;
+  onRetry: () => void;
+  onCloseUnreachable: () => void;
 };
 
-export const helpActive = (p: HelpProps) => p.armed !== null || p.noContact || p.locating || !!p.locDenied;
+export const helpActive = (p: HelpProps) => p.armed !== null || p.noContact || !!p.unreachable || p.locating || !!p.locDenied;
 
 /** Countdown, no-contact fallback and location problems: shared by the gate and the "Get help now" shortcut. */
 export function HelpStates(p: HelpProps) {
   if (p.armed !== null) return <Countdown seconds={p.armed} contactName={p.contactName} onSendNow={p.onSendNow} onCancel={p.onCancelArmed} />;
   if (p.noContact) return <NoContact onOpenSetup={p.onOpenSetup} onBack={p.onCloseNoContact} />;
+  if (p.unreachable) return <Unreachable {...p} />;
   if (p.locating)
     return (
       <p className="flex min-h-16 items-center gap-3 text-lead" role="status">
@@ -135,6 +141,57 @@ function NoContact({ onOpenSetup, onBack }: { onOpenSetup: () => void; onBack: (
           Add a trusted contact
         </button>
         <button className="btn btn-quiet !px-0" onClick={onBack}>
+          Back
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * No connection, so Awaaz cannot alert anyone. A text message and a phone call still work without mobile data, so
+ * hand her both, with her location already in the message when the phone found it.
+ */
+function Unreachable(p: HelpProps) {
+  const emergency = useEmergency();
+  const who = p.contactName ?? "your trusted contact";
+  const where = p.unreachable?.lat != null ? ` This is where I am: https://maps.google.com/?q=${p.unreachable.lat.toFixed(5)},${p.unreachable.lng!.toFixed(5)}` : "";
+  const body = `I need help. Please call me now.${where}`;
+  return (
+    <div className="space-y-4" role="alert">
+      <div className="flex items-start gap-3">
+        <WifiOff size={ICON.lg} strokeWidth={STROKE} className="mt-0.5 shrink-0 text-danger-ink" aria-hidden />
+        <div>
+          <p className="text-lead font-semibold">There is no connection, so Awaaz could not alert {who}.</p>
+          <p className="mt-1 text-body text-ink-2">
+            {p.contactPhone
+              ? "A text message and a call still work without mobile data. Reach them yourself:"
+              : "A phone call still works without mobile data. Call for help directly:"}
+          </p>
+        </div>
+      </div>
+      {p.contactPhone && (
+        <div className="grid grid-cols-2 gap-3">
+          <a className="btn btn-danger !min-h-14" href={`sms:${p.contactPhone}?body=${encodeURIComponent(body)}`}>
+            <MessageSquare size={ICON.md} strokeWidth={STROKE} aria-hidden /> Text {where ? "my location" : "for help"}
+          </a>
+          <a className="btn btn-secondary !min-h-14" href={`tel:${p.contactPhone}`}>
+            <Phone size={ICON.md} strokeWidth={STROKE} aria-hidden /> Call them
+          </a>
+        </div>
+      )}
+      <div className={`grid gap-3 ${emergency.primary.length > 1 ? "grid-cols-2" : ""}`}>
+        {emergency.primary.map((n) => (
+          <a key={n.number} className={`btn ${p.contactPhone ? "btn-secondary" : "btn-danger"} !min-h-12`} href={`tel:${n.number}`}>
+            <Phone size={ICON.md} strokeWidth={STROKE} aria-hidden /> {n.label} {n.number}
+          </a>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-x-6">
+        <button className="btn btn-quiet !px-0" onClick={p.onRetry}>
+          Try Awaaz again
+        </button>
+        <button className="btn btn-quiet !px-0" onClick={p.onCloseUnreachable}>
           Back
         </button>
       </div>
