@@ -3,14 +3,17 @@
 Raw subword decoding produces three kinds of error that cost precision without protecting anyone:
 1. spans that start or end inside a word ("logistic|s company"): snap to whole words;
 2. fragments with no content ("s", "was", "-related"): drop;
-3. ORG / LOCATION / PERSON spans made only of generic words ("private steel company", "agency"): drop.
-   A named organisation always carries a distinctive token ("Kohsar Logistics"); a generalised one, as
-   the public summary is supposed to write, does not.
+3. ORG / LOCATION / PERSON spans made only of generic words or job roles ("private steel company",
+   "the director"): drop. A named organisation always carries a distinctive token ("Kohsar Logistics"); a
+   generalised one, as the public summary is supposed to write, does not.
+4. contact-type spans made only of words for the kind of contact ("phone number", "social media account"),
+   with no digit, "@" or Urdu script: drop.
 """
 
 import re
 
 from .metrics import S
+from .pools import JOB_ROLES
 from .validate import GENERIC, HONORIFICS
 
 WORD = re.compile(r"[\w؀-ۿ@.'-]+")
@@ -28,7 +31,17 @@ park road street area colony society sector town city village neighbourhood neig
 house home residence property company companies business enterprise industry industries services service
 corporation group team unit firm call textile textiles steel garments logistics software technology tech it
 marketing media news channel transport bus van rickshaw taxi ride-hailing app platform""".split())
-GEN = GENERIC | KINDS
+# job roles and relations: "the director" describes a person, it does not name one
+ROLES = {w.lower() for roles in JOB_ROLES.values() for r in roles for w in r.split()} | set("""assistant manager
+boss colleague teacher student intern cashier clerk officer employee staff member owner landlord tenant husband wife
+cousin uncle aunt brother sister father mother relative friend neighbour neighbor driver guard doctor nurse lawyer
+accountant engineer analyst receptionist trainer coach principal lecturer""".split())
+GEN = GENERIC | KINDS | ROLES
+# contact-type labels on words that only name the kind of contact ("phone number", "social media account")
+CONTACT = {"PHONE", "EMAIL", "HANDLE", "CNIC", "ID_NUMBER", "VEHICLE"}
+CONTACT_WORDS = set("""phone number numbers mobile cell contact contacts handle handles account accounts social media
+id email e-mail mail address whatsapp instagram facebook tiktok snapchat twitter x profile page username user name
+card cnic national identity plate registration vehicle car bike motorbike sim""".split())
 
 
 def _snap(text: str, s: S) -> S:
@@ -54,6 +67,9 @@ def clean(text: str, spans: list[S]) -> list[S]:
             continue  # fragment
         # A digits-required rule for PHONE/ID spans was tried and removed: it cut the false holds on
         # summaries (26.9% -> 24.0%) but lost real identifiers (test privacy recall 0.922 -> 0.904).
+        if s.label in CONTACT and not re.search(r"[\d@؀-ۿ]", text[s.start:s.end]):
+            if all(w in CONTACT_WORDS or w in STOP for w in toks):
+                continue  # names the kind of contact, not a value
         if s.label in NAMED and not re.search(r"[؀-ۿ]", text[s.start:s.end]):
             if all(w in GEN or w in STOP or w in HONORIFICS for w in toks):
                 continue  # generic description, not a name
