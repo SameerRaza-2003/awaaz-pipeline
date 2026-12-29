@@ -169,13 +169,30 @@ async def test_macrodroid_call_waits_for_the_texts(monkeypatch):
     outbound.place_call("+923001234567", "Awaaz alert")
     (sms_url, sms_at), (call_url, call_at) = hits
     assert sms_url.endswith("/awaaz_sms") and call_url.endswith("/awaaz_call")
-    assert call_at - sms_at >= 0.3
+    assert call_at - sms_at >= 0.25  # the 0.3 s gap, minus Windows' ~15 ms timer resolution
 
     hits.clear()  # no recent text: the call goes at once
     monkeypatch.setattr(outbound, "_last_macrodroid_text", float("-inf"))
     t0 = time.monotonic()
     outbound.place_call("+923001234567", "Awaaz alert")
     assert hits[0][1] - t0 < 0.2
+
+
+async def test_whatsapp_is_announced_only_when_the_phone_sends_it(monkeypatch):
+    """SMS_ALSO_WHATSAPP means something only when MacroDroid sends the texts; a local number is stored as E.164."""
+    monkeypatch.setenv("SMS_ALSO_WHATSAPP", "true")
+    get_settings.cache_clear()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://t") as c:
+        sid = (await c.post("/api/sessions", json={"country": "PK"})).json()["session_id"]
+        assert (await c.get(f"/api/sessions/{sid}")).json()["whatsapp_with_sms"] is False  # Twilio texts: no WhatsApp
+
+        monkeypatch.setenv("SMS_PROVIDER", "macrodroid")
+        get_settings.cache_clear()
+        r = await c.put(f"/api/sessions/{sid}/settings", json={"trusted_contact": {"name": "Ayesha", "phone": "0300 1234567"}})
+        assert r.status_code == 200
+        s = (await c.get(f"/api/sessions/{sid}")).json()
+        assert s["whatsapp_with_sms"] is True and s["trusted_contact"]["phone"] == "+923001234567"
+        assert (await c.get("/healthz")).json()["whatsapp_with_sms"] is True
 
 
 async def test_default_contact_is_never_presented_as_her_own(monkeypatch):

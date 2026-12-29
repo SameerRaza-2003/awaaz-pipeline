@@ -45,6 +45,8 @@ export type SessionInfo = {
   locale: string;
   trusted_contact: { name: string; phone: string | null; has_discord?: boolean; is_default?: boolean } | null;
   signed_in?: boolean;
+  /** The server's text alerts also go out on WhatsApp (sent by the same phone). */
+  whatsapp_with_sms?: boolean;
   transcript: { role: "user" | "assistant"; text: string }[];
   drafts: Drafts | null;
   receipt: Receipt | null;

@@ -75,7 +75,11 @@ export function SetupDrawer({
         setHasDiscord(true);
         setDiscord("");
       }
-      setMsg({ ok: true, text: "Saved for this session." });
+      // Show the number as the server will dial it (03xx… becomes +92 3xx…), so a wrong country is visible now.
+      const saved = await api<SessionInfo>(`/api/sessions/${sessionId}`).catch(() => null);
+      const dialled = saved?.trusted_contact && !saved.trusted_contact.is_default ? saved.trusted_contact.phone : null;
+      if (dialled) setPhone(dialled);
+      setMsg({ ok: true, text: dialled ? `Saved for this session. We will use ${dialled}.` : "Saved for this session." });
     } catch (err) {
       setMsg({
         ok: false,
@@ -194,7 +198,7 @@ export function SetupDrawer({
               </div>
               <div>
                 <label htmlFor="tc-phone" className="text-small font-semibold">
-                  Their phone, for text and call
+                  Their phone, for calls, texts and WhatsApp
                 </label>
                 <input
                   id="tc-phone"

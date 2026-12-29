@@ -160,7 +160,9 @@ function ProfileForm({ profile, onSaved, onSignOut }: { profile: Profile; onSave
       });
       setDiscord("");
       onSaved(p);
-      setMsg({ ok: true, text: "Saved. New sessions will use this contact." });
+      const dialled = p.trusted_contact?.phone; // as the server will dial it: 03xx… becomes +92 3xx…
+      if (dialled) setPhone(dialled);
+      setMsg({ ok: true, text: dialled ? `Saved. New sessions will call and text ${dialled}.` : "Saved. New sessions will use this contact." });
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : "Could not save" });
     } finally {
@@ -199,7 +201,7 @@ function ProfileForm({ profile, onSaved, onSignOut }: { profile: Profile; onSave
             </div>
             <div>
               <label htmlFor="p-phone" className="text-small font-semibold">
-                Their phone, for text and call
+                Their phone, for calls, texts and WhatsApp
               </label>
               <input id="p-phone" type="tel" className="field mt-1" inputMode="tel" placeholder="+44 7700 900123" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>

@@ -76,6 +76,8 @@ def create_app(with_lifespan: bool = True) -> FastAPI:
             "ok": True,
             "outbound_mode": s.outbound_mode,
             "call_provider": s.call_provider,
+            "sms_provider": s.sms_provider,
+            "whatsapp_with_sms": s.whatsapp_with_sms,
             "alert_authorities": s.alert_authorities,
             "llm_configured": bool(s.openrouter_api_key) or llm.is_local(s.model_default) or bool(s.local_llm_agents),
             "local_llm_agents": s.local_llm_agents,
