@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     # hosted: Drafting Agent on the hosted model | local: police text from the record, public text from the local rewriter
     drafting_backend: Literal["hosted", "local"] = "hosted"
     classify_reports: bool = False  # fill harassment type / urgency with the local classifier when intake did not
+    classify_min_confidence: float = 0.90  # ml/scripts/calibrate_classifier.py: 93.6% accurate on real SafeCity dev, 94% coverage
     match_threshold_local: float = 0.50  # tuned on the AwaazBench dev split for the fine-tuned encoder
     matching_rerank: bool = False  # rerank the top communities with the local cross-encoder
     match_threshold_rerank: float = 0.50

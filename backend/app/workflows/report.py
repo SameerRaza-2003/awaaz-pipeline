@@ -201,7 +201,8 @@ async def fill_labels(session_id: str, state: dict[str, Any], record: dict[str, 
     res = await ml_client.classify(text)
     if res is None:
         return
-    if record.get("harassment_type") in (None, "", "other") and res.get("harassment_type_confidence", 0) >= 0.5:
+    confident = res.get("harassment_type_confidence", 0) >= get_settings().classify_min_confidence
+    if record.get("harassment_type") in (None, "", "other") and confident:
         record["harassment_type"] = res["harassment_type"]
     record["urgency_estimate"] = res.get("urgency")
     await bus.publish(session_id, "step", node="report_classifier",
