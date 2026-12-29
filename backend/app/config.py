@@ -29,7 +29,7 @@ class Settings(BaseSettings):
 
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    model_default: str = "deepseek/deepseek-v4-flash"
+    model_default: str = "deepseek/deepseek-v4.1-flash"  # chosen by evals/compare_models.py, see docs/MODEL_SELECTION.md
     model_drafting: str = ""
     embedding_provider: Literal["local", "openrouter", "fastembed", "hash"] = "openrouter"
     embedding_model: str = "baai/bge-m3"
