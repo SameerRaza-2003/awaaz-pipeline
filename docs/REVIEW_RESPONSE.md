@@ -21,7 +21,7 @@ For each comment this file records:
 | # | Topic | Status | Kind of work left |
 |---|---|---|---|
 | 1 | False alarms and fabricated reports | 🟡 | writing; one small addition |
-| 2 | Anonymity; what is shared with external LLMs | 🧠🟡 | writing (data-flow table); local mode is built |
+| 2 | Anonymity; what is shared with external LLMs | 🧠🟡 | local tagger + rewriter built and measured; data-flow table still to write |
 | 3 | Simulating complaint filing; Pakistani complaint mechanisms | 🟡 | writing; mapping table |
 | 4 | Escalation deadline, consent, withdrawal | 🟡 | **code + decisions from you** |
 | 5 | Trusted contact unavailable, no internet, location off | 🟡 | **code** |
@@ -29,14 +29,14 @@ For each comment this file records:
 | 7 | Storage, access, retention, deletion | 🟡 | **code + writing** |
 | 8 | 45 FRs → 2–3 per module | ⬜ | thesis document (needs your proposal file) |
 | 9 | Chapter 4 figures unreadable | ⬜ | thesis document (needs your figures) |
-| 10 | AI contribution | 🧠 | in progress |
+| 10 | AI contribution | 🧠✅ | done: AwaazBench + 4 trained models (`docs/WORK_DONE.md`) |
 | 11 | Justify the multi-agent design | ⬜ | writing + one measurement |
-| 12 | Bigger, Urdu / Roman Urdu evaluation set | 🧠✅ | done: about 11k records in 3 languages |
+| 12 | Bigger, Urdu / Roman Urdu evaluation set | 🧠✅ | done: 27 / 210 / 64 / 756 agent cases in 3 languages, and Urdu reporting (`docs/URDU_SUPPORT_AND_EVALUATION.md`) |
 | 13 | Separate tuning from testing (Fig 4.15) | 🧠✅ | done in method; redraw the figure |
-| 14 | Compare models on quality, reliability, latency, cost | 🧠🟡 | results arriving |
-| 15 | Quantitative evaluation and ablations | 🧠🟡 | results arriving |
+| 14 | Compare models on quality, reliability, latency, cost | 🧠✅ | done: 8 candidates, gates, deepseek-v4.1-flash chosen (`docs/MODEL_SELECTION.md`) |
+| 15 | Quantitative evaluation and ablations | 🧠✅ | done: CIs, paired tests, ablations (`docs/COMPONENT_EVALUATION.md`) |
 | 16 | End-to-end emergency latency; AI vs deterministic | ⬜ | **measurement script** (no GPU needed) |
-| 17 | Prompt injection, hallucination, leakage, failure cases | 🧠🟡 | adversarial results arriving; add a hallucination check |
+| 17 | Prompt injection, hallucination, leakage, failure cases | 🧠🟡 | adversarial split, judge-based hallucination check and leak rates done; failure-case catalogue to write |
 
 ---
 
