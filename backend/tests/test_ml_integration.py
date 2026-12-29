@@ -145,6 +145,14 @@ def test_local_llm_routing_needs_no_hosted_key(monkeypatch):
     assert llm.get_chat_model("alert_agent").model_name == "qwen3:14b"
 
 
+def test_emergency_agents_never_go_local_by_list(monkeypatch):
+    from app import llm
+    use(monkeypatch, LOCAL_LLM_AGENTS="*", LOCAL_LLM_MODEL="qwen3:14b", MODEL_DEFAULT="deepseek/deepseek-v4-flash")
+    assert llm.model_name_for("intake_agent") == "local:qwen3:14b"
+    assert llm.model_name_for("location_agent") == "deepseek/deepseek-v4-flash"
+    assert llm.model_name_for("alert_agent") == "deepseek/deepseek-v4-flash"
+
+
 async def test_local_drafts_use_the_rewriter_and_the_record(monkeypatch, server):
     from app.workflows import report
     rec = {"complainant_name": "Ayesha", "incident_summary": "Imran harassed me at Zarnab Textiles", "city_area": "Lahore"}

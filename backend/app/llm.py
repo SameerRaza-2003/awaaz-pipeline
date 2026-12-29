@@ -28,10 +28,15 @@ def set_model_override(fn: Callable[[str], BaseChatModel] | None) -> None:
 LOCAL_PREFIX = "local:"
 
 
+# Emergency agents stay on the hosted model even when LOCAL_LLM_AGENTS lists them (or "*"): on the agent eval
+# the local Qwen3-14B failed exactly these two tool calls and took ~39 s per step (evals/results/).
+HOSTED_ONLY = frozenset({"location_agent", "alert_agent"})
+
+
 def model_name_for(agent: str) -> str:
     s = get_settings()
     listed = {a.strip() for a in s.local_llm_agents.split(",") if a.strip()}
-    if "*" in listed or agent in listed:
+    if agent not in HOSTED_ONLY and ("*" in listed or agent in listed):
         return LOCAL_PREFIX + s.local_llm_model
     return s.drafting_model if agent == "drafting_agent" else s.model_default
 
