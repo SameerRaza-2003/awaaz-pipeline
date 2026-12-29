@@ -36,7 +36,13 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [input, setInput] = useState("");
+  // Her unsent words survive a reload or an accidental back. Kept in sessionStorage, which Quick Exit wipes.
+  const draftKey = `awaaz_draft_${sessionId}`;
+  const [input, setInput] = useState(() => (typeof window === "undefined" ? "" : (store.get(draftKey) ?? "")));
+  useEffect(() => {
+    if (input) store.set(draftKey, input);
+    else store.del(draftKey);
+  }, [input, draftKey]);
   const [pending, setPending] = useState<Msg | null>(null);
   const [dangerPrompt, setDangerPrompt] = useState(false);
   const [locating, setLocating] = useState(false);
