@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from app.api.guards import SPENDS
 from app.api.sessions import require_session
 from app.api.sse import event_stream, parse_last_id
 from app.config import get_settings
@@ -38,7 +39,7 @@ def _flow(e: report.FlowError) -> HTTPException:
     return HTTPException(e.status, e.message)
 
 
-@router.post("/sessions/{session_id}/report/start")
+@router.post("/sessions/{session_id}/report/start", dependencies=[SPENDS])
 async def start(session_id: str, body: StartIn):
     await require_session(session_id)
     try:
@@ -47,7 +48,7 @@ async def start(session_id: str, body: StartIn):
         raise _flow(e) from e
 
 
-@router.post("/sessions/{session_id}/messages")
+@router.post("/sessions/{session_id}/messages", dependencies=[SPENDS])
 async def message(session_id: str, body: MessageIn):
     await require_session(session_id)
     try:
@@ -56,7 +57,7 @@ async def message(session_id: str, body: MessageIn):
         raise _flow(e) from e
 
 
-@router.post("/sessions/{session_id}/report/revise")
+@router.post("/sessions/{session_id}/report/revise", dependencies=[SPENDS])
 async def revise(session_id: str, body: ReviseIn):
     await require_session(session_id)
     try:
@@ -66,7 +67,7 @@ async def revise(session_id: str, body: ReviseIn):
     return {"status": "drafting"}
 
 
-@router.post("/sessions/{session_id}/report/confirm")
+@router.post("/sessions/{session_id}/report/confirm", dependencies=[SPENDS])
 async def confirm(session_id: str, body: ConfirmIn):
     await require_session(session_id)
     try:
@@ -125,7 +126,8 @@ def demo_router() -> APIRouter:
 
     @demo.post("/reset")
     async def reset():
-        if not get_settings().enable_demo_routes:
+        # Wipes every case and has no login, so it never exists on a server the internet can reach.
+        if not get_settings().enable_demo_routes or get_settings().public_deployment:
             raise HTTPException(404)
         from app.demo import reset_all
 
