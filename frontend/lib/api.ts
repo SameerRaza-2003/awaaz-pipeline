@@ -89,7 +89,14 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     let msg = res.statusText;
     try {
       const j = await res.json();
-      msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail ?? j);
+      // FastAPI's validation errors are a list ("String should have at most 4000 characters"): show the first one as a
+      // sentence, never as JSON. Objects (the AI Control Center's field errors) stay JSON for the page to read.
+      msg =
+        typeof j.detail === "string"
+          ? j.detail
+          : Array.isArray(j.detail) && typeof j.detail[0]?.msg === "string"
+            ? `${j.detail[0].msg.replace(/^Value error, /, "")}.`
+            : JSON.stringify(j.detail ?? j);
     } catch {}
     throw new ApiError(res.status, msg);
   }
