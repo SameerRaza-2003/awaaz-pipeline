@@ -73,7 +73,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
     <div className="flex flex-1 items-center justify-center px-5 py-10">
       <form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-md border border-line bg-surface p-6">
         <div>
-          <h1 className="text-title font-semibold">Model gateway</h1>
+          <h1 className="text-title font-semibold">AI Control Center</h1>
           <p className="mt-1 text-small text-ink-2">Choose which model serves each task. Sign in with the reviewer account.</p>
         </div>
         <div>
@@ -404,7 +404,7 @@ export default function GatewayPage() {
   if (!st)
     return (
       <div className="flex flex-1 items-center justify-center px-5 py-10 text-ink-2">
-        {offline ? "Cannot reach the server. Reload to try again." : "Loading the gateway…"}
+        {offline ? "Cannot reach the server. Reload to try again." : "Loading the AI Control Center…"}
       </div>
     );
 
@@ -416,7 +416,7 @@ export default function GatewayPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col text-small">
-      <h1 className="sr-only">Model gateway</h1>
+      <h1 className="sr-only">AI Control Center</h1>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2 lg:px-6">
         <p className="min-w-0 flex-1 text-caption text-ink-2">Changes apply to new requests at once and are recorded in the audit log.</p>
         <button className="btn btn-secondary btn-compact" onClick={load}>
