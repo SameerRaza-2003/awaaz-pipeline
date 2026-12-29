@@ -3,6 +3,7 @@
 import { Check, Clock, EyeOff, Globe2, Lock, Send, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Drafts } from "@/lib/api";
+import { Lang } from "@/lib/language";
 import { ContactConsent, OversightContact } from "./ContactConsent";
 import { ICON, STROKE } from "./parts";
 
@@ -18,9 +19,18 @@ type Props = {
   setRevise: (r: { target: "public" | "police"; text: string } | null) => void;
   onRevise: () => void;
   onConfirm: (contact: OversightContact | null) => void;
+  lang?: Lang;
 };
 
-export function Review({ drafts, policeText, setPoliceText, privacy, busy, revise, setRevise, onRevise, onConfirm }: Props) {
+// The drafts are in English (the authorities, communities and press read English). A survivor who wrote in Urdu or
+// Roman Urdu is told why, in her own language, and that she can still change them.
+const ENGLISH_NOTE: Partial<Record<Lang, string>> = {
+  roman_ur:
+    "Yeh dono drafts English mein hain, kyunke hukaam aur communities English parhte hain. Aap inhein yahan khud badal sakti hain, ya Awaaz se dobara likhwa sakti hain. Bhejne se pehle kuch nahi jayega.",
+  ur: "یہ دونوں مسودے انگریزی میں ہیں، کیونکہ حکام اور تنظیمیں انگریزی پڑھتی ہیں۔ آپ انہیں یہاں خود بدل سکتی ہیں، یا آواز سے دوبارہ لکھوا سکتی ہیں۔ آپ کے بھیجنے سے پہلے کچھ نہیں جائے گا۔",
+};
+
+export function Review({ drafts, policeText, setPoliceText, privacy, busy, revise, setRevise, onRevise, onConfirm, lang = "en" }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [contact, setContact] = useState<OversightContact | null>(null);
   const contactMissing = contact !== null && contact.contact.trim().length < 5;
@@ -31,6 +41,11 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
       <div>
         <h2 className="text-title font-semibold">Read both versions before anything is sent</h2>
         <p className="mt-1 text-body text-ink-2">One goes only to the authorities. The other can be shared, and contains nothing that identifies you.</p>
+        {ENGLISH_NOTE[lang] && (
+          <p dir="auto" lang={lang === "ur" ? "ur" : undefined} className={`mt-3 rounded-md bg-info-soft px-4 py-3 text-body text-ink${lang === "ur" ? " urdu" : ""}`}>
+            {ENGLISH_NOTE[lang]}
+          </p>
+        )}
       </div>
 
       <section aria-labelledby="police-version" className="border-l-4 border-ink pl-4">
