@@ -509,6 +509,79 @@ faithfulness of the summary, where the hosted model is better (see 3a.4).
     every draft in either case.
   - A larger local model (8B QLoRA) is the obvious next step to close the faithfulness gap.
 
+### 3a.5 Production hardening: what changed before merging
+
+The question here was whether the models work as deployed, not only on the benchmark. Each check below
+found something; each fix is measured.
+
+- **The privacy gate, measured end to end.** The production gate was replayed on the hosted
+  rewriters' 2,550 real test drafts (`scripts/eval_narrative_extraction.py`). About 46% of those drafts
+  leak something, according to the gold spans.
+
+  | Gate | Leaking drafts caught (deepseek / gpt-4.1-mini) | Clean drafts flagged |
+  |---|---|---|
+  | Regex scanner only (production before this work) | **0.7% / 0.7%** | 0% |
+  | Scanner given the gold identifiers (ceiling for any extractor) | 80.2% / 85.2% | 33% |
+  | Scanner given the tagger's identifiers | 75.7% / 81.9% | 32% |
+  | **Full gate: scanner(tagger) + tagger on the draft** | **88.4% / 94.2%** | 62–67% |
+
+  - The old regex gate was **effectively blind to leaks** in free-text summaries; only the LLM review
+    behind it did any work.
+  - Tagger extraction is close to the ceiling. The remaining misses belong to the scanner's matching,
+    not to the extractor.
+  - Many "clean" drafts that get flagged in fact name a real area or landmark (Gulshan-e-Iqbal, F-7,
+    Hafeez Centre) or a phrase such as "the only female engineer on the third floor". The gold leak
+    check misses these. So the false-flag rate overstates the real cost. A flag sends the draft back for
+    a rewrite; it never publishes.
+- **A recall-biased tagger threshold was tested and not adopted** (`scripts/tune_tagger_threshold.py`).
+  - At P(O) ≥ 0.9, recall on real Urdu news rises from 0.714 to 0.814.
+  - But false holds on clean summaries double (27% → 56%).
+  - Used only for narrative extraction, it gains +0.7 points of catch for +4 points of false flags.
+  - Argmax stays. The threshold remains available (`decision.json` beside the model) for deployments
+    that want maximum recall.
+- **Post-processing, two more precision rules** (generic contact words such as "phone number" or
+  "social media account"; job roles tagged as names, such as "the director"):
+  - false holds 26.9% → **24.0%** on test (adversarial 30.3% → 27.4%);
+  - privacy recall 0.922 → 0.921 (adversarial 0.911 → 0.909).
+- **One embedder cannot serve both matching and duplicates.**
+
+  | Encoder | Matching nDCG@5 | Duplicates ROC-AUC |
+  |---|---|---|
+  | Matching model | 0.811 | 0.820 |
+  | Duplicate model | 0.456 | 0.983 |
+  | Trained jointly on both | 0.813 | 0.919 |
+
+  The server was configured with one embedder for both jobs, which would have made duplicate detection
+  *worse than the old bge-m3* (0.935). The server now runs two encoders (`embedder` and
+  `dup_embedder`), and duplicate linking asks for `kind="duplicate"`.
+- **Thresholds.** The backend defaults were placeholders. They now use the dev-tuned values:
+  - matching 0.55;
+  - reranker 0.72;
+  - duplicates 0.61;
+  - classifier confidence **0.90**, chosen on *real* SafeCity dev stories
+    (`scripts/calibrate_classifier.py`). Fill-in accuracy is 93.6% at 94% coverage on dev, and
+    **94.4% at 95.4% coverage on real test**, against 90.8% with no threshold. The model is
+    over-confident, so 0.5 filtered almost nothing.
+- **Bugs found by running the real server** (`HF_HUB_OFFLINE=1`, all six models):
+  - **Lazy loading.** The first rewrite took 26 s, past the backend's 20 s timeout, so the first
+    request after every restart fell back. Models now load at startup (first rewrite 6 s).
+  - **Rerank scale mismatch.** The server returned raw logits while the backend half-converted them to
+    probabilities, which put scores on mixed scales. It now returns probabilities, the scale the
+    threshold was tuned on.
+  - **The classifier downloaded the full pretrained XLM-R at every start,** only to overwrite it. It
+    now builds the encoder from a saved config, so it starts offline.
+- **Agents on a local LLM** (`evals/run_model_eval.py --quick`, Qwen3-14B Q5 via Ollama against
+  deepseek-v4-flash):
+
+  | | Tool calls | Privacy cases | Intake dialogues | Median step latency |
+  |---|---|---|---|---|
+  | deepseek-v4-flash | 9 / 9 | 5 / 5 | 2–3 / 3 | 3.1 s |
+  | Qwen3-14B local | 6 / 9 (**location and alert agents fail**) | 4 / 5 | 3 / 3 | 39 s |
+
+  **Decision:** agents stay hosted by default. `LOCAL_LLM_AGENTS` can never route the two emergency
+  agents locally (`llm.HOSTED_ONLY`, tested). Intake is the only agent with a local result good enough
+  to try. Both sets of numbers come from a 3-dialogue quick run, so they are indicative only.
+
 ---
 
 ## 3b. How the training works
@@ -678,18 +751,21 @@ fallback**: if the server is off, slow or broken, the backend keeps its current 
 | `PII_BACKEND=hybrid` | tagger + hosted extraction | `tools/privacy.py` |
 | (tagger on) | the final public-text check runs scanner → **local tagger** → LLM review. The tagger fails closed; its findings also go back to the Drafting Agent so it rewrites | `privacy.full_check`, `agents/drafting.py` |
 | `DRAFTING_BACKEND=local` | police text from the record template, public text from the local rewriter, then the same final gate | `workflows/report.py` |
-| `CLASSIFY_REPORTS=true` | fills harassment type when intake left it "other", and adds an urgency estimate | `workflows/report.py` |
-| `EMBEDDING_PROVIDER=local` | fine-tuned encoder for matching and duplicates, with its own dev-tuned thresholds | `embeddings.py`, `tools/similarity.py`, `abuse/cases.py` |
+| `CLASSIFY_REPORTS=true` | fills harassment type when intake left it "other" and the classifier is at least `CLASSIFY_MIN_CONFIDENCE` (0.90) sure, and adds an urgency estimate | `workflows/report.py` |
+| `EMBEDDING_PROVIDER=local` | fine-tuned matching encoder, plus a separate duplicate encoder, each with its dev-tuned threshold | `embeddings.py`, `tools/similarity.py`, `abuse/cases.py` |
+| `LOCAL_LLM_AGENTS=intake_agent,...` | runs the listed agents on the local Ollama model; the location and alert agents always stay hosted | `llm.py` |
 | `MATCHING_RERANK=true` | cross-encoder reranks the top 10 communities | `tools/similarity.py` |
 
-The integration has its own tests (`backend/tests/test_ml_integration.py`), 10 of them:
+The integration has its own tests (`backend/tests/test_ml_integration.py`), 13 of them:
 
 - each feature works with the server;
 - each feature falls back without it;
 - privacy fails closed when the tagger is down;
-- regex mode never calls the server.
+- regex mode never calls the server;
+- emergency agents never run locally;
+- duplicate linking uses the duplicate encoder.
 
-The full backend suite passes (209 tests). One existing test,
+The full backend suite passes (212 tests). One existing test,
 `test_filing_does_not_wait_for_the_model`, is timing-sensitive: it failed once while the machine was
 busy generating data, and passed 3 of 3 times on its own.
 
@@ -794,7 +870,7 @@ The full pipeline, start to finish:
 | 8 | Baselines: regex, regex + known names, 2 hosted LLMs | `run_experiments.sh baselines` | ✅ done (see 3.1) |
 | 9 | Tagger: 5 models, 3 seeds, source ablations, learning curve, cross-lingual | `run_experiments.sh tagger tagger_ablations tagger_extra followup` | ✅ done (mDeBERTa did not train; MuRIL 3 seeds) |
 | 9b | Human label check page (150 test records, stratified by language) | `scripts/make_check_page.py` → open `ml/data/check/check.html`; `scripts/score_check.py answers.json` | ✅ built, **waiting for you to check** |
-| 9c | Agents on a local LLM: `LOCAL_LLM_AGENTS` (per agent) or `MODEL_DEFAULT=local:<model>` (all), through Ollama | backend `llm.py` | ✅ code and tests done; **measurement after the GPU queue** (`make eval MODELS=local:hf.co/Qwen/Qwen3-14B-GGUF:Q5_K_M`) |
+| 9c | Agents on a local LLM: `LOCAL_LLM_AGENTS` (per agent) or `MODEL_DEFAULT=local:<model>` (all), through Ollama | backend `llm.py` | ✅ measured (quick run): not ready for the emergency agents, which are now forced to stay hosted |
 | 9d | LLM judge for the rewriter (hallucination, missing facts, leftover identifiers; same 150 reports for every system; judge = claude-haiku, not one of the systems) | `python -m awaazbench.judge` | ✅ done (found the invented-city problem, fixed in v3) |
 | 10 | Classifier: TF-IDF, multi-task, seeds, single-task, data ablations, mDeBERTa | `run_experiments.sh classifier` | ✅ done |
 | 11 | Matching: hash, BM25, 3 zero-shot encoders, 2 fine-tuned encoders, 2 rerankers, unseen-community holdout | `run_experiments.sh matching followup2` | ✅ done |
@@ -802,7 +878,7 @@ The full pipeline, start to finish:
 | 13 | Rewriter: 2 hosted models, Qwen3-4B zero-shot, LoRA v1 / v2 / v3 + judge | `run_experiments.sh rewriter followup followup2` | ✅ done (v3 chosen) |
 | 14 | Results report: tables, plots, failure cases | `python -m awaazbench.report` → `ml/results/REPORT.md` | ✅ done |
 | 15 | Update this document with the final numbers | – | ✅ done (section 3a) |
-| 16 | Point the ML server at the best models (`ml/serve.json`) | `uvicorn awaazbench.serve:app --port 8100` | ⬜ to do |
+| 16 | Point the ML server at the best models (`ml/serve.json`) | `uvicorn awaazbench.serve:app --port 8100` | ✅ done; all six models smoke-tested offline (section 3a.5) |
 | 17 | Turn the flags on in `.env` and run a real report end to end through the app | – | ⬜ to do |
 | 18 | Thesis material: dataset card, methodology figures, results chapter | – | ⬜ to do |
 | 19 | Push the branch, open a PR, merge | – | ⬜ to do (on request) |
