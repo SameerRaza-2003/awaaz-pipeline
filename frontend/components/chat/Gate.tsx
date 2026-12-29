@@ -88,8 +88,13 @@ function Countdown({ seconds, contactName, onSendNow, onCancel }: { seconds: num
   return (
     <div className="space-y-4" role="alert">
       <div className="flex items-center gap-4">
-        <span className="tabular flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-danger font-heading text-display text-on-fill">
-          {seconds}
+        {/* The ring drains over the whole cancel window, so the time left reads at a glance, not only as a digit. */}
+        <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full bg-danger font-heading text-display text-on-fill">
+          <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden>
+            <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
+            <circle className="countdown-ring" cx="32" cy="32" r="29" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" pathLength={100} />
+          </svg>
+          <span className="tabular relative">{seconds}</span>
         </span>
         <p className="text-lead">
           Alerting {contactName ?? "your trusted contact"} in {seconds} second{seconds === 1 ? "" : "s"}.

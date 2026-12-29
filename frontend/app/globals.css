@@ -415,6 +415,25 @@
   }
 }
 
+/* The emergency countdown: one ring that empties over the 3-second cancel window. */
+.countdown-ring {
+  stroke-dasharray: 100;
+  animation: countdown-drain 3s linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown-ring {
+    animation-name: none; /* a full ring, not an instantly empty one that would look like time is up */
+  }
+}
+@keyframes countdown-drain {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+
 /* ---------------- companion ---------------- */
 
 .companion {
