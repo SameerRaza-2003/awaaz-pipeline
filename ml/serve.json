@@ -1,0 +1,7 @@
+{
+  "tagger": "models/tagger-xlmr-base/final",
+  "classifier": "models/classifier-cls-xlmr-base",
+  "embedder": "models/match-e5-ft",
+  "reranker": "models/rerank-ft",
+  "rewriter": "models/rewriter-qwen3-4b-lora-v3/adapter"
+}
