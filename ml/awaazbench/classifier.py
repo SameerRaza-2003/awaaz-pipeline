@@ -21,7 +21,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from torch import nn
-from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import AutoConfig, AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
 
 from .schema import HARASSMENT_TYPES, URGENCY
 
@@ -55,9 +55,10 @@ def targets(recs: list[dict], task: str) -> np.ndarray:
 
 
 class MultiHead(nn.Module):
-    def __init__(self, name: str, tasks: list[str]):
+    def __init__(self, name: str, tasks: list[str], encoder_config=None):
         super().__init__()
-        self.enc = AutoModel.from_pretrained(name)
+        # inference passes the saved encoder config, so no pretrained weights are downloaded just to be overwritten
+        self.enc = AutoModel.from_config(encoder_config) if encoder_config is not None else AutoModel.from_pretrained(name)
         hid = self.enc.config.hidden_size
         self.drop = nn.Dropout(0.1)
         # keys are prefixed: "type" would clash with nn.Module attributes inside a ModuleDict
@@ -80,7 +81,8 @@ class Classifier:
         self.tasks, self.max_len = cfg["tasks"], cfg["max_len"]
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self.tok = AutoTokenizer.from_pretrained(str(path))
-        self.model = MultiHead(cfg["base"], self.tasks)
+        enc_cfg = AutoConfig.from_pretrained(str(path / "encoder")) if (path / "encoder").exists() else None
+        self.model = MultiHead(cfg["base"], self.tasks, enc_cfg)
         self.model.load_state_dict(torch.load(path / "model.pt", map_location="cpu"))
         self.model.to(self.device).eval()
 
@@ -259,6 +261,7 @@ def main() -> None:
             out = MODELS / f"classifier-{a.run}"
             out.mkdir(parents=True, exist_ok=True)
             torch.save(model.state_dict(), out / "model.pt")
+            model.enc.config.save_pretrained(str(out / "encoder"))
             tok.save_pretrained(str(out))
             (out / "config.json").write_text(json.dumps({"base": a.model, "tasks": a.tasks, "max_len": a.max_len}))
 
