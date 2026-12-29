@@ -2,6 +2,7 @@
 
 import { ArrowUp, Check, Loader2, RotateCcw, Settings2, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Companion, Mood } from "@/components/Companion";
 import { DEMO_CONTACT, Emergency, EmergencyState } from "@/components/chat/Emergency";
 import { Gate, HelpProps, HelpStates, helpActive } from "@/components/chat/Gate";
 import { EmergencyNumbers, ICON, Message, Msg, STROKE, Typing } from "@/components/chat/parts";
@@ -388,17 +389,34 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
   };
   const showHelpShortcut = ["ask_report", "intake", "drafting", "review"].includes(phase) && !helpActive(help);
   const step = STEP[phase];
+  // The companion's face says what is happening; the words beside it say the same thing for screen readers.
+  const mood: Mood =
+    phase === "safe" || phase === "sent"
+      ? "relieved"
+      : inEmergency
+        ? "serious"
+        : busy || phase === "drafting" || phase === "sending"
+          ? "thinking"
+          : phase === "intake"
+            ? "listening"
+            : "idle";
+  const moodWord =
+    mood === "relieved" ? (phase === "safe" ? "You are marked safe" : "Your report was sent") : mood === "serious" ? "Alerting your contact" : mood === "thinking" ? "Working on it" : mood === "listening" ? "Listening" : null;
 
   // ---------------- render ----------------
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-14 items-center gap-2 border-b border-line px-5 sm:px-8">
+      <div className="flex min-h-16 items-center gap-3 border-b border-line bg-surface/60 px-4 sm:px-8">
+        <Companion mood={mood} size={46} nudge={input.length} className="-my-1 shrink-0" />
         <p className="min-w-0 text-small leading-tight text-ink-2">
           <span className="block font-semibold text-ink">Private session</span>
-          {step && !inEmergency && (
+          {step && !inEmergency ? (
             <span className="tabular block truncate text-caption">
               Step {step[0]} of 4<span className="hidden sm:inline">: {step[1]}</span>
+              {moodWord && <span className="text-accent-ink"> · {moodWord}</span>}
             </span>
+          ) : (
+            moodWord && <span className="block truncate text-caption text-accent-ink">{moodWord}</span>
           )}
         </p>
         <div className="ml-auto flex items-center gap-2">

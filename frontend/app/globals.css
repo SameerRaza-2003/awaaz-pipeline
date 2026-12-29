@@ -26,6 +26,12 @@
   --hold-soft: #f6ead3;
   --info: #2c5682;
   --info-soft: #e4ecf5;
+  /* Brand accent: plum, from the companion's kameez. Never used for danger or for "safe". */
+  --accent: #5e3f78;
+  --accent-ink: #4f3366;
+  --accent-soft: #eee6f3;
+  --glow-a: #ead9f2;
+  --glow-b: #f8e3c4;
 
   --scrim: rgb(20 17 14 / 0.55);
   --shadow-overlay-value: 0 1px 2px rgb(20 17 14 / 0.08), 0 12px 32px rgb(20 17 14 / 0.16);
@@ -60,6 +66,11 @@
     --hold-soft: #30250f;
     --info: #8db4e8;
     --info-soft: #18233a;
+    --accent: #c9a8e3;
+    --accent-ink: #dcc3ef;
+    --accent-soft: #2a2232;
+    --glow-a: #2c2136;
+    --glow-b: #2f2414;
     --scrim: rgb(0 0 0 / 0.65);
     --shadow-overlay-value: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
     color-scheme: dark;
@@ -95,6 +106,9 @@
   --color-hold-soft: var(--hold-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
   --color-scrim: var(--scrim);
 
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
@@ -322,6 +336,188 @@
   .scroll-thin {
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
+  }
+
+  /* A raised panel: one border, one soft shadow. */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 2px rgb(20 17 14 / 0.04), 0 12px 32px -20px rgb(20 17 14 / 0.22);
+  }
+
+  /* The two main calls to action get depth, so they read as the thing to press. */
+  .btn-lift.btn-danger {
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.15) inset, 0 14px 30px -14px color-mix(in srgb, var(--danger) 75%, transparent);
+  }
+  .btn-lift.btn-primary {
+    box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--ink) 60%, transparent);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-full);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface));
+    color: var(--accent-ink);
+    font-size: var(--text-caption);
+    font-weight: 600;
+  }
+
+  /* Soft colour behind the hero, from the companion's palette. Static: no motion. */
+  .glow {
+    background:
+      radial-gradient(42rem 28rem at 85% 10%, var(--glow-a), transparent 65%),
+      radial-gradient(36rem 26rem at 0% 100%, var(--glow-b), transparent 60%),
+      var(--paper);
+  }
+
+  /* Frosted header. Falls back to the solid paper colour where backdrop blur is not supported. */
+  .glass {
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--paper);
+    }
+  }
+
+  /* Speech bubble with a tail pointing at the companion. */
+  .bubble {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 28px -18px rgb(20 17 14 / 0.3);
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    left: 2rem;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    transform: rotate(45deg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bubble.bubble-lg-center::after {
+    left: calc(50% - 7px);
+  }
+}
+
+/* ---------------- companion ---------------- */
+
+.companion {
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+}
+.companion-head {
+  transform-origin: 120px 150px;
+  transition: transform 260ms var(--ease);
+}
+.companion-nod {
+  animation: companion-nod 260ms var(--ease);
+}
+.companion-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 70ms linear;
+}
+.companion-pupil {
+  transition: transform 180ms var(--ease);
+}
+.companion-feature {
+  transition: d 220ms var(--ease);
+}
+.companion-breathe {
+  animation: companion-breathe 5s ease-in-out infinite;
+}
+.companion-wave {
+  transition: opacity 200ms var(--ease);
+}
+.companion-hand {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.companion-hello .companion-hand {
+  animation: companion-wave 0.9s ease-in-out 2;
+}
+.companion-dots circle,
+.companion-float {
+  animation: companion-rise 1.4s ease-in-out infinite;
+}
+.companion-dots circle:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.companion-dots circle:nth-child(3) {
+  animation-delay: 0.36s;
+}
+.companion-arcs path {
+  animation: companion-arc 1.2s ease-out infinite;
+}
+.companion-arcs path:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.companion-serious .companion-breathe {
+  animation-duration: 3s;
+}
+
+@keyframes companion-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+@keyframes companion-nod {
+  50% {
+    transform: rotate(-5deg) translateY(3px);
+  }
+}
+@keyframes companion-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(16deg);
+  }
+  75% {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes companion-rise {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@keyframes companion-arc {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 

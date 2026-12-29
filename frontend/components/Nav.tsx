@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, UserRound } from "lucide-react";
+import { AudioLines, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -30,6 +30,9 @@ function DownBanner() {
 function Wordmark({ sub }: { sub?: string }) {
   return (
     <Link href="/" className="mr-2 flex min-h-11 items-center gap-2 sm:mr-6" aria-label="Awaaz home">
+      <span className="grid h-8 w-8 place-items-center rounded-md bg-accent text-on-fill" aria-hidden>
+        <AudioLines size={18} strokeWidth={2} />
+      </span>
       <span className="font-heading text-title font-semibold leading-none tracking-tight">Awaaz</span>
       {sub && <span className="ml-1 border-l border-line pl-3 text-small font-semibold text-ink-2">{sub}</span>}
     </Link>
@@ -102,7 +105,7 @@ export function Nav() {
   ];
 
   return (
-    <header className="sticky top-0 z-(--z-header) border-b border-line bg-paper">
+    <header className="glass sticky top-0 z-(--z-header) border-b border-line">
       <nav aria-label="Main" className="mx-auto flex h-(--header-h) w-full max-w-screen-2xl items-center gap-1 px-3 sm:px-6">
         <Wordmark />
         {links.map((l) => (
@@ -111,7 +114,7 @@ export function Nav() {
             href={l.href}
             aria-current={path === l.href ? "page" : undefined}
             className={`flex min-h-11 items-center whitespace-nowrap px-2 text-small sm:px-3 ${
-              path === l.href ? "font-semibold text-ink underline decoration-2 underline-offset-8" : "text-ink-2 hover:text-ink"
+              path === l.href ? "font-semibold text-ink underline decoration-accent decoration-2 underline-offset-8" : "text-ink-2 hover:text-ink"
             }`}
           >
             <span className="hidden sm:inline">{l.label}</span>
