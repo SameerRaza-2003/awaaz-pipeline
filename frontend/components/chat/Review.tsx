@@ -68,6 +68,7 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
           id="police-text"
           dir="auto"
           className="field mt-3 min-h-64 resize-y text-small leading-relaxed"
+          maxLength={20000}
           value={policeText}
           onChange={(e) => setPoliceText(e.target.value)}
         />
@@ -153,6 +154,7 @@ export function Review({ drafts, policeText, setPoliceText, privacy, busy, revis
             className="field text-body"
             dir="auto"
             rows={3}
+            maxLength={1000}
             autoFocus
             placeholder={revise.target === "police" ? "For example: the date was the 12th, not the 2nd" : "For example: leave out the name of the market"}
             value={revise.text}

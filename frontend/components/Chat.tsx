@@ -20,6 +20,9 @@ type Props = {
   onOpenSetup: () => void;
 };
 
+/** The server accepts at most this many characters per message (backend/app/api/report.py). */
+const MESSAGE_MAX = 4000;
+
 const STEP: Record<string, [number, string]> = {
   ask_report: [1, "Check-in"],
   intake: [2, "What happened"],
@@ -619,6 +622,13 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                     That&apos;s all
                   </button>
                 </div>
+                {/* Shown only near the server's limit, so a long account is never cut off by surprise. */}
+                {input.length > MESSAGE_MAX - 500 && (
+                  <span id="composer-count" className={`tabular ml-auto font-mono text-caption ${input.length >= MESSAGE_MAX ? "text-hold" : "text-muted"}`}>
+                    {input.length}/{MESSAGE_MAX}
+                    {input.length >= MESSAGE_MAX && <span className="font-sans"> · send this, then continue in a new message</span>}
+                  </span>
+                )}
               </div>
               <form
                 className="flex items-end gap-2"
@@ -636,6 +646,8 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                   dir="auto"
                   rows={1}
                   className="field max-h-40 min-h-12 flex-1 resize-none"
+                  maxLength={MESSAGE_MAX}
+                  aria-describedby={input.length > MESSAGE_MAX - 500 ? "composer-count" : undefined}
                   placeholder="Write in English, Roman Urdu or اردو"
                   value={input}
                   onChange={(e) => {
