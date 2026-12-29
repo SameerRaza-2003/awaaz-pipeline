@@ -28,6 +28,8 @@ type Props = {
   em: EmergencyState;
   contactName: string;
   contactPhone: string | null;
+  /** The server's text alert also goes out on WhatsApp. */
+  whatsapp?: boolean;
   isDefault: boolean;
   now: number;
   busy: boolean;
@@ -56,17 +58,20 @@ function channelState(d: any, finished: boolean): { state: RowState; note: strin
   }
 }
 
-export function Emergency({ phase, em, contactName, contactPhone, isDefault, now, busy, onSafe, onNewSession, onOpenSetup }: Props) {
+export function Emergency({ phase, em, contactName, contactPhone, whatsapp, isDefault, now, busy, onSafe, onNewSession, onOpenSetup }: Props) {
   const [showMap, setShowMap] = useState(false);
   const { primary } = useEmergency();
   const safe = phase === "safe";
   const channels = [
-    { key: "sms", label: "Text message", icon: MessageSquare, ...channelState(em.sms, em.finished) },
+    { key: "sms", label: whatsapp ? "Text message and WhatsApp" : "Text message", icon: MessageSquare, ...channelState(em.sms, em.finished) },
     { key: "call", label: "Phone call", icon: Phone, ...channelState(em.call, em.finished) },
     { key: "discord", label: "Discord", icon: Globe2, ...channelState(em.discord, em.finished) },
   ];
-  const reached = channels.filter((c) => c.state === "done").map((c) => ({ sms: "text", call: "call", discord: "Discord" })[c.key]!);
+  const reached = channels
+    .filter((c) => c.state === "done")
+    .map((c) => ({ sms: whatsapp ? "text and WhatsApp" : "text", call: "call", discord: "Discord" })[c.key]!);
   const loc = em.location;
+  const helpText = loc?.maps_link ? `I need help. This is where I am: ${loc.maps_link}` : "I need help. Please call me now.";
 
   let headline: string;
   let detail: string;
@@ -120,15 +125,21 @@ export function Emergency({ phase, em, contactName, contactPhone, isDefault, now
         )}
 
         {!safe && contactPhone && (
-          <section className="grid grid-cols-2 gap-3 px-5 pb-5 sm:px-8" aria-label={`Reach ${contactName} yourself`}>
-            <a className="btn btn-secondary !min-h-14" href={`tel:${contactPhone}`}>
+          <section className="grid grid-cols-2 gap-3 px-5 pb-5 sm:grid-cols-3 sm:px-8" aria-label={`Reach ${contactName} yourself`}>
+            <a className="btn btn-secondary col-span-2 !min-h-14 sm:col-span-1" href={`tel:${contactPhone}`}>
               <Phone size={ICON.md} strokeWidth={STROKE} aria-hidden /> Call {short(contactName)}
             </a>
+            <a className="btn btn-secondary !min-h-14" href={`sms:${contactPhone}?body=${encodeURIComponent(helpText)}`}>
+              <MessageSquare size={ICON.md} strokeWidth={STROKE} aria-hidden /> Text location
+            </a>
+            {/* wa.me wants the international number as digits only; contactPhone is already E.164 from the server. */}
             <a
               className="btn btn-secondary !min-h-14"
-              href={`sms:${contactPhone}?body=${encodeURIComponent(loc?.maps_link ? `I need help. This is where I am: ${loc.maps_link}` : "I need help. Please call me now.")}`}
+              href={`https://wa.me/${contactPhone.replace(/\D/g, "")}?text=${encodeURIComponent(helpText)}`}
+              target="_blank"
+              rel="noreferrer"
             >
-              <MessageSquare size={ICON.md} strokeWidth={STROKE} aria-hidden /> Text location
+              <WhatsAppIcon /> WhatsApp location
             </a>
           </section>
         )}
@@ -234,6 +245,16 @@ export function Emergency({ phase, em, contactName, contactPhone, isDefault, now
         )}
       </div>
     </div>
+  );
+}
+
+/** lucide has no brand icons: a speech bubble with a handset, drawn in the same stroke style. */
+function WhatsAppIcon() {
+  return (
+    <svg width={ICON.md} height={ICON.md} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z" />
+      <path d="M9 9.2c.2 1.9 1.9 3.9 3.9 4.6l1-1 1.8.8-.3 1.4c-3.4.3-7-3.3-6.7-6.7l1.4-.3.8 1.8z" />
+    </svg>
   );
 }
 

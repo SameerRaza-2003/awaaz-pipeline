@@ -26,7 +26,7 @@ async def fresh_env(tmp_path, monkeypatch):
     monkeypatch.setenv("NEWS_EMAIL_BASE", "")
     monkeypatch.setenv("DEFAULT_TRUSTED_CONTACT", "")
     # Tests never depend on the developer's local .env provider setup.
-    for k, v in {"SMS_PROVIDER": "twilio", "CALL_PROVIDER": "twilio", "MACRODROID_URL": "", "MACRODROID_CALL_URL": "",
+    for k, v in {"SMS_PROVIDER": "twilio", "CALL_PROVIDER": "twilio", "SMS_ALSO_WHATSAPP": "false", "MACRODROID_URL": "", "MACRODROID_CALL_URL": "",
                  "TWILIO_ACCOUNT_SID": "", "TWILIO_AUTH_TOKEN": "", "TWILIO_FROM_NUMBER": "", "OUTBOUND_ALLOWLIST": "",
                  "POLICE_DEMO_USER": "officer", "POLICE_DEMO_PASSWORD": "awaaz-demo", "POLICE_OFFICE": "Central Office", "POLICE_EXTRA_ACCOUNTS": "",
                  "OVERSIGHT_USER": "oversight", "OVERSIGHT_PASSWORD": "awaaz-oversight", "OVERSIGHT_EXTRA_ACCOUNTS": "",

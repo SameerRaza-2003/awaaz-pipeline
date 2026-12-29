@@ -427,6 +427,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
           contactName={em.defaultContact ? DEMO_CONTACT : (contactName ?? "your trusted contact")}
           isDefault={em.defaultContact || !!tc?.is_default}
           contactPhone={tc?.phone ?? null}
+          whatsapp={!!session?.whatsapp_with_sms}
           now={now}
           busy={busy}
           onSafe={onSafe}

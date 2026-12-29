@@ -92,6 +92,7 @@ async def get_session(session_id: str):
         "country": row.country,
         "locale": row.locale,
         "trusted_contact": trusted_contact_view(contact, discord),
+        "whatsapp_with_sms": get_settings().whatsapp_with_sms,
         "signed_in": bool(row.user_id),
         "transcript": state.get("transcript", []),
         "drafts": state.get("drafts"),

@@ -426,6 +426,9 @@ All settings live in [.env.example](.env.example).
 **MacroDroid (free calls and SMS).** On a spare Android phone with a SIM, create a webhook macro `awaaz_call` that calls the trusted contact and, optionally, `awaaz_sms` that sends an SMS from the `to` and `text` variables. Set `CALL_PROVIDER=macrodroid`, `SMS_PROVIDER=macrodroid` and `MACRODROID_URL`.
 The SMS macro can also send the same text on WhatsApp (MacroDroid's WhatsApp Send action, after Send SMS). Texts always go first;
 when both run on the same phone, the call waits `MACRODROID_CALL_GAP_S` (8 s) after the last text so WhatsApp is not cut off.
+Set `SMS_ALSO_WHATSAPP=true` so the emergency screen tells her the alert went by text and WhatsApp. Whatever the setting, the
+screen offers Call, Text location and WhatsApp location buttons to reach the contact herself. Phone numbers in any common
+local or international form are stored as E.164 using her country, and the setup screens show the number that will be dialled.
 Give each macro exactly one Webhook trigger with its own identifier: a macro with a blank identifier answers every webhook.
 
 **Discord.** The trusted contact creates a private channel and a webhook. The survivor pastes the URL in **Setup** and can send a test. In sandbox mode, add `discord:*` to the allowlist.

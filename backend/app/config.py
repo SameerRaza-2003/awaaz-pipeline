@@ -70,6 +70,11 @@ class Settings(BaseSettings):
     # The SMS macro may also send WhatsApp, which needs the phone's screen. A call placed right after would take the
     # screen over, so the call waits this long after the last text to the same phone (texts always go first).
     macrodroid_call_gap_s: float = 8.0
+    sms_also_whatsapp: bool = False  # the MacroDroid SMS macro also sends the text on WhatsApp; the app then says so
+
+    @property
+    def whatsapp_with_sms(self) -> bool:
+        return self.sms_also_whatsapp and self.sms_provider == "macrodroid"
 
     @property
     def macrodroid_sms_endpoint(self) -> str:
@@ -228,7 +233,7 @@ class Settings(BaseSettings):
 
 
 def normalize_phone(value: str, country: str | None = None) -> str | None:
-    """Any common way of writing a number (03120051793, 0092 312..., +92 312...) -> E.164, using the
+    """Any common way of writing a number (03001234567, 0092 300..., +92 300...) -> E.164, using the
     person's country for local formats. None if it is not a valid number."""
     import phonenumbers
 
