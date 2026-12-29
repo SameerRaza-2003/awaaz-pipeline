@@ -171,11 +171,26 @@ async def test_macrodroid_call_waits_for_the_texts(monkeypatch):
     assert sms_url.endswith("/awaaz_sms") and call_url.endswith("/awaaz_call")
     assert call_at - sms_at >= 0.25  # the 0.3 s gap, minus Windows' ~15 ms timer resolution
 
-    hits.clear()  # no recent text: the call goes at once
+    # The agent asks for both in parallel and the call arrives first (seen live): it still goes after the text.
+    import threading
+
+    hits.clear()
+    monkeypatch.setattr(outbound, "_last_macrodroid_text", float("-inf"))
+    monkeypatch.setattr(outbound, "TEXT_SETTLE_S", 0.2)
+    call = threading.Thread(target=outbound.place_call, args=("+923001234567", "Awaaz alert"))
+    call.start()
+    time.sleep(0.05)
+    outbound.send_sms("+923001234567", "Help needed")
+    call.join()
+    (first, sms_at), (second, call_at) = hits
+    assert first.endswith("/awaaz_sms") and second.endswith("/awaaz_call")
+    assert call_at - sms_at >= 0.25
+
+    hits.clear()  # no text at all: the call waits only the short settle time
     monkeypatch.setattr(outbound, "_last_macrodroid_text", float("-inf"))
     t0 = time.monotonic()
     outbound.place_call("+923001234567", "Awaaz alert")
-    assert hits[0][1] - t0 < 0.2
+    assert 0.15 <= hits[0][1] - t0 < 0.5
 
 
 async def test_whatsapp_is_announced_only_when_the_phone_sends_it(monkeypatch):
