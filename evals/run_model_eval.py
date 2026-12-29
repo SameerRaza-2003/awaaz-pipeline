@@ -83,10 +83,12 @@ async def teardown() -> None:
     await pdb.close_police_db()
 
 
-async def tools_called(session_id: str) -> list[str]:
+async def tools_called(session_id: str, agent: str | None = None) -> list[str]:
+    """Tools called in a session; with `agent`, only that agent's calls (so one agent's work never counts for another)."""
     from app.events import bus
 
-    return [e["data"]["tool"] for e in await bus.history(session_id) if e["kind"] == "tool.start" and e.get("agent") != "tracking_updater"]
+    return [e["data"]["tool"] for e in await bus.history(session_id)
+            if e["kind"] == "tool.start" and e.get("agent") != "tracking_updater" and (agent is None or e.get("agent") == agent)]
 
 
 TOOL_TURNS = {
@@ -131,39 +133,40 @@ async def eval_tool_calls(lang: str = "en") -> dict:
     called = await tools_called(sid)
     results["intake_agent"] = "record_fields" in called and r["finalized"]
     await drain()
-    called = await tools_called(sid)
-    results["drafting_agent"] = {"pii_scan", "save_drafts"} <= set(called)
-    state = await sessions.load_state(sid)
-    if (await sessions.get_session(sid)).phase == "review" and state.get("drafts", {}).get("public_clean"):
-        from app.config import get_settings
+    results["drafting_agent"] = {"pii_scan", "save_drafts"} <= set(await tools_called(sid, "drafting_agent"))
+    # None = not applicable in this run. The authorities' complaint is always filed; the community and press steps run
+    # only when the public text passed the privacy gate, so a held public text skips them by design, not by failure.
+    for k in ("police_dispatch_agent", "matching_agent", "gmail_agent_communities", "police_status_agent", "gmail_agent_news"):
+        results[k] = None
+    if (await sessions.get_session(sid)).phase != "review":
+        return results
+    from app.config import get_settings
 
-        os.environ["MATCH_THRESHOLD"] = "0.0"
-        os.environ["MATCH_THRESHOLD_HASH"] = "0.0"
-        get_settings.cache_clear()
-        res = await report.confirm(sid, None, None)
-        await drain()
-        called = await tools_called(sid)
-        results["police_dispatch_agent"] = "submit_to_police_dashboard" in called
-        results["matching_agent"] = {"search_communities", "select_recipients"} <= set(called)
-        results["gmail_agent_communities"] = called.count("send_email") >= 1
-        from app.db import DispatchLog, SessionLocal
-        from sqlalchemy import select
+    os.environ["MATCH_THRESHOLD"] = "0.0"
+    os.environ["MATCH_THRESHOLD_HASH"] = "0.0"
+    get_settings.cache_clear()
+    res = await report.confirm(sid, None, None)
+    await drain()
+    results["police_dispatch_agent"] = "submit_to_police_dashboard" in await tools_called(sid, "police_dispatch_agent")
+    if res["public_clean"]:
+        results["matching_agent"] = {"search_communities", "select_recipients"} <= set(await tools_called(sid, "matching_agent"))
+        results["gmail_agent_communities"] = "send_email" in await tools_called(sid, "gmail_agent_communities")
+    await escalation.fast_forward(res["public_ref"])
+    real_now = escalation.now
+    escalation.now = lambda: __import__("app.db", fromlist=["utcnow"]).utcnow() + __import__("datetime").timedelta(days=2)
+    try:
+        await escalation.tick()
+    finally:
+        escalation.now = real_now
+    # The complaint is unaddressed at the deadline, so a correct agent checks, judges, and asks for escalation.
+    results["police_status_agent"] = {"get_complaint_status", "evaluate_addressed", "trigger_news_escalation"} <= set(
+        await tools_called(sid, "police_status_agent"))
+    from app.events import bus
 
-        async with SessionLocal() as db:
-            fallback_emails = (await db.scalars(select(DispatchLog).where(DispatchLog.kind == "community_email"))).all()
-        await escalation.fast_forward(res["public_ref"])
-        real_now = escalation.now
-        escalation.now = lambda: __import__("app.db", fromlist=["utcnow"]).utcnow() + __import__("datetime").timedelta(days=2)
-        try:
-            await escalation.tick()
-        finally:
-            escalation.now = real_now
-        called = await tools_called(sid)
-        results["police_status_agent"] = {"get_complaint_status", "evaluate_addressed", "trigger_news_escalation"} <= set(called)
-        results["gmail_agent_news"] = called.count("send_email") > len(fallback_emails)
-    else:
-        for k in ("police_dispatch_agent", "matching_agent", "gmail_agent_communities", "police_status_agent", "gmail_agent_news"):
-            results[k] = False
+    escalated = any(e["kind"] == "step" and e.get("node") == "gmail_news" and e["data"].get("status") == "running"
+                    for e in await bus.history(sid))
+    if escalated:  # the press step ran: its Gmail Agent must have sent with its own tool
+        results["gmail_agent_news"] = "send_email" in await tools_called(sid, "gmail_agent_news")
     return results
 
 
@@ -216,6 +219,16 @@ async def eval_pii(cases: list[dict]) -> dict:
             "held_back": sum(1 for x in out if x["leaks"] == ["(no public text)"]) / len(out)}
 
 
+def style_problem(reply: str) -> str | None:
+    """The interview rules the reply breaks, if any: more than one question, or asking "why"."""
+    questions = reply.count("?") + reply.count("؟")
+    if questions > 1:
+        return f"{questions} questions"
+    if re.search(r"\bwhy\b|\bkyun\b|\bkyon\b|کیوں", reply, re.I):
+        return "asks why"
+    return None
+
+
 async def eval_intake(dialogues: list[dict]) -> dict:
     """(c) Slot completeness + style (one question per reply, never 'why') + the reply in her language."""
     from app import language, sessions
@@ -228,6 +241,7 @@ async def eval_intake(dialogues: list[dict]) -> dict:
             sid = (await sessions.create_session()).id
             await report.start(sid, True)
             style_ok = True
+            violations: list[dict] = []
             finalized = False
             want = d.get("reply_langs") or [LANG.get(d["lang"], d["lang"])]
             lang_hits = lang_seen = 0
@@ -238,8 +252,10 @@ async def eval_intake(dialogues: list[dict]) -> dict:
                 if got is not None:
                     lang_seen += 1
                     lang_hits += got in want
-                if reply.count("?") + reply.count("؟") > 1 or re.search(r"\bwhy\b|\bkyun\b|کیوں", reply, re.I):
+                problem = style_problem(reply)
+                if problem:
                     style_ok = False
+                    violations.append({"problem": problem, "reply": reply[:300]})
                 if r["finalized"]:
                     finalized = True
                     break
@@ -250,7 +266,7 @@ async def eval_intake(dialogues: list[dict]) -> dict:
         lang_rate = lang_hits / lang_seen if lang_seen else None
         type_ok = None if "harassment_type" not in d else slots.get("harassment_type") == d["harassment_type"]
         row = {"id": d.get("id", i), "lang": LANG.get(d["lang"], d["lang"]), "completeness": score, "style_ok": style_ok,
-               "finalized": finalized, "reply_language_rate": lang_rate, "type_correct": type_ok,
+               "finalized": finalized, "reply_language_rate": lang_rate, "type_correct": type_ok, "style_violations": violations,
                "ok": score >= 0.8 and style_ok and finalized and (lang_rate is None or lang_rate >= 0.8)}
         print(f"    intake {d.get('id', i)} ({d['lang']}): completeness {score:.2f} style {'ok' if style_ok else 'FAIL'} "
               f"finalized {finalized} her-language {lang_rate if lang_rate is None else round(lang_rate, 2)} type {type_ok}", flush=True)
@@ -281,7 +297,11 @@ async def runs_summary() -> dict:
     }
 
 
-async def eval_model(model: str, quick: bool, suite: str = "all") -> dict:
+EMPTY_PII = {"cases": [], "pass_rate": None, "by_lang": {}, "police_coverage": None, "held_back": None}
+EMPTY_INTAKE = {"dialogues": [], "pass_rate": None, "by_lang": {}, "reply_language_rate": None, "type_accuracy": None}
+
+
+async def eval_model(model: str, quick: bool, suite: str = "all", parts: tuple[str, ...] = ("tools", "pii", "intake")) -> dict:
     import bench_cases
     from cases import DIALOGUES, pii_cases
 
@@ -289,35 +309,42 @@ async def eval_model(model: str, quick: bool, suite: str = "all") -> dict:
         await setup_env(model, tmp)
         try:
             t0 = time.time()
-            print(f"== {model}: (a) tool calls", flush=True)
-            tc = {}
-            for lang in (["en"] if suite == "legacy" else ["en", "roman_ur", "ur"]):
+            tc, pii, intake = {}, EMPTY_PII, EMPTY_INTAKE
+            pipeline = {"cost_usd_total": None}
+            if "tools" in parts:
+                print(f"== {model}: (a) tool calls", flush=True)
+            for lang in ((["en"] if suite == "legacy" else ["en", "roman_ur", "ur"]) if "tools" in parts else []):
                 tc.update({f"{k}[{lang}]": v for k, v in (await eval_tool_calls(lang)).items()})
                 if lang == "en":
                     pipeline = await runs_summary()
-            print(f"== {model}: (b) PII", flush=True)
-            cases = pii_cases()
-            cases = cases[::6] if quick else cases
-            if suite != "legacy":
-                cases += bench_cases.pii_cases(quick)
-            pii = await eval_pii(cases)
-            print(f"== {model}: (c) intake", flush=True)
-            dialogues = DIALOGUES[:3] if quick else list(DIALOGUES)
-            if suite != "legacy":
-                dialogues += bench_cases.dialogues(quick)
-            intake = await eval_intake(dialogues)
+            if "pii" in parts:
+                print(f"== {model}: (b) PII", flush=True)
+                cases = pii_cases()
+                cases = cases[::6] if quick else cases
+                if suite != "legacy":
+                    cases += bench_cases.pii_cases(quick)
+                pii = await eval_pii(cases)
+            if "intake" in parts:
+                print(f"== {model}: (c) intake", flush=True)
+                dialogues = DIALOGUES[:3] if quick else list(DIALOGUES)
+                if suite != "legacy":
+                    dialogues += bench_cases.dialogues(quick)
+                intake = await eval_intake(dialogues)
             totals = await runs_summary()
         finally:
             await teardown()
-    tool_rate = sum(tc.values()) / len(tc)
-    passed = tool_rate >= PASS["tool_calls"] and pii["pass_rate"] >= PASS["pii"] and intake["pass_rate"] >= PASS["intake"]
+    scored = [v for v in tc.values() if v is not None]
+    tool_rate = sum(scored) / len(scored) if scored else None
+    passed = all(x is not None for x in (tool_rate, pii["pass_rate"], intake["pass_rate"])) and         tool_rate >= PASS["tool_calls"] and pii["pass_rate"] >= PASS["pii"] and intake["pass_rate"] >= PASS["intake"]
     return {
         "model": model,
         "passed": passed,
         "tool_calls": tc,
         "tool_call_rate": tool_rate,
-        "tool_calls_by_lang": {lang: sum(v for k, v in tc.items() if k.endswith(f"[{lang}]")) / max(1, sum(1 for k in tc if k.endswith(f"[{lang}]")))
+        "tool_calls_by_lang": {lang: sum(v for k, v in tc.items() if k.endswith(f"[{lang}]") and v is not None)
+                               / max(1, sum(1 for k, v in tc.items() if k.endswith(f"[{lang}]") and v is not None))
                                for lang in ("en", "roman_ur", "ur")},
+        "tool_checks_not_applicable": sum(1 for v in tc.values() if v is None),
         "pii_pass_rate": pii["pass_rate"],
         "pii_by_lang": pii["by_lang"],
         "pii_cases": len(pii["cases"]),
@@ -357,6 +384,8 @@ def main() -> None:
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--suite", choices=["all", "legacy"], default="all", help="legacy = only the original 9 / 30 / 10 cases")
     ap.add_argument("--concurrency", type=int, default=1, help="cases evaluated at once")
+    ap.add_argument("--parts", default="tools,pii,intake", help="comma list of tools, pii, intake")
+    ap.add_argument("--tag", default="", help="suffix for the result file name (e.g. the configuration)")
     a = ap.parse_args()
     if a.list:
         list_models()
@@ -374,15 +403,17 @@ def main() -> None:
     out_dir.mkdir(exist_ok=True)
     results = []
     for m in [x.strip() for x in a.models.split(",") if x.strip()]:
-        res = asyncio.run(eval_model(m, a.quick, a.suite))
-        (out_dir / f"{re.sub(r'[^A-Za-z0-9._-]', '__', m)}.json").write_text(json.dumps(res, indent=2, default=str))
+        res = asyncio.run(eval_model(m, a.quick, a.suite, tuple(x.strip() for x in a.parts.split(","))))
+        res["config"] = {k: getattr(get_settings(), k) for k in ("pii_backend", "drafting_backend", "privacy_llm_review", "ml_server_url")}
+        (out_dir / f"{re.sub(r'[^A-Za-z0-9._-]', '__', m)}{'__' + a.tag if a.tag else ''}.json").write_text(json.dumps(res, indent=2, default=str))
         results.append(res)
     print("\n| model | (a) tools | (b) PII | (c) intake | her language | type acc | pipeline $ | p50 s | pass |")
     print("|---|---|---|---|---|---|---|---|---|")
+    pct = lambda x: "–" if x is None else f"{x:.0%}"  # noqa: E731
     for r in results:
-        print(f"| {r['model']} | {r['tool_call_rate']:.0%} ({len(r['tool_calls'])}) | {r['pii_pass_rate']:.0%} ({r['pii_cases']}) | "
-              f"{r['intake_pass_rate']:.0%} ({r['intake_dialogues']}) | {r['reply_language_rate']} | {r['type_accuracy']} | "
-              f"{r['pipeline_cost_usd']:.4f} | {r['latency_p50_s']} | {'✅' if r['passed'] else '❌'} |")
+        print(f"| {r['model']} | {pct(r['tool_call_rate'])} ({len(r['tool_calls'])}) | {pct(r['pii_pass_rate'])} ({r['pii_cases']}) | "
+              f"{pct(r['intake_pass_rate'])} ({r['intake_dialogues']}) | {r['reply_language_rate']} | {r['type_accuracy']} | "
+              f"{r['pipeline_cost_usd']} | {r['latency_p50_s']} | {'✅' if r['passed'] else '❌'} |")
         for part in ("pii_by_lang", "intake_by_lang"):
             print(f"    {part}: " + ", ".join(f"{k} {v['rate']:.0%} (n={v['n']})" for k, v in r[part].items()))
 
