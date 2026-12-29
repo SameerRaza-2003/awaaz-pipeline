@@ -76,7 +76,7 @@ def pii_section() -> str:
         if not by or (name in base and base[name]["split"] != "test"):
             continue
         label = f"baseline: {r['method']}" if name in base else f"tagger: {name}"
-        rows.append([label] + [by.get(l, {}).get("privacy", {}).get("recall") for l in ("en", "roman_ur", "ur", "mixed")])
+        rows.append([label] + [by.get(lang, {}).get("privacy", {}).get("recall") for lang in ("en", "roman_ur", "ur", "mixed")])
     lines += ["### Privacy recall by language", "", table(["system", "en", "roman_ur", "ur", "mixed"], rows), ""]
 
     main = tag.get("xlmr-base")
@@ -236,8 +236,8 @@ def rewriter_section() -> str:
         rows.append([r["system"], t["identifier_leak_rate"], t["docs_with_leak"], a.get("docs_with_leak"),
                      invented_city_rate(name), t["rougeL"], t["bertscore_f1"], t["empty_rate"], t["seconds_per_doc"],
                      t["cost_usd"]])
-        lang_rows.append([r["system"]] + [t["by_lang"].get(l, {}).get("identifier_leak_rate") for l in ("en", "roman_ur", "ur", "mixed")])
-        label_rows.append([r["system"]] + [t["per_label_leak_rate"].get(l) for l in ("PERSON", "ORG", "LOCATION", "PHONE", "QUASI_ID", "DATE")])
+        lang_rows.append([r["system"]] + [t["by_lang"].get(lang, {}).get("identifier_leak_rate") for lang in ("en", "roman_ur", "ur", "mixed")])
+        label_rows.append([r["system"]] + [t["per_label_leak_rate"].get(lab) for lab in ("PERSON", "ORG", "LOCATION", "PHONE", "QUASI_ID", "DATE")])
     judge_lines = []
     if judge:
         jrows = [[n, s["n"], s["failed"], s["mean_faithfulness"], s["summaries_with_unsupported_facts"],

@@ -150,7 +150,6 @@ def _validated_report(agent_report: LocationReport, truth: LocationReport) -> Lo
 
 
 async def run(session_id: str, emergency_id: int) -> dict[str, Any]:
-    s = get_settings()
     name, call_to, sms_to = await resolve_recipients(session_id)
     discord_url = await get_contact_discord(session_id)
     sender = await account_name(session_id)

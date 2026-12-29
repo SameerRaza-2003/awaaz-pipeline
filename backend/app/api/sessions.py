@@ -11,7 +11,7 @@ from app.api.sse import event_stream, parse_last_id
 from app.config import get_settings, normalize_phone, normalize_recipient
 from app.events import bus
 from app.agents.emergency_agents import send_discord
-from app.outbound import discord_recipient, is_valid_recipient
+from app.outbound import discord_recipient
 from app.workflows import emergency
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
