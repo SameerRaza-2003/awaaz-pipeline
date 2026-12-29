@@ -28,10 +28,10 @@ Test split (synthetic test + SafeCity-seeded test; never used for tuning).
 
 | system | strict F1 | privacy recall | leak rate | char precision | privacy F2 | docs fully protected | ms/doc | cost $ |
 |---|---|---|---|---|---|---|---|---|
-| baseline: llm:deepseek/deepseek-v4-flash | 0.860 | 0.885 | 0.115 | 0.956 | 0.899 | 0.616 | 37.490 | 0.060 |
-| baseline: llm:openai/gpt-4.1-mini | 0.818 | 0.881 | 0.118 | 0.942 | 0.893 | 0.600 | 62.230 | 0.335 |
-| baseline: regex | 0.241 | 0.149 | 0.851 | 0.995 | 0.180 | 0.025 | 0.530 | – |
-| baseline: regex_known | 0.372 | 0.673 | 0.327 | 0.975 | 0.718 | 0.206 | 1.170 | – |
+| baseline: llm:deepseek/deepseek-v4-flash | 0.861 | 0.889 | 0.111 | 0.957 | 0.901 | 0.618 | 37.680 | 0.062 |
+| baseline: llm:openai/gpt-4.1-mini | 0.815 | 0.880 | 0.120 | 0.941 | 0.892 | 0.588 | 64.990 | 0.336 |
+| baseline: regex | 0.241 | 0.149 | 0.851 | 0.995 | 0.180 | 0.025 | 0.390 | – |
+| baseline: regex_known | 0.372 | 0.673 | 0.327 | 0.975 | 0.718 | 0.206 | 0.860 | – |
 | tagger: abl-no-synthetic | 0.792 | 0.903 | 0.097 | 0.964 | 0.914 | 0.651 | 1.080 | 0.000 |
 | tagger: abl-no-urdu-ner | 0.813 | 0.922 | 0.078 | 0.955 | 0.928 | 0.715 | 1.180 | 0.000 |
 | tagger: abl-synthetic-only | 0.802 | 0.922 | 0.078 | 0.944 | 0.926 | 0.711 | 1.110 | 0.000 |
@@ -57,8 +57,8 @@ Reliability, xlmr-base over 3 seeds: strict F1 0.809 ± 0.003, privacy recall 0.
 
 | system | en | roman_ur | ur | mixed |
 |---|---|---|---|---|
-| baseline: llm:deepseek/deepseek-v4-flash | 0.924 | 0.863 | 0.864 | 0.902 |
-| baseline: llm:openai/gpt-4.1-mini | 0.910 | 0.862 | 0.870 | 0.895 |
+| baseline: llm:deepseek/deepseek-v4-flash | 0.924 | 0.868 | 0.869 | 0.902 |
+| baseline: llm:openai/gpt-4.1-mini | 0.907 | 0.864 | 0.863 | 0.897 |
 | baseline: regex | 0.149 | 0.160 | 0.123 | 0.158 |
 | baseline: regex_known | 0.668 | 0.682 | 0.676 | 0.642 |
 | tagger: abl-no-synthetic | 0.910 | 0.900 | 0.897 | 0.906 |
@@ -101,8 +101,8 @@ Reliability, xlmr-base over 3 seeds: strict F1 0.809 ± 0.003, privacy recall 0.
 
 | system | privacy recall | strict F1 |
 |---|---|---|
-| baseline: llm:deepseek/deepseek-v4-flash | 0.891 | 0.851 |
-| baseline: llm:openai/gpt-4.1-mini | 0.891 | 0.828 |
+| baseline: llm:deepseek/deepseek-v4-flash | 0.883 | 0.852 |
+| baseline: llm:openai/gpt-4.1-mini | 0.897 | 0.826 |
 | baseline: regex | 0.147 | 0.242 |
 | baseline: regex_known | 0.653 | 0.431 |
 | tagger: abl-no-synthetic | 0.884 | 0.758 |
@@ -163,6 +163,7 @@ Reliability, xlmr-base over 3 seeds: strict F1 0.809 ± 0.003, privacy recall 0.
 
 | run | type acc (synthetic) | type macro-F1 (synthetic) | type acc (SafeCity real) | type macro-F1 (SafeCity real) | urgency macro-F1 | recall of 'immediate' | type macro-F1 (adversarial) | ms/doc | ms/doc CPU |
 |---|---|---|---|---|---|---|---|---|---|
+| calibration | – | – | – | – | – | – | – | – | – |
 | cls-no-real | 0.969 | 0.967 | 0.859 | 0.661 | 0.948 | 0.992 | 0.951 | 1.184 | 107.110 |
 | cls-real-only | 0.392 | 0.322 | 0.927 | 0.799 | – | – | 0.344 | 1.187 | 107.080 |
 | cls-tfidf | 0.949 | 0.946 | 0.877 | 0.683 | 0.898 | 0.961 | 0.903 | 0.771 | – |
@@ -184,6 +185,8 @@ Selection threshold tuned on dev, applied to test.
 | st:BAAI/bge-m3 (production threshold 0.50) | – | – | – | – | 0.279 | 0.444 | 0.343 | – |
 | st:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | 0.270 | 0.414 | 0.297 | 0.289 | 0.227 | 0.237 | 0.232 | 2.520 |
 | st:intfloat/multilingual-e5-base | 0.357 | 0.517 | 0.420 | 0.376 | 0.220 | 0.291 | 0.251 | 5.570 |
+| ft:joint-e5-ft | 0.813 | 0.977 | 0.982 | 0.964 | 0.956 | 0.735 | 0.831 | 75.120 |
+| ft:dup-e5-ft | 0.456 | 0.628 | 0.564 | 0.487 | 0.358 | 0.295 | 0.324 | 3.450 |
 | ft:match-e5-ft | 0.811 | 0.975 | 0.982 | 0.963 | 0.946 | 0.630 | 0.756 | 3.490 |
 | ft:match-minilm-ft | 0.802 | 0.967 | 0.978 | 0.948 | 0.925 | 0.702 | 0.799 | 1.190 |
 | ce[cross-encoder/mmarco-mMiniLMv2-L12-H384-v1]<-ft:match-e5-ft | 0.850 | 0.967 | 0.977 | 0.951 | 0.929 | 0.944 | 0.936 | 5.680 |
@@ -211,6 +214,8 @@ Fine-tuned models are trained without 10 of the 40 communities and every method 
 | st:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | 0.849 | 0.787 | 0.690 | 0.660 | 0.142 | 0.114 | – | – |
 | st:intfloat/multilingual-e5-base | 0.909 | 0.897 | 0.827 | 0.858 | 0.114 | 0.108 | – | – |
 | ft:dup-e5-ft | 0.983 | 0.972 | 0.898 | 0.966 | 0.084 | 0.106 | – | – |
+| ft:match-e5-ft | 0.820 | 0.770 | 0.664 | 0.622 | 0.160 | 0.094 | – | – |
+| ft:joint-e5-ft | 0.919 | 0.909 | 0.832 | 0.872 | 0.100 | 0.129 | – | – |
 
 ## 5. Anonymising rewriter (report -> English public summary)
 
@@ -272,3 +277,95 @@ Invented city: the output names a city the report gives no basis for (no spellin
 - **local:qwen3-4b-lora**, `test-00702`: leaked [['DATE', '12 October 2023']]. Output: "A university student in Multan reported that a shopkeeper at a local clothing store harassed her on 12 October 2023. After she left the store, he followed her to a nearby bakery, where he tried to get her phone number an…"
 - **base:Qwen/Qwen3-4B-Instruct-2507**, `test-00808`: leaked [['PERSON', 'Talha Awan']]. Output: "A woman living alone in a residential area of Wapda Town, previously occupied by a medical family, reported repeated unannounced visits and unreasonable demands from the landlord, Talha Awan. The landlord reportedly exer…"
 - **base:Qwen/Qwen3-4B-Instruct-2507**, `test-00587`: leaked [['DATE', 'January 5'], ['PHONE', '+92 315 4286473']]. Output: "A former classmate reportedly initiated persistent communication with a colleague via Instagram and WhatsApp starting January 5. The individual also received calls from a number +92 315 4286473. The complainant states th…"
+
+## 6. Confidence intervals and significance
+
+95% intervals from a bootstrap that resamples whole documents; paired comparisons use an exact McNemar test on the same items (identifiers, documents or queries) and a paired bootstrap for differences. Built by `python -m awaazbench.significance`.
+
+### Identifier detection, test
+
+| system | privacy recall [95% CI] | strict F1 [95% CI] |
+|---|---|---|
+| regex | 0.149 [0.138, 0.161] | 0.241 [0.225, 0.258] |
+| regex_known | 0.673 [0.661, 0.686] | 0.372 [0.357, 0.388] |
+| deepseek_zero_shot | 0.889 [0.880, 0.897] | 0.861 [0.852, 0.870] |
+| gpt41mini_zero_shot | 0.880 [0.871, 0.889] | 0.815 [0.805, 0.826] |
+| tagger_raw | 0.920 [0.912, 0.927] | 0.812 [0.800, 0.823] |
+| tagger | 0.921 [0.913, 0.930] | 0.871 [0.863, 0.880] |
+
+| comparison | question | recall difference [95% CI] | McNemar p | strict F1 difference |
+|---|---|---|---|---|
+| tagger vs deepseek_zero_shot | trained local tagger vs the hosted production LLM | +0.033 [+0.025, +0.040] | < 0.001 | +0.010 (p 0.022) |
+| tagger vs gpt41mini_zero_shot | trained local tagger vs a second hosted LLM | +0.041 [+0.033, +0.050] | < 0.001 | +0.056 (p < 0.001) |
+| tagger vs regex | trained tagger vs the production regex scanner | +0.772 [+0.759, +0.784] | < 0.001 | +0.630 (p < 0.001) |
+| tagger vs tagger_raw | ablation: post-processing on vs off (recall) | +0.001 [-0.003, +0.006] | 0.589 | +0.059 (p < 0.001) |
+| regex_known vs regex | ablation: giving the scanner the survivor's own names | +0.524 [+0.511, +0.538] | < 0.001 | +0.131 (p < 0.001) |
+
+### Identifier detection, adversarial
+
+| system | privacy recall [95% CI] | strict F1 [95% CI] |
+|---|---|---|
+| regex | 0.147 [0.128, 0.166] | 0.242 [0.213, 0.271] |
+| regex_known | 0.653 [0.626, 0.678] | 0.431 [0.402, 0.459] |
+| deepseek_zero_shot | 0.883 [0.866, 0.898] | 0.852 [0.834, 0.870] |
+| gpt41mini_zero_shot | 0.897 [0.879, 0.912] | 0.826 [0.806, 0.845] |
+| tagger_raw | 0.908 [0.892, 0.924] | 0.784 [0.760, 0.806] |
+| tagger | 0.909 [0.893, 0.924] | 0.853 [0.836, 0.869] |
+
+| comparison | question | recall difference [95% CI] | McNemar p | strict F1 difference |
+|---|---|---|---|---|
+| tagger vs deepseek_zero_shot | trained local tagger vs the hosted production LLM | +0.026 [+0.008, +0.043] | 0.006 | +0.001 (p 0.871) |
+| tagger vs gpt41mini_zero_shot | trained local tagger vs a second hosted LLM | +0.013 [-0.005, +0.031] | 0.188 | +0.027 (p 0.008) |
+| tagger vs regex | trained tagger vs the production regex scanner | +0.762 [+0.741, +0.784] | < 0.001 | +0.611 (p < 0.001) |
+| tagger vs tagger_raw | ablation: post-processing on vs off (recall) | +0.001 [-0.009, +0.011] | 1.000 | +0.069 (p < 0.001) |
+| regex_known vs regex | ablation: giving the scanner the survivor's own names | +0.506 [+0.481, +0.531] | < 0.001 | +0.189 (p < 0.001) |
+
+### Report classifier (harassment type): XLM-R vs TF-IDF
+
+| test set | XLM-R accuracy | TF-IDF accuracy | macro-F1 | difference CI | McNemar p |
+|---|---|---|---|---|---|
+| real_safecity_test | 0.922 [0.900, 0.943] | 0.877 [0.850, 0.902] | 0.796 vs 0.683 | [+0.039, +0.180] | < 0.001 |
+| synthetic_test | 0.979 [0.968, 0.987] | 0.949 [0.933, 0.963] | 0.978 vs 0.946 | [+0.014, +0.049] | < 0.001 |
+
+### Community matching (941 test queries)
+
+| method | nDCG@5 | P@1 |
+|---|---|---|
+| bge-m3 (production) | 0.422 [0.405, 0.437] | 0.421 [0.389, 0.453] |
+| e5 fine-tuned | 0.811 [0.801, 0.820] | 0.963 [0.950, 0.975] |
+| e5 fine-tuned + reranker | 0.850 [0.839, 0.860] | 0.951 [0.936, 0.964] |
+
+| comparison | question | nDCG@5 difference | p | McNemar p (P@1) |
+|---|---|---|---|---|
+| e5 fine-tuned vs bge-m3 (production) | contrastive fine-tuning vs the production encoder | +0.389 [+0.373, +0.405] | < 0.001 | < 0.001 |
+| e5 fine-tuned + reranker vs e5 fine-tuned | ablation: cross-encoder reranker on vs off | +0.039 [+0.032, +0.045] | < 0.001 | 0.126 |
+
+### Privacy gate components, drafts by hosted-deepseek-v4-flash (597 leaking of 1275)
+
+| gate | leaking drafts caught [95% CI] | clean drafts flagged |
+|---|---|---|
+| regex only | 0.007 [0.002, 0.013] | 0.000 |
+| scanner + tagger identifiers | 0.757 [0.722, 0.791] | 0.319 |
+| tagger on draft only | 0.828 [0.796, 0.858] | 0.512 |
+| full gate | 0.884 [0.858, 0.909] | 0.622 |
+
+| comparison | question | caught only by first | caught only by second | McNemar p |
+|---|---|---|---|---|
+| scanner + tagger identifiers vs regex only | adding tagger-extracted identifiers to the scanner | 448 | 0 | < 0.001 |
+| full gate vs scanner + tagger identifiers | adding the tagger on the draft itself | 76 | 0 | < 0.001 |
+| full gate vs tagger on draft only | adding the scanner to the tagger | 34 | 0 | < 0.001 |
+
+### Privacy gate components, drafts by hosted-gpt-4.1-mini (573 leaking of 1275)
+
+| gate | leaking drafts caught [95% CI] | clean drafts flagged |
+|---|---|---|
+| regex only | 0.007 [0.002, 0.014] | 0.001 |
+| scanner + tagger identifiers | 0.819 [0.789, 0.852] | 0.318 |
+| tagger on draft only | 0.911 [0.888, 0.934] | 0.566 |
+| full gate | 0.942 [0.923, 0.960] | 0.667 |
+
+| comparison | question | caught only by first | caught only by second | McNemar p |
+|---|---|---|---|---|
+| scanner + tagger identifiers vs regex only | adding tagger-extracted identifiers to the scanner | 465 | 0 | < 0.001 |
+| full gate vs scanner + tagger identifiers | adding the tagger on the draft itself | 71 | 0 | < 0.001 |
+| full gate vs tagger on draft only | adding the scanner to the tagger | 18 | 0 | < 0.001 |
