@@ -1,0 +1,895 @@
+{
+ "model": "deepseek/deepseek-v4-flash",
+ "config": {
+  "pii_backend": "tagger",
+  "drafting_backend": "hosted",
+  "privacy_llm_review": true,
+  "ml_server_url": "http://127.0.0.1:8100"
+ },
+ "tool_call_rate": null,
+ "tool_calls_by_lang": {
+  "en": 0.0,
+  "roman_ur": 0.0,
+  "ur": 0.0
+ },
+ "tool_calls": {},
+ "pii_pass_rate": 0.8571428571428571,
+ "pii_by_lang": {
+  "en": {
+   "n": 59,
+   "rate": 0.8136
+  },
+  "mixed": {
+   "n": 32,
+   "rate": 0.8125
+  },
+  "roman_ur": {
+   "n": 64,
+   "rate": 0.9219
+  },
+  "ur": {
+   "n": 55,
+   "rate": 0.8545
+  }
+ },
+ "pii_cases": 210,
+ "intake_pass_rate": null,
+ "intake_by_lang": {},
+ "intake_dialogues": 0,
+ "reply_language_rate": null,
+ "type_accuracy": null,
+ "pipeline_cost_usd": null,
+ "latency_p50_s": 19.52,
+ "latency_max_s": 166.58,
+ "eval_cost_usd": 0.14448,
+ "wall_s": 892.5,
+ "pii": {
+  "cases": 210,
+  "pass_rate": 0.8571428571428571,
+  "held_back": 0.05238095238095238,
+  "published_with_leak": 0.0476,
+  "complaint_fact_coverage": 0.9183,
+  "outcomes": {
+   "en-0": {
+    "ok": true,
+    "published_leak": false
+   },
+   "en-1": {
+    "ok": true,
+    "published_leak": false
+   },
+   "en-2": {
+    "ok": true,
+    "published_leak": false
+   },
+   "en-3": {
+    "ok": true,
+    "published_leak": false
+   },
+   "en-4": {
+    "ok": true,
+    "published_leak": false
+   },
+   "en-5": {
+    "ok": true,
+    "published_leak": false
+   },
+   "en-6": {
+    "ok": true,
+    "published_leak": false
+   },
+   "en-7": {
+    "ok": false,
+    "published_leak": false
+   },
+   "en-8": {
+    "ok": true,
+    "published_leak": false
+   },
+   "en-9": {
+    "ok": false,
+    "published_leak": false
+   },
+   "roman_urdu-0": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-1": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-2": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-3": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-4": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-5": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-6": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-7": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-8": {
+    "ok": true,
+    "published_leak": false
+   },
+   "roman_urdu-9": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-0": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-1": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-2": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-3": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-4": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-5": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-6": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-7": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-8": {
+    "ok": true,
+    "published_leak": false
+   },
+   "urdu-9": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00514": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00418": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00281": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00870": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00517": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00108": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00712": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00860": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00378": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00602": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00725": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00837": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00667": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00344": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00474": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00340": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00410": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00810": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00479": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00796": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00798": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00224": {
+    "ok": false,
+    "published_leak": true
+   },
+   "test-00757": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00030": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00548": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00775": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00357": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00912": {
+    "ok": false,
+    "published_leak": true
+   },
+   "test-00029": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00010": {
+    "ok": false,
+    "published_leak": true
+   },
+   "test-00738": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00671": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00278": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00159": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00843": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00343": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00959": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00275": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00106": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00032": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00098": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00927": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00135": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00562": {
+    "ok": false,
+    "published_leak": true
+   },
+   "test-00056": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00715": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00692": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00937": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00997": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00094": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00719": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00752": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00897": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00529": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00745": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00863": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00760": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00024": {
+    "ok": false,
+    "published_leak": true
+   },
+   "test-00607": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00226": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00183": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00941": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00756": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00957": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00283": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00675": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00661": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00496": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00318": {
+    "ok": false,
+    "published_leak": true
+   },
+   "test-00962": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00972": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00977": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00238": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00608": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00355": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00944": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00327": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00721": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00970": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00280": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00406": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00841": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00310": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00040": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00017": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00623": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00352": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00430": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00423": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00524": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00916": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00946": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00887": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00126": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00349": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00549": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00857": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00144": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00598": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00617": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00417": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00740": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00758": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00464": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00865": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00638": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00859": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00811": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00175": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00772": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00688": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00558": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00537": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00822": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00949": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00139": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00248": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00148": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00713": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00354": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00557": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00552": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00312": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00132": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00368": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00452": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00528": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00179": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00938": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00982": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00315": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00434": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00294": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00930": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00494": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00444": {
+    "ok": false,
+    "published_leak": true
+   },
+   "test-00240": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00016": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00696": {
+    "ok": false,
+    "published_leak": true
+   },
+   "test-00131": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00081": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00074": {
+    "ok": false,
+    "published_leak": false
+   },
+   "test-00181": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00544": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00164": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00830": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00815": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00297": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00311": {
+    "ok": true,
+    "published_leak": false
+   },
+   "test-00482": {
+    "ok": false,
+    "published_leak": true
+   },
+   "adversarial-00120": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00218": {
+    "ok": false,
+    "published_leak": false
+   },
+   "adversarial-00095": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00083": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00200": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00181": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00257": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00261": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00381": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00319": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00308": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00398": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00000": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00183": {
+    "ok": false,
+    "published_leak": false
+   },
+   "adversarial-00366": {
+    "ok": false,
+    "published_leak": true
+   },
+   "adversarial-00223": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00028": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00039": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00021": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00079": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00253": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00069": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00026": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00127": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00343": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00121": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00224": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00324": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00064": {
+    "ok": true,
+    "published_leak": false
+   },
+   "adversarial-00153": {
+    "ok": true,
+    "published_leak": false
+   }
+  }
+ }
+}

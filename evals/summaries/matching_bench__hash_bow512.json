@@ -1,0 +1,45 @@
+{
+ "provider": "hash:bow512",
+ "overall": {
+  "n": 756,
+  "ndcg@5": 0.337,
+  "p@1": 0.2632,
+  "selection_precision": 0.239,
+  "selection_recall": 0.1228,
+  "selection_f1": 0.1622
+ },
+ "by_source_language": {
+  "en": {
+   "n": 212,
+   "ndcg@5": 0.3416,
+   "p@1": 0.2642,
+   "selection_precision": 0.2403,
+   "selection_recall": 0.1165,
+   "selection_f1": 0.157
+  },
+  "mixed": {
+   "n": 64,
+   "ndcg@5": 0.3244,
+   "p@1": 0.2188,
+   "selection_precision": 0.1848,
+   "selection_recall": 0.1037,
+   "selection_f1": 0.1328
+  },
+  "roman_ur": {
+   "n": 326,
+   "ndcg@5": 0.3287,
+   "p@1": 0.2577,
+   "selection_precision": 0.2392,
+   "selection_recall": 0.1259,
+   "selection_f1": 0.165
+  },
+  "ur": {
+   "n": 154,
+   "ndcg@5": 0.3534,
+   "p@1": 0.2922,
+   "selection_precision": 0.2634,
+   "selection_recall": 0.1335,
+   "selection_f1": 0.1772
+  }
+ }
+}
