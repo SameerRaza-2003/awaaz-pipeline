@@ -49,6 +49,7 @@ CANDIDATES = [
     "openai/gpt-oss-20b",
 ]
 EMERGENCY = ("location_agent", "alert_agent")
+AGENT_TIMEOUT_S = 45  # backend AGENT_TIMEOUT_S: a slower agent step times out into its template fallback
 
 
 def slug(model: str) -> str:
@@ -177,13 +178,22 @@ def select(summaries: list[dict]) -> dict:
                 if p < 0.05 and rate(b, t) > rate(s, t):
                     worse[t] = {"best": b["model"], "p": float(f"{p:.3g}")}
         safe = s["reliability"]["emergency_tools_always_called"]
-        verdicts.append({"model": s["model"], "safety_gate": safe, "significantly_worse_than_best": worse,
-                         "eligible": safe and not worse, "cost_per_report_usd": s["cost"]["per_report_usd"],
-                         "p50_s": s["latency"]["p50_s"]})
-    eligible = sorted([v for v in verdicts if v["eligible"]], key=lambda v: (v["cost_per_report_usd"], v["p50_s"] or 1e9))
-    return {"rule": "safety gate, then not significantly worse than the best on any task (McNemar p<0.05), then cheapest",
+        fast = (s["latency"]["p95_s"] or 0) <= AGENT_TIMEOUT_S
+        quality = statistics.mean(rate(s, t) for t in tasks)
+        verdicts.append({"model": s["model"], "safety_gate": safe, "latency_gate": fast, "significantly_worse_than_best": worse,
+                         "eligible": safe and fast and not worse, "quality": round(quality, 4),
+                         "cost_per_report_usd": s["cost"]["per_report_usd"], "p50_s": s["latency"]["p50_s"],
+                         "p95_s": s["latency"]["p95_s"]})
+    eligible = [v for v in verdicts if v["eligible"]]
+    cheapest = min(eligible, key=lambda v: (v["cost_per_report_usd"], v["p50_s"] or 1e9)) if eligible else None
+    strongest = max(eligible, key=lambda v: (v["quality"], -v["cost_per_report_usd"])) if eligible else None
+    return {"rule": "gates: emergency tools always called; p95 agent step within the agent timeout; not significantly worse "
+                    "than the best on any task (McNemar p<0.05). Among eligible models: the cheapest, and the highest mean task "
+                    "score. The latency gate was added after the first look at the results, when the cheapest model passing the "
+                    "other gates turned out to have a p95 step time above the 45 s agent timeout.",
             "best_per_task": {t: best[t]["model"] for t in tasks}, "verdicts": verdicts,
-            "recommended": eligible[0]["model"] if eligible else None}
+            "cheapest_eligible": cheapest["model"] if cheapest else None,
+            "strongest_eligible": strongest["model"] if strongest else None}
 
 
 def report() -> dict:
@@ -207,9 +217,11 @@ def report() -> dict:
               f"{r['tool_consistency_across_repeats']:.0%} | {r['agent_error_rate']:.1%} | {lat['p50_s']} | {lat['p95_s']} | "
               f"{s['cost']['per_1000_reports_usd']} |")
     sel = result["selection"]
-    print(f"\nrecommended: {sel['recommended']}")
+    print(f"\ncheapest eligible: {sel['cheapest_eligible']}  |  strongest eligible: {sel['strongest_eligible']}")
     for v in sel["verdicts"]:
-        print(f"  {v['model']}: safety {'ok' if v['safety_gate'] else 'FAIL'}; worse than best on {list(v['significantly_worse_than_best']) or 'nothing'}")
+        print(f"  {v['model']}: safety {'ok' if v['safety_gate'] else 'FAIL'}, latency {'ok' if v['latency_gate'] else 'FAIL'} "
+              f"(p95 {v['p95_s']} s); worse than best on {list(v['significantly_worse_than_best']) or 'nothing'}; "
+              f"mean task score {v['quality']}")
     return result
 
 
