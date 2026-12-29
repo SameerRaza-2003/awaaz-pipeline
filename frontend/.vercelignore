@@ -1,0 +1,6 @@
+certificates
+.next
+.next-*
+.env*
+node_modules
+*.log

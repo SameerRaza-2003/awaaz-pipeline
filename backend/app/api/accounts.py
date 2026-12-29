@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from app import accounts
+from app.api.guards import SIGN_IN, SPENDS
 from app.config import normalize_phone
 from app.outbound import discord_recipient
 
@@ -54,7 +55,7 @@ def public_profile(row, profile: dict) -> dict:
     }
 
 
-@router.post("/auth/register")
+@router.post("/auth/register", dependencies=[SPENDS])
 async def register(body: Credentials):
     try:
         row = await accounts.register(body.username, body.password)
@@ -63,7 +64,7 @@ async def register(body: Credentials):
     return {"token": accounts.issue_token(row.id), "username": row.username}
 
 
-@router.post("/auth/login")
+@router.post("/auth/login", dependencies=[SIGN_IN])
 async def login(body: Credentials):
     try:
         row = await accounts.login(body.username, body.password)

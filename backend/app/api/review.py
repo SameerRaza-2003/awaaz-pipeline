@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app import audit
 from app.abuse import review
+from app.api.guards import SIGN_IN
 from app.config import get_settings
 
 router = APIRouter(prefix="/api/review", tags=["review"])
@@ -56,7 +57,7 @@ def reviewer(authorization: str | None = Header(default=None)) -> str:
     raise HTTPException(401, "reviewer login required")
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[SIGN_IN])
 async def login(body: LoginIn):
     s = get_settings()
     ok_user = hmac.compare_digest(body.username.encode(), s.reviewer_user.encode())

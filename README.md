@@ -378,6 +378,16 @@ uv run uvicorn awaazbench.serve:app --port 8100           # loads the models lis
 
 Then open `/gateway` and apply **Trained models**, or set `ML_SERVER_URL=http://127.0.0.1:8100` and the switches below in `.env`. Every feature falls back to the original behaviour if the server is off, and the privacy checks fail closed.
 
+### Deploying: reach it from anywhere
+
+The frontend runs on Vercel. The backend and the trained models stay on your PC (GPU), behind a free Tailscale Funnel HTTPS address; the ML server is never exposed.
+
+```powershell
+.\scripts\serve_public.ps1 -Origin https://<project>.vercel.app   # ML server, backend in public mode, Funnel
+```
+
+Public mode refuses demo passwords, removes the demo reset route and limits requests and sign-ins per client address. One-time setup (Tailscale, Vercel, secrets) is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 <details>
 <summary><b>Configuration reference</b></summary>
 
@@ -397,7 +407,7 @@ All settings live in [.env.example](.env.example).
   <tr><td><b>Trained models</b></td><td><code>ML_SERVER_URL</code> <code>PII_BACKEND</code> <code>DRAFTING_BACKEND</code> <code>CLASSIFY_REPORTS</code> <code>CLASSIFY_MIN_CONFIDENCE</code> <code>MATCHING_RERANK</code></td><td>The local ML server and which tasks use the trained models. These can also be changed live in <code>/gateway</code>.</td></tr>
   <tr><td><b>Local LLM</b></td><td><code>LOCAL_LLM_BASE_URL</code> <code>LOCAL_LLM_MODEL</code> <code>LOCAL_LLM_AGENTS</code></td><td>Run chosen agents on an Ollama model; the location and alert agents always stay hosted.</td></tr>
   <tr><td><b>Workflow</b></td><td><code>ESCALATION_DELAY_SECONDS</code> <code>ADDRESSED_STATUSES</code> <code>TRACKING_INTERVAL_S</code> <code>TRACKING_MAX_UPDATES</code> <code>PURGE_TRANSCRIPT</code></td><td>Deadline (86400 seconds by default), what counts as addressed, live tracking and retention.</td></tr>
-  <tr><td><b>Security</b></td><td><code>DATA_ENCRYPTION_KEY</code> <code>POLICE_SERVICE_KEY</code> <code>POLICE_DEMO_USER</code> <code>POLICE_DEMO_PASSWORD</code> <code>ENABLE_DEMO_ROUTES</code></td><td>Encryption key (always set outside development), service secret, dashboard login and demo routes.</td></tr>
+  <tr><td><b>Security</b></td><td><code>DATA_ENCRYPTION_KEY</code> <code>POLICE_SERVICE_KEY</code> <code>POLICE_DEMO_USER</code> <code>POLICE_DEMO_PASSWORD</code> <code>ENABLE_DEMO_ROUTES</code> <code>PUBLIC_DEPLOYMENT</code> <code>CORS_ORIGINS</code> <code>CORS_ORIGIN_REGEX</code></td><td>Encryption key (always set outside development), service secret, dashboard login, demo routes, and public mode for a backend the internet can reach.</td></tr>
   <tr><td><b>Oversight</b></td><td><code>OVERSIGHT_USER</code> <code>OVERSIGHT_PASSWORD</code> <code>OVERSIGHT_EXTRA_ACCOUNTS</code> <code>HIGHER_AUTHORITY_EMAILS</code> <code>POLICE_OFFICE</code> <code>POLICE_EXTRA_ACCOUNTS</code></td><td>Higher authority logins and inboxes, the office named in reports, and logins for more offices.</td></tr>
   <tr><td><b>Abuse safeguards</b></td><td><code>REVIEWER_USER</code> <code>REVIEWER_PASSWORD</code> <code>MISUSE_MODEL_REVIEW</code> <code>MISUSE_PRIVATE_GUIDANCE</code> <code>LIMIT_*</code> <code>DUPLICATE_*</code> <code>ABUSE_RETENTION_DAYS</code></td><td>Reviewer login, the misuse check, limits, linking of repeated reports and how long comparison data is kept.</td></tr>
 </table>

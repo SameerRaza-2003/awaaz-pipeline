@@ -6,11 +6,12 @@ from pydantic import BaseModel, Field
 
 from app import accounts, sessions
 from app.abuse import limits
+from app.agents.emergency_agents import send_discord
 from app.api.accounts import optional_user
+from app.api.guards import SPENDS
 from app.api.sse import event_stream, parse_last_id
 from app.config import get_settings, normalize_phone, normalize_recipient
 from app.events import bus
-from app.agents.emergency_agents import send_discord
 from app.outbound import discord_recipient
 from app.workflows import emergency
 
@@ -53,7 +54,7 @@ async def require_session(session_id: str):
     return row
 
 
-@router.post("")
+@router.post("", dependencies=[SPENDS])
 async def create_session(
     body: CreateSession | None = None,
     user_id: str | None = Depends(optional_user),

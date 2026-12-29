@@ -17,7 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.config import get_settings
 from app.db import Base, SessionLocal, SessionRow, TZDateTime, utcnow
 
-Action = Literal["report_start", "report_submit", "message", "contact_test"]
+Action = Literal["report_start", "report_submit", "message", "contact_test", "network", "login"]
 DEVICE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
 
@@ -40,6 +40,11 @@ def device_key(device_id: str | None) -> str | None:
     return _digest("device", device_id) if device_id and DEVICE_ID_RE.match(device_id) else None
 
 
+def network_key(address: str) -> str:
+    """The client address, hashed like the device id. Only used on a public deployment (see app/api/guards.py)."""
+    return _digest("network", address)
+
+
 def contact_key(recipient: str) -> str:
     return _digest("contact", recipient)
 
@@ -59,6 +64,8 @@ def rule(action: Action) -> tuple[int, int]:
         "report_submit": (s.limit_report_submissions, s.limit_report_window_s),
         "message": (s.limit_messages, s.limit_message_window_s),
         "contact_test": (s.limit_contact_tests, s.limit_contact_window_s),
+        "network": (s.limit_network, s.limit_network_window_s),
+        "login": (s.limit_logins, s.limit_login_window_s),
     }[action]
 
 
@@ -109,7 +116,8 @@ async def allow(action: Action, key: str) -> bool:
 async def forget_old() -> None:
     """Hits are useless once every window has passed, so they are not kept."""
     s = get_settings()
-    longest = max(s.limit_report_window_s, s.limit_message_window_s, s.limit_contact_window_s)
+    longest = max(s.limit_report_window_s, s.limit_message_window_s, s.limit_contact_window_s,
+                  s.limit_network_window_s, s.limit_login_window_s)
     async with SessionLocal() as db:
         await db.execute(delete(RateHit).where(RateHit.created_at < utcnow() - timedelta(seconds=longest)))
         await db.commit()

@@ -146,6 +146,16 @@ class Settings(BaseSettings):
 
     data_dir: Path = ROOT / "backend" / "data"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    cors_origin_regex: str = ""  # e.g. https://awaaz(-[a-z0-9-]+)?\.vercel\.app also admits the Vercel preview builds
+    # True when the backend is reachable from the internet (docs/DEPLOYMENT.md). The server then refuses to start
+    # with demo passwords or keys, and the demo reset route is switched off.
+    public_deployment: bool = False
+    # Requests per client address to the routes that spend model credit or create records. A backstop under the
+    # per-device limits, which a script can dodge by sending a new device id each time. Never applies to emergencies.
+    limit_network: int = 300
+    limit_network_window_s: int = 3600
+    limit_logins: int = 20  # sign-in attempts per client address, on a public deployment only
+    limit_login_window_s: int = 900
 
     @field_validator("model_drafting")
     @classmethod
@@ -158,7 +168,18 @@ class Settings(BaseSettings):
             raise ValueError("every authority account needs an office name")
         if {u.casefold() for u in self.police_accounts} & {u.casefold() for u in self.oversight_accounts}:
             raise ValueError("a higher authority account cannot share a username with an authority account")
+        if self.public_deployment and (unsafe := self.unsafe_for_public()):
+            raise ValueError("PUBLIC_DEPLOYMENT is on, so these must be changed first: " + ", ".join(unsafe))
         return self
+
+    def unsafe_for_public(self) -> list[str]:
+        """Names of the settings still at a value anyone can read in this repository (values are never shown)."""
+        fields = type(self).model_fields
+        unsafe = [name.upper() for name in ("police_demo_password", "oversight_password", "reviewer_password", "police_service_key")
+                  if getattr(self, name) and getattr(self, name) == fields[name].default]
+        if not self.data_encryption_key.strip():
+            unsafe.append("DATA_ENCRYPTION_KEY")
+        return unsafe
 
     @property
     def police_accounts(self) -> dict[str, StaffAccount]:
