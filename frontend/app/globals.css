@@ -406,3 +406,10 @@
   width: 2rem !important;
   height: 2rem !important;
 }
+
+/* Urdu: Nastaliq stacks diagonally and needs generous leading. Unlayered on purpose: it must win over utilities. */
+.urdu,
+:lang(ur) {
+  font-family: var(--font-nastaliq), var(--font-atkinson), serif;
+  line-height: 2.1;
+}

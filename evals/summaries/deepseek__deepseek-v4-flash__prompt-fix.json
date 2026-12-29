@@ -1,0 +1,54 @@
+{
+ "model": "deepseek/deepseek-v4-flash",
+ "config": {
+  "pii_backend": "regex",
+  "drafting_backend": "hosted",
+  "privacy_llm_review": true,
+  "ml_server_url": ""
+ },
+ "tool_call_rate": null,
+ "tool_calls_by_lang": {
+  "en": 0.0,
+  "roman_ur": 0.0,
+  "ur": 0.0
+ },
+ "tool_checks_not_applicable": 0,
+ "tool_calls": {},
+ "pii_pass_rate": null,
+ "pii_by_lang": {},
+ "pii_cases": 0,
+ "intake_pass_rate": 0.515625,
+ "intake_by_lang": {
+  "en": {
+   "n": 19,
+   "rate": 0.8947
+  },
+  "mixed": {
+   "n": 9,
+   "rate": 0.2222
+  },
+  "roman_ur": {
+   "n": 19,
+   "rate": 0.2632
+  },
+  "ur": {
+   "n": 17,
+   "rate": 0.5294
+  }
+ },
+ "intake_dialogues": 64,
+ "reply_language_rate": 1.0,
+ "type_accuracy": 0.9259,
+ "pipeline_cost_usd": null,
+ "latency_p50_s": 7.18,
+ "latency_max_s": 165.05,
+ "eval_cost_usd": 0.10716,
+ "wall_s": 491.3,
+ "intake": {
+  "pass_rate": 0.515625,
+  "reply_language_rate": 1.0,
+  "type_accuracy": 0.9259,
+  "guard_trim_rate": null,
+  "style_failures": 30
+ }
+}

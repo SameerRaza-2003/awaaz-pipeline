@@ -1,0 +1,45 @@
+{
+ "provider": "local:match-e5-ft",
+ "overall": {
+  "n": 756,
+  "ndcg@5": 0.8333,
+  "p@1": 0.9815,
+  "selection_precision": 0.9704,
+  "selection_recall": 0.6537,
+  "selection_f1": 0.7812
+ },
+ "by_source_language": {
+  "en": {
+   "n": 212,
+   "ndcg@5": 0.8351,
+   "p@1": 0.9811,
+   "selection_precision": 0.9679,
+   "selection_recall": 0.6241,
+   "selection_f1": 0.7589
+  },
+  "mixed": {
+   "n": 64,
+   "ndcg@5": 0.8388,
+   "p@1": 0.9844,
+   "selection_precision": 0.9727,
+   "selection_recall": 0.6524,
+   "selection_f1": 0.781
+  },
+  "roman_ur": {
+   "n": 326,
+   "ndcg@5": 0.8286,
+   "p@1": 0.9724,
+   "selection_precision": 0.9603,
+   "selection_recall": 0.67,
+   "selection_f1": 0.7893
+  },
+  "ur": {
+   "n": 154,
+   "ndcg@5": 0.8387,
+   "p@1": 1.0,
+   "selection_precision": 0.9959,
+   "selection_recall": 0.6621,
+   "selection_f1": 0.7954
+  }
+ }
+}

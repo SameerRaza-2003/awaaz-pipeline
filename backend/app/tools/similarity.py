@@ -10,14 +10,19 @@ async def ensure_community_embeddings(provider_name: str | None = None) -> str:
     """(Re)compute cached community embeddings when missing or produced by another provider."""
     async with SessionLocal() as db:
         rows = (await db.scalars(select(Community).where(Community.active.is_(True)))).all()
-        stale = [r for r in rows if unpack(r.embedding_json)[0] != provider_name or provider_name is None]
-        if not stale:
-            return provider_name or ""
-        name, vecs = await embed_with_fallback([f"{r.name}. {r.description}" for r in stale], kind="passage")
-        for r, v in zip(stale, vecs, strict=True):
-            r.embedding_json = pack(name, v)
+        stale = [(r.id, f"{r.name}. {r.description}") for r in rows
+                 if unpack(r.embedding_json)[0] != provider_name or provider_name is None]
+    if not stale:
+        return provider_name or ""
+    # The embedding call can take seconds: no database transaction is held open across it.
+    name, vecs = await embed_with_fallback([text for _, text in stale], kind="passage")
+    async with SessionLocal() as db:
+        for (cid, _), v in zip(stale, vecs, strict=True):
+            row = await db.get(Community, cid)
+            if row is not None:
+                row.embedding_json = pack(name, v)
         await db.commit()
-        return name
+    return name
 
 
 async def score_communities(public_text: str, country: str) -> list[dict]:

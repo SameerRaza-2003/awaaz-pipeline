@@ -9,7 +9,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from sqlalchemy import select
 
-from app import ml_client
+from app import language, ml_client
 from app.abuse import cases, limits, review
 from app.agents.drafting import drafting_agent
 from app.agents.gmail import EMAIL_KIND, gmail_agent, template_email
@@ -28,12 +28,10 @@ from app.tools.pii import entities_from_record, scan
 from app.workflows import escalation
 from app.workflows.emergency import spawn
 
+LANG_NAME = {"en": "English", "roman_ur": "Roman Urdu (Urdu in Latin letters)", "ur": "Urdu script"}
+
 _locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
-GREETING = (
-    "Thank you for trusting us. I'm here to listen, and you can skip any question. "
-    "Whenever you're ready, could you tell me in your own words what happened?"
-)
 
 CLOSING = (
     "Thank you. You are not alone, and you can come back any time. If you ever feel unsafe, press "
@@ -75,7 +73,7 @@ async def start(session_id: str, wants_report: bool) -> dict[str, Any]:
         key = await limits.session_key(session_id)
         if await limits.reached("report_submit", key) or not await limits.allow("report_start", key):
             raise FlowError(429, TOO_MANY_REPORTS)
-        greeting = GREETING
+        greeting = language.GREETING
         state = {
             "transcript": [{"role": "assistant", "text": greeting}],
             "slots": {"country": sess.country if sess else get_settings().default_country},
@@ -117,9 +115,10 @@ async def message(session_id: str, text: str) -> dict[str, Any]:
         state = await load_state(session_id)
         state.setdefault("transcript", []).append({"role": "user", "text": text})
         state["turns"] = state.get("turns", 0) + 1
-        note = None
+        lang = language.follow(state, text)
+        note = f"her language is {LANG_NAME[lang]}; reply in {LANG_NAME[lang]}."
         if state["turns"] >= MAX_TURNS:
-            note = "turn limit reached: call finalize_intake now with what exists, then tell her drafts are being prepared."
+            note += " Turn limit reached: call finalize_intake now with what exists, then tell her drafts are being prepared."
         reply = None
         try:
             if state.get("fallback_q") is not None:
@@ -129,9 +128,14 @@ async def message(session_id: str, text: str) -> dict[str, Any]:
                 if isinstance(m, AIMessage) and not m.tool_calls and m.content:
                     reply = m.content if isinstance(m.content, str) else str(m.content)
                     break
+            if reply:
+                trimmed = language.one_question(reply)
+                if trimmed != reply:  # counted, so the model's own adherence stays measurable
+                    state["style_guard_trims"] = state.get("style_guard_trims", 0) + 1
+                    reply = trimmed
         except AgentFailed:
             if not state.get("final"):
-                reply = fallback_turn(state, text)
+                reply = fallback_turn(state, text, lang)
                 if reply is None:
                     state["record"] = build_record(state.get("slots", {}), state.get("default_country", "PK")).model_dump()
                     state["final"] = True
@@ -142,11 +146,7 @@ async def message(session_id: str, text: str) -> dict[str, Any]:
             state["final"] = True
             await bus.publish(session_id, "step", node="intake_agent", data={"message": "Turn limit reached; intake finalized by the app"})
         if not reply:
-            reply = (
-                "Thank you. I'm preparing two drafts for you to review now."
-                if state.get("final")
-                else "I'm sorry, I had trouble understanding that. Could you tell me again, in any words you like?"
-            )
+            reply = language.MESSAGES["preparing" if state.get("final") else "trouble"][lang]
         state["transcript"].append({"role": "assistant", "text": reply})
         danger = bool(state.pop("danger", False))
         if danger:
