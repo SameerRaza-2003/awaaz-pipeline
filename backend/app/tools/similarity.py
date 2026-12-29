@@ -1,5 +1,3 @@
-import math
-
 from sqlalchemy import select
 
 from app import ml_client
@@ -64,7 +62,7 @@ async def rerank(public_text: str, scored: list[dict]) -> list[dict]:
         return scored
     for x, s in zip(top, scores, strict=True):
         x["embedding_score"] = x["score"]
-        x["score"] = round(1 / (1 + math.exp(-s)) if s < 0 or s > 1 else s, 4)
+        x["score"] = round(s, 4)  # the ML server returns probabilities (sigmoid of the cross-encoder logit)
         x["provider"] = f"{x['provider']}+rerank"
     rest = [dict(x, score=0.0) for x in scored[RERANK_TOP:]]
     return sorted(top, key=lambda x: x["score"], reverse=True) + rest
