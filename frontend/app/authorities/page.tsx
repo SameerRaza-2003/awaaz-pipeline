@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, Health, store } from "@/lib/api";
 import { useEvents } from "@/lib/useEvents";
 import { fmtCountdown } from "@/lib/workflow";
+import { PasswordField, signInError } from "@/components/PasswordField";
 
 type Row = {
   police_ref: string;
@@ -67,8 +68,8 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
     try {
       const r = await api<{ token: string }>("/api/police/login", { body: { username: u, password: p } });
       onToken(r.token);
-    } catch {
-      setErr("Wrong username or password.");
+    } catch (e) {
+      setErr(signInError(e));
     }
   };
   return (
@@ -88,7 +89,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
           <label htmlFor="pp" className="text-small font-semibold">
             Password
           </label>
-          <input id="pp" className="field mt-1 !min-h-11" type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} />
+          <PasswordField id="pp" compact value={p} onChange={setP} />
         </div>
         {err && (
           <p className="text-small text-danger-ink" role="alert">

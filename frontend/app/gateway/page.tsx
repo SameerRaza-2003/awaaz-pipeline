@@ -3,6 +3,7 @@
 import { LogOut } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, store } from "@/lib/api";
+import { PasswordField, signInError } from "@/components/PasswordField";
 
 type Option = { value: string; label: string; note: string };
 type Control = {
@@ -66,7 +67,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
     try {
       onToken((await api<{ token: string }>("/api/review/login", { body: { username: u, password: p } })).token);
     } catch (e) {
-      setErr(e instanceof ApiError && e.status === 401 ? "Wrong username or password." : "Could not sign in. Please try again.");
+      setErr(signInError(e));
     }
   };
   return (
@@ -86,7 +87,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
           <label htmlFor="gp" className="text-small font-semibold">
             Password
           </label>
-          <input id="gp" className="field mt-1 !min-h-11" type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} />
+          <PasswordField id="gp" compact value={p} onChange={setP} />
         </div>
         {err && (
           <p className="text-small text-danger-ink" role="alert">
