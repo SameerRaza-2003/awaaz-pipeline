@@ -84,6 +84,10 @@ def create_app(with_lifespan: bool = True) -> FastAPI:
             "demo_routes": s.enable_demo_routes,
             "escalation_delay_seconds": s.escalation_delay_seconds,
             "match_threshold": s.match_threshold,
+            # which models serve each task right now (chosen in .env or live in the model gateway)
+            "ai_setup": {"pii_backend": s.pii_backend, "drafting_backend": s.drafting_backend,
+                         "classify_reports": s.classify_reports, "embedding_provider": s.embedding_provider,
+                         "trained_models": bool(s.ml_server_url)},
             # Shown on the judges' guide. Only in demo mode, and the number is masked.
             "demo": _demo_info(s) if s.enable_demo_routes else None,
         }

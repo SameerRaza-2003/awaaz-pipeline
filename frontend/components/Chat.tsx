@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Emergency, EmergencyState } from "@/components/chat/Emergency";
 import { Gate, HelpProps, HelpStates, helpActive } from "@/components/chat/Gate";
 import { EmergencyNumbers, ICON, Message, Msg, STROKE, Typing } from "@/components/chat/parts";
+import { conversationLang } from "@/lib/language";
 import { Receipt as ReceiptView } from "@/components/chat/Receipt";
 import type { OversightContact } from "@/components/chat/ContactConsent";
 import { PrivacyEvidence, Review } from "@/components/chat/Review";
@@ -528,6 +529,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                   setRevise={setRevise}
                   onRevise={onRevise}
                   onConfirm={onConfirm}
+                  lang={conversationLang(transcript)}
                 />
               )}
 
@@ -612,7 +614,7 @@ export function Chat({ sessionId, events, health, onNewSession, onOpenSetup }: P
                   dir="auto"
                   rows={1}
                   className="field max-h-40 min-h-12 flex-1 resize-none"
-                  placeholder="Write your answer"
+                  placeholder="Write in English, Roman Urdu or اردو"
                   value={input}
                   onChange={(e) => {
                     setInput(e.target.value);

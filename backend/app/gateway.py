@@ -47,9 +47,21 @@ class Control:
     maximum: float | None = None
 
 
+# Measured by evals/compare_models.py on the same 27 tool checks x 2, 57 privacy cases and 18 dialogues.
+HOSTED_SUGGESTIONS = [
+    Option("deepseek/deepseek-v4.1-flash", "deepseek-v4.1-flash (recommended)",
+           "Best on every task: tools 100%, privacy 98%, intake 100%; p95 21 s; $7.38 per 1,000 reports."),
+    Option("google/gemma-4-31b-it", "gemma-4-31b-it (cheapest eligible, open weights)",
+           "Tools 92%, privacy 95%, intake 94%; fastest, p95 7.8 s; $6.46 per 1,000 reports."),
+    Option("deepseek/deepseek-v4-flash", "deepseek-v4-flash (previous default)",
+           "Alert agent missed its emergency deadline; intake 56%; $5.62 per 1,000 reports."),
+]
+
 CONTROLS: list[Control] = [
-    Control("model_default", "agents", "Hosted model", "text", "OpenRouter model id used by every agent that runs hosted.",
-            needs="hosted"),
+    Control("model_default", "agents", "Hosted model", "text",
+            "OpenRouter model id used by every agent that runs hosted. Suggestions come from the model comparison "
+            "(docs/MODEL_SELECTION.md); any OpenRouter model id works.",
+            HOSTED_SUGGESTIONS, needs="hosted"),
     Control("model_drafting", "agents", "Hosted drafting model", "text",
             "Optional separate model for the Drafting Agent. Empty uses the hosted model above.", needs="hosted"),
     Control("local_llm_model", "agents", "Local model", "text", "Ollama model used by agents routed locally.", needs="ollama"),

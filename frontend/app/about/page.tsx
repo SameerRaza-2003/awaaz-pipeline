@@ -6,6 +6,13 @@ import { api } from "@/lib/api";
 import { CallLinks } from "@/components/chat/parts";
 import { pretty, useEmergency } from "@/lib/emergency";
 
+const MODELS: [string, string, string][] = [
+  ["Privacy tagger", "Finds names, numbers, places and indirect clues in reports written in English, Roman Urdu or Urdu.", "Misses 7.9% of identifying details; the old rule-based scanner missed 85%, the hosted AI 11.5%."],
+  ["Report classifier", "Recognises the kind of harassment and how urgent it is.", "On real survivor stories: 0.80 macro-F1, against 0.68 for a simple word-pattern model."],
+  ["Community matcher", "Picks the support groups that fit a case, and spots two reports of the same incident.", "Ranks the right groups 0.81 (nDCG@5) against 0.42 before; links far fewer different incidents by mistake."],
+  ["Public-summary writer", "Writes the anonymised summary on Awaaz's own server.", "Leaves 1.7% of identifying details, against 15.5% for the hosted AI, which is still more faithful to the account."],
+];
+
 const AGENTS: [string, string][] = [
   ["Location Agent", "Reads the position her phone shares, looks up the street address and builds a map link."],
   ["Alert Agent", "Writes a short alert and sends it to her trusted contact by text, call and Discord. If it fails, a fixed template sends the same alert."],
@@ -270,7 +277,7 @@ export default function About() {
           </h2>
           <ol className="mt-4 space-y-4 text-body">
             {[
-              ["An AI reads the whole account first", "and lists every detail that could identify someone: names, plate numbers, handles, workplaces."],
+              ["An AI reads the whole account first", "and lists every detail that could identify someone: names, plate numbers, handles, workplaces. With the trained models switched on, this is our own privacy model running on Awaaz's server, so her account is not sent anywhere for this step."],
               ["Code then enforces the list.", "A scanner blocks those details, plus phone numbers, emails, ID numbers, links and street addresses."],
               ["A second, separate AI read", "checks the finished summary. Both checks must pass. If either cannot run, nothing is published."],
               ["She decides.", "She reads both versions, can edit or ask for changes, and nothing leaves until she presses Send."],
@@ -301,6 +308,37 @@ export default function About() {
               </div>
             ))}
           </dl>
+        </section>
+
+        <section aria-labelledby="models">
+          <h2 id="models" className="text-title font-semibold">
+            The models we trained
+          </h2>
+          <p className="mt-2 text-body text-ink-2">
+            Besides the agents, Awaaz runs four models we trained ourselves on AwaazBench, our dataset of about 11,000 harassment reports in English,
+            Roman Urdu and Urdu. They run on Awaaz&apos;s own server and are switched on in the model gateway. Results are on a test set that was never
+            used to build them.
+          </p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[34rem] text-left text-small">
+              <thead className="text-caption text-muted">
+                <tr className="border-b border-line">
+                  <th className="py-2 pr-4 font-semibold">Model</th>
+                  <th className="py-2 pr-4 font-semibold">What it does</th>
+                  <th className="py-2 font-semibold">Measured against what it replaces</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {MODELS.map(([n, d, r]) => (
+                  <tr key={n}>
+                    <td className="py-3 pr-4 align-top font-semibold">{n}</td>
+                    <td className="py-3 pr-4 align-top text-ink-2">{d}</td>
+                    <td className="py-3 align-top text-ink-2">{r}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section aria-labelledby="recipients">

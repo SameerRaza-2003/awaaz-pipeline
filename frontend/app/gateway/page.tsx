@@ -184,10 +184,33 @@ function ControlField({
             id={id}
             className="field max-w-xl font-mono !min-h-10 text-small"
             value={value ?? ""}
-            list={c.key === "local_llm_model" ? "ollama-models" : undefined}
+            list={c.key === "local_llm_model" ? "ollama-models" : c.options.length ? `${id}-options` : undefined}
             onChange={(e) => onChange(e.target.value)}
             spellCheck={false}
           />
+          {c.options.length > 0 && (
+            <>
+              <datalist id={`${id}-options`}>
+                {c.options.map((o) => (
+                  <option key={o.value} value={o.value} label={o.label} />
+                ))}
+              </datalist>
+              <ul className="max-w-xl space-y-1 text-caption text-ink-2">
+                {c.options.map((o) => (
+                  <li key={o.value}>
+                    <button
+                      type="button"
+                      className={`font-semibold underline underline-offset-4 hover:text-ink ${value === o.value ? "text-ink" : ""}`}
+                      onClick={() => onChange(o.value)}
+                    >
+                      {o.label}
+                    </button>
+                    : {o.note}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           {c.key === "local_llm_model" && (
             <datalist id="ollama-models">
               {ollamaModels.map((m) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bot, Building2, Check, FileText, KeyRound, Mail, MapPin, MessageSquare, Phone, Siren, UserRound } from "lucide-react";
+import { ArrowRight, Bot, Building2, Check, FileText, KeyRound, Languages, Mail, MapPin, MessageSquare, Phone, Siren, SlidersHorizontal, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, Health } from "@/lib/api";
@@ -182,6 +182,22 @@ export default function Guide() {
             />
             <Setting label="Default Discord channel" value={demo?.default_discord ? "Set: the team's demo channel" : "Not set"} ok={!!demo?.default_discord} />
             <Setting
+              label="Privacy check"
+              value={
+                !health?.ai_setup
+                  ? "Checking…"
+                  : health.ai_setup.pii_backend === "regex"
+                    ? "Rules only (switch to the trained tagger in the model gateway)"
+                    : `Trained tagger${health.ai_setup.pii_backend === "hybrid" ? " + hosted LLM" : ""}`
+              }
+              ok={!!health?.ai_setup && health.ai_setup.pii_backend !== "regex"}
+            />
+            <Setting
+              label="Community matching"
+              value={!health?.ai_setup ? "Checking…" : health.ai_setup.embedding_provider === "local" ? "Fine-tuned encoder" : `Off-the-shelf (${health.ai_setup.embedding_provider})`}
+              ok={health?.ai_setup?.embedding_provider === "local"}
+            />
+            <Setting
               label="Calls and SMS"
               value={demo ? (demo.call_provider === "macrodroid" ? "MacroDroid on an Android phone" : "Twilio") : "Checking…"}
               ok={!!demo}
@@ -235,6 +251,40 @@ export default function Guide() {
               );
             })}
           </ol>
+        </section>
+
+        <section aria-labelledby="more" className="space-y-4">
+          <h2 id="more" className="text-title font-semibold">
+            Two more things to try
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+              <h3 className="flex items-center gap-2 text-lead font-semibold">
+                <Languages size={ICON} strokeWidth={STROKE} aria-hidden /> Report in Roman Urdu or Urdu
+              </h3>
+              <p className="flex-1 text-body text-ink-2">
+                Start a report and write the way people text, for example <span className="font-semibold text-ink">“Mera boss office mein mujhe tang karta hai”</span>{" "}
+                or <span className="urdu font-semibold text-ink" lang="ur">“میرا باس دفتر میں مجھے تنگ کرتا ہے”</span>. Awaaz answers in your language and script, one question
+                at a time, and explains in that language why the drafts for the authorities are in English.
+              </p>
+              <Link href="/" className="btn btn-secondary self-start">
+                Start a report <ArrowRight size={18} strokeWidth={STROKE} aria-hidden />
+              </Link>
+            </div>
+            <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+              <h3 className="flex items-center gap-2 text-lead font-semibold">
+                <SlidersHorizontal size={ICON} strokeWidth={STROKE} aria-hidden /> Switch the models live
+              </h3>
+              <p className="flex-1 text-body text-ink-2">
+                The model gateway chooses, per task, between the hosted LLM, a local LLM and the models we trained. Sign in with the reviewer account
+                and apply <span className="font-semibold text-ink">Trained models</span>: the privacy check, classifier and matching switch at once,
+                and every change is audited.
+              </p>
+              <Link href="/gateway" className="btn btn-secondary self-start">
+                Open the model gateway <ArrowRight size={18} strokeWidth={STROKE} aria-hidden />
+              </Link>
+            </div>
+          </div>
         </section>
 
         <section aria-labelledby="noaccount" className="flex gap-4 rounded-lg border border-line bg-danger-soft p-5 sm:p-6">

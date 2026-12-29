@@ -108,3 +108,12 @@ async def test_status_lists_every_control_and_provider(client):
     assert set(body["providers"]) == {"hosted", "ml", "ollama"} and body["providers"]["hosted"]["ready"] is False
     assert {p["name"] for p in body["presets"]} == {"original", "trained", "private"}
     assert len(body["agents"]) == len(gateway.AGENTS)
+
+
+async def test_healthz_reports_the_live_ai_setup(client):
+    await _login(client)
+    assert (await client.get("/healthz")).json()["ai_setup"]["pii_backend"] == "regex"
+    await client.post("/api/gateway/preset", json={"name": "trained"})
+    setup = (await client.get("/healthz")).json()["ai_setup"]
+    assert setup == {"pii_backend": "tagger", "drafting_backend": "hosted", "classify_reports": True,
+                     "embedding_provider": "local", "trained_models": True}

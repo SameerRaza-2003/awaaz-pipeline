@@ -22,6 +22,13 @@ export type Health = {
   demo_routes: boolean;
   escalation_delay_seconds: number;
   match_threshold: number;
+  ai_setup?: {
+    pii_backend: "regex" | "tagger" | "hybrid";
+    drafting_backend: "hosted" | "local";
+    classify_reports: boolean;
+    embedding_provider: string;
+    trained_models: boolean;
+  };
   demo: {
     default_contact: string | null;
     default_discord: boolean;
